@@ -121,6 +121,7 @@
             this.btnFeedbacks.Size = new System.Drawing.Size(180, 63);
             this.btnFeedbacks.TabIndex = 7;
             this.btnFeedbacks.Text = " Geri Bildirimler ";
+            this.btnFeedbacks.Click += new System.EventHandler(this.btnFeedbacks_Click);
             // 
             // btnLogOut
             // 

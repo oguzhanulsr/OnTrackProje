@@ -1,4 +1,5 @@
-﻿using System;
+﻿using OnTrackDB;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -70,13 +71,14 @@ namespace OnTrack.Forms
             childForm.Show();
         }
 
-        // --- MENÜ BUTON TIKLAMA OLAYLARI  ---
+        // --- MENÜ BUTON TIKLAMA OLAYLARI ---
 
         private void btnDashboard_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new DashboardForm());
         }
 
+        // 🎯 DÜZELTİLEN YER: Geri bildirimler butonu artık doğru metoda form gönderiyor
         private void btnFeedbacks_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new FeedbacksForm());

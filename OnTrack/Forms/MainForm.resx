@@ -121,7 +121,7 @@
   <data name="btnPermissions.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        EAAACxABrSO9dQAAAkFJREFUaEPtmM9qE1EUxg+CK30DXapb0YB2N3NOyFY3eQ6heyG7qnS68M8b6EbE
+        DgAACw4BQL7hQQAAAkFJREFUaEPtmM9qE1EUxg+CK30DXapb0YB2N3NOyFY3eQ6heyG7qnS68M8b6EbE
         53Cja0s3bnSnoFYwjtApR5NSf5h2Tm7m1sr84INwc8433725NyFXpKenZ2UMBoOzZjZW1Wdm9lZVv5nZ
         7uy1j429hn3/BGVZ3lbVHTNrjpLXeC37T4zJZHLGzO4x6DHaM7MN76VfdpYIf1gb9MuKb4XZah6EUtWp
         mT0qy/LmaDQ65yqKYk1VH6vqD0xgT1Vv0TcLfhi551X1vapeZe2c4XB4TVU/oGfnRA62f6Nw5Y8KP8fM
@@ -137,7 +137,7 @@
   <data name="btnReminders.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        EAAACxABrSO9dQAAA6FJREFUaEPtmbnKVEEQhY+44wOIYOISCG6ICyiKmpga+AxiaGLqmrihmaKxoCi4
+        DgAACw4BQL7hQQAAA6FJREFUaEPtmbnKVEEQhY+44wOIYOISCG6ICyiKmpga+AxiaGLqmrihmaKxoCi4
         i4mPIC7gAgoGJuIuCu4rH3RBUdz7T9++/Y+MeODATPXtulXT3VXVNdJ//BuYLemopG1xYFQwQ9J+SV8l
         /Zb0KD4wCtgo6Wly4Kek05KWuPGpkjZI2ivpoqSHkt5K+pYc5/ODNMYzPMucoWGCpN2SfiQnbkpa6caX
         STop6V0a70KcO5F0jCsmSzrlVoFfcmIaWyrpuqRfDQZ2JTquSVoc3l8FOHElveiDpE1JPi0d9O8NBvUl
@@ -443,7 +443,7 @@
   <data name="btnLogOut.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        DQAACw0B7QfALAAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAACROSURBVHhe7d0L
+        DAAACwwBP0AiyAAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAACROSURBVHhe7d0L
         kG1ZXd/x3zyY4SFvmBFQfAWJgFAG37FKwcHIQ0QRRNHRVDAIvqIxEROjKBqNxCiKIPgAEYkSoiKRUkFS
         FhpBpBBKXiITcAR1lEEQnQczk9Su21Nz73/Wvbe7197n7HXO51v1qaLuXLr32Wftvf73dPfpZB1dkOSf
         JXlcku9J8qIkf5DkT5K8K8mVSa5N8u4kr0zyE0lenuSvkvw/YHU+dHDdXpHkrUl+L8lLkzwzybcn+bIk
@@ -605,7 +605,7 @@
   <data name="btnChangePassword.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        EAAACxABrSO9dQAABRtJREFUWEftmGtMHFUUxxsfMb7iZ2Ni1M8aX4lp/EKEmXsXiqilWGgAbbSV2tJE
+        DgAACw4BQL7hQQAABRtJREFUWEftmGtMHFUUxxsfMb7iZ2Ni1M8aX4lp/EKEmXsXiqilWGgAbbSV2tJE
         KI+dnZndBdraEEoty87OzIJUMAgFiikPoeWhFist1Fo1TY1EVCKPqsDuTLe0yDWHOJvlUmCWh5joPzkf
         dnLuPb+9c89jd8OG/6rcOVFPSzzKL7NbLikiuipx7E0Pz14vE/Gg12FpdVuZbd6s5++n16253Byz0Sui
         /vK8GH93+fapgbYsMvq5QHx9+WSy10mGuqzk0ol00nAkwSfzrK7w2CnbY++h91l11SYk3O7hcUmZw6Jf
@@ -901,7 +901,7 @@
   <data name="btnNotes.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAO
-        vQAADr0BR/uQrQAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAADHnSURBVHhe7d0H
+        vAAADrwBlbxySQAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAADHnSURBVHhe7d0H
         tBTl3cfx53ILvQoCYouoEAVUJC82QIIGuyiIGBVr7AULKHYjiiYW0ARjb4iKir2jRlAQu4CKYkOkqthi
         V573PDeswfkvsLPzzO78Z76/cz7nfY9G7nBnZ3+/3b271xid+b0xZm9jzJnGmFuNMVONMbONMfONMV8a
         YywAIK8vjDHzjDHvGGOmGGNuNsacbowZYIzZIHhnS0i508YYc6gxZpwxZkGeGzQAwI+5y0bBgcaY1YJ3
@@ -1121,7 +1121,7 @@
   <data name="btnDashboard.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAN
-        0QAADdEBwivf4wAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAACvRSURBVHhe7d17
+        0AAADdABEGw9BwAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAACvRSURBVHhe7d17
         vKVVfd9xE2utsbZqbY22tdXWNr0mbaMmTdoQK4kiXhJAdDkzzH2GAWFBxFs08QV4QYk3RNRoAmpBsQqC
         UYSoiIoiIHirGm1iqzVqvQCLm6A8fT2HZ7M367f2nHXO2Xut3289nz/e/vEbGGfOs8/5fpg5c+YeXdfd
         A0B7gnf3Cd4dFLw7IXh3avDuHcG7S4J3nw/efTd4d1vw7jvBu2uDdx8K3r0tePfK4N2zg3cHBu/uHX+f
@@ -1315,7 +1315,7 @@
   <data name="guna2PictureBox1.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAAScAAAEdCAYAAABOu6GKAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAO
-        vQAADr0BR/uQrQAA/7JJREFUeF7svQeYVGW2NbxPVXcTdMJN//3unXvvdyc7jmPOCUXE7KhjRnKUnDM0
+        vAAADrwBlbxySQAA/7JJREFUeF7svQeYVGW2NbxPVXcTdMJN//3unXvvdyc7jmPOCUXE7KhjRnKUnDM0
         AgZAooGgEiS3BHNWEJCcc84gIJnurqpz3vA/a+/37WrqmwCOjjTWfp7znFOnqqvrVHetWnu9a+9NlI1s
         ZCMb2chGNrKRjWxkIxunG0HmiW85vuvnz0Y2spGNbGQjG9n4fiPLdrKRjWxkIxvZyEY2spGNbPzwwp5i
         KnSqj8tGNrKRjW8SDxXEM09lIxvZyEY2spGNbGTjzwfSMxtQ/oyczHs4/HkwrPz8GOUX5GU+JBvZyEY2
