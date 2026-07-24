@@ -197,6 +197,7 @@
             this.btnNotes.Size = new System.Drawing.Size(180, 63);
             this.btnNotes.TabIndex = 3;
             this.btnNotes.Text = "Notlar";
+            this.btnNotes.Click += new System.EventHandler(this.btnNotes_Click);
             // 
             // btnDashboard
             // 

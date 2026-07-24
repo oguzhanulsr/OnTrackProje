@@ -61,8 +61,8 @@ namespace OnTrack.Forms
 
             SqlParameter[] parameters = new SqlParameter[]
             {
-                new SqlParameter("@User", username),
-                new SqlParameter("@Pass", password)
+        new SqlParameter("@User", username),
+        new SqlParameter("@Pass", password)
             };
 
             DataTable dt = DbHelper.ExecuteQuery(query, parameters);
@@ -92,6 +92,10 @@ namespace OnTrack.Forms
                 int userId = Convert.ToInt32(userRow["UserId"]);
                 string fullName = userRow["FullName"].ToString();
                 int roleId = Convert.ToInt32(userRow["RoleId"]);
+
+                // 🌟 EKLENEN KISIM: Giriş yapan kullanıcının bilgilerini Oturuma (Session) Kaydediyoruz!
+                UserSession.CurrentUserID = userId;
+                UserSession.CurrentUsername = username;
 
                 MessageBox.Show($"Hoş geldiniz, {fullName}!", "Giriş Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 

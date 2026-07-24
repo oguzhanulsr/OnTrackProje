@@ -4,7 +4,7 @@ using System.Data.SqlClient;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
-
+using OnTrack;
 namespace OnTrackDB // Projenin Namespace Adı
 {
     public partial class FeedbacksForm : Form
@@ -80,8 +80,7 @@ namespace OnTrackDB // Projenin Namespace Adı
                 }
             }
         }
-
-        // 💾 2. KAYDET BUTONU (Sadece SIFIRDAN YENİ KAYIT ekler)
+        // 💾 2. KAYDET BUTONU 
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtTitle.Text) || cmbType.SelectedIndex == -1)
@@ -96,7 +95,7 @@ namespace OnTrackDB // Projenin Namespace Adı
                 {
                     conn.Open();
                     string query = @"INSERT INTO Feedbacks (Title, Type, Description, ImagePath, CreatedBy) 
-                                     VALUES (@Title, @Type, @Description, @ImagePath, @CreatedBy)";
+                             VALUES (@Title, @Type, @Description, @ImagePath, @CreatedBy)";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@Title", txtTitle.Text.Trim());
@@ -104,7 +103,11 @@ namespace OnTrackDB // Projenin Namespace Adı
                     cmd.Parameters.AddWithValue("@Description", txtDescription.Text.Trim());
                     cmd.Parameters.AddWithValue("@ImagePath", string.IsNullOrEmpty(selectedImagePath) ? (object)DBNull.Value : selectedImagePath);
 
-                    string createdByText = !string.IsNullOrWhiteSpace(txtCreatedBy.Text) ? txtCreatedBy.Text.Trim() : "Erkan Cömer";
+                    // Eğer txtCreatedBy kutusu doluysa onu al, boşsa oturum açan kullanıcının adını koy.
+                    string createdByText = !string.IsNullOrWhiteSpace(txtCreatedBy.Text)
+                        ? txtCreatedBy.Text.Trim()
+                        : (!string.IsNullOrEmpty(UserSession.CurrentUsername) ? UserSession.CurrentUsername : "Anonim");
+
                     cmd.Parameters.AddWithValue("@CreatedBy", createdByText);
 
                     cmd.ExecuteNonQuery();
@@ -120,7 +123,7 @@ namespace OnTrackDB // Projenin Namespace Adı
             }
         }
 
-        // 🔄 3. GÜNCELLE BUTONU (Asla yeni satır açmaz, SEÇİLİ SATIRIN üstüne yazar)
+        // 🔄 3. GÜNCELLE BUTONU 
         private void btnUpdate_Click(object sender, EventArgs e)
         {
             if (selectedFeedbackID == 0)
@@ -296,7 +299,6 @@ namespace OnTrackDB // Projenin Namespace Adı
         {
             ListFeedbacks(txtSearch.Text.Trim());
         }
-
         // 🧽 FORMU SIFIRLAMA YARDIMCI METODU
         private void ClearForm()
         {
@@ -304,7 +306,10 @@ namespace OnTrackDB // Projenin Namespace Adı
             txtTitle.Clear();
             cmbType.SelectedIndex = -1;
             txtDescription.Clear();
-            txtCreatedBy.Clear();
+
+            // Form temizlendiğinde "Ekleyen" kutusuna otomatik olarak oturum açan kullanıcı yazılır
+            txtCreatedBy.Text = !string.IsNullOrEmpty(UserSession.CurrentUsername) ? UserSession.CurrentUsername : "";
+
             selectedImagePath = "";
             lblImagePath.Text = "Dosya Seçilmedi";
 
@@ -317,13 +322,17 @@ namespace OnTrackDB // Projenin Namespace Adı
 
             txtDetailDescription.Clear();
         }
-
         private void dgvFeedbacks_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
 
         }
 
         private void txtCreatedBy_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void guna2Panel2_Paint(object sender, PaintEventArgs e)
         {
 
         }
