@@ -61,13 +61,13 @@ namespace OnTrack.Forms
 
             SqlParameter[] parameters = new SqlParameter[]
             {
-        new SqlParameter("@User", username),
-        new SqlParameter("@Pass", password)
+                new SqlParameter("@User", username),
+                new SqlParameter("@Pass", password)
             };
 
             DataTable dt = DbHelper.ExecuteQuery(query, parameters);
 
-            if (dt.Rows.Count > 0)
+            if (dt != null && dt.Rows.Count > 0)
             {
                 // --- BENİ HATIRLA MANTIĞI ---
                 if (chkRememberMe.Checked)
@@ -89,13 +89,21 @@ namespace OnTrack.Forms
                 // --- GİRİŞ BAŞARILI ---
                 DataRow userRow = dt.Rows[0];
 
-                int userId = Convert.ToInt32(userRow["UserId"]);
-                string fullName = userRow["FullName"].ToString();
-                int roleId = Convert.ToInt32(userRow["RoleId"]);
+                // Sütun ismi fark etmeksizin esnek okuma (UserId / UserId / USERID)
+                int userId = userRow.Table.Columns.Contains("UserId") ? Convert.ToInt32(userRow["UserId"]) : Convert.ToInt32(userRow["ID"]);
+                string fullName = userRow.Table.Columns.Contains("FullName") ? userRow["FullName"].ToString() : username;
 
-                // 🌟 EKLENEN KISIM: Giriş yapan kullanıcının bilgilerini Oturuma (Session) Kaydediyoruz!
+                int roleId = 0;
+                if (userRow.Table.Columns.Contains("RoleId") && userRow["RoleId"] != DBNull.Value)
+                    roleId = Convert.ToInt32(userRow["RoleId"]);
+                else if (userRow.Table.Columns.Contains("RoleID") && userRow["RoleID"] != DBNull.Value)
+                    roleId = Convert.ToInt32(userRow["RoleID"]);
+
+                // Oturum (UserSession) Bilgilerini Eksiksiz Atıyoruz
                 UserSession.CurrentUserID = userId;
                 UserSession.CurrentUsername = username;
+                UserSession.CurrentRoleID = roleId;
+                UserSession.CurrentRoleName = (roleId == 1) ? "Admin" : "Kullanıcı";
 
                 MessageBox.Show($"Hoş geldiniz, {fullName}!", "Giriş Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
@@ -112,7 +120,6 @@ namespace OnTrack.Forms
 
         #region Güvenli Şifreleme (DPAPI) Metotları
 
-        // Şifreyi Windows DPAPI ile güvenli şekilde şifreler
         private string ProtectData(string clearText)
         {
             if (string.IsNullOrEmpty(clearText)) return "";
@@ -128,7 +135,6 @@ namespace OnTrack.Forms
             }
         }
 
-        // Şifrelenmiş veriyi güvenli şekilde çözer
         private string UnprotectData(string encryptedText)
         {
             if (string.IsNullOrEmpty(encryptedText)) return "";

@@ -10,5 +10,9 @@ namespace OnTrack
     {
         public static int CurrentUserID { get; set; }
         public static string CurrentUsername { get; set; }
+
+        //  Yeni Eklenen Rol Bilgileri
+        public static int CurrentRoleID { get; set; }
+        public static string CurrentRoleName { get; set; }
     }
 }

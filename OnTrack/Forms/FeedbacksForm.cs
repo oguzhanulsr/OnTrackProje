@@ -5,17 +5,18 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using OnTrack;
-namespace OnTrackDB // Projenin Namespace Adı
+
+namespace OnTrackDB
 {
     public partial class FeedbacksForm : Form
     {
-        // 🔗 Veritabanı Bağlantı Cümlesi
+        // Veritabanı Bağlantı Cümlesi
         private string connectionString = @"Server=DESKTOP-4E1PEIC\SQLEXPRESS;Database=OnTrackDB;Trusted_Connection=True;";
 
         // Seçilen resim yolunu hafızada tutacak değişken
         private string selectedImagePath = "";
 
-        // Seçili kaydın ID'sini tutacak değişken (Mevcut kaydı güncellemek/silmek için KRİTİKTİR)
+        // Seçili kaydın ID'sini tutacak değişken
         private int selectedFeedbackID = 0;
 
         public FeedbacksForm()
@@ -23,17 +24,63 @@ namespace OnTrackDB // Projenin Namespace Adı
             InitializeComponent();
         }
 
-        // 🚀 Form Yüklendiğinde
+        // Form Yüklendiğinde
         private void FeedbacksForm_Load(object sender, EventArgs e)
         {
             // Tıklama olayını koda garanti şekilde bağlıyoruz
+            dgvFeedbacks.CellClick -= dgvFeedbacks_CellClick;
             dgvFeedbacks.CellClick += dgvFeedbacks_CellClick;
 
-            ListFeedbacks(); // Listeyi doldur
-            ClearForm();     // Formu varsayılan duruma getir
+            SetCurrentUserInfo(); // Oturum açan kullanıcının Ad Soyad bilgisini getir
+            ListFeedbacks();      // Listeyi doldur
+            ClearForm();          // Formu varsayılan duruma getir
         }
 
-        // 📊 1. GERİ BİLDİRİMLERİ LİSTELEME
+        // Giriş yapan kullanıcının Kullanıcı Adı üzerinden Ad Soyad bilgisini veritabanından çeker
+        private void SetCurrentUserInfo()
+        {
+            if (txtCreatedBy == null) return;
+
+            string username = UserSession.CurrentUsername;
+
+            if (!string.IsNullOrEmpty(username))
+            {
+                // Veritabanından kullanıcının Ad Soyad (FullName) bilgisini sorguluyoruz
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    try
+                    {
+                        conn.Open();
+                        string query = "SELECT FullName FROM Users WHERE Username = @Username";
+                        SqlCommand cmd = new SqlCommand(query, conn);
+                        cmd.Parameters.AddWithValue("@Username", username);
+
+                        object result = cmd.ExecuteScalar();
+
+                        if (result != null && result != DBNull.Value && !string.IsNullOrWhiteSpace(result.ToString()))
+                        {
+                            txtCreatedBy.Text = result.ToString(); // Örneğin: "Ezo Aydın"
+                        }
+                        else
+                        {
+                            txtCreatedBy.Text = username; // Bulunamazsa varsayılan kullanıcı adı
+                        }
+                    }
+                    catch
+                    {
+                        txtCreatedBy.Text = username; // Veritabanı hatası durumunda çökmemesi için
+                    }
+                }
+            }
+            else
+            {
+                txtCreatedBy.Text = "Anonim";
+            }
+
+            txtCreatedBy.ReadOnly = true; // Elle değiştirilmesini engelle
+        }
+
+        // 1. GERİ BİLDİRİMLERİ LİSTELEME
         private void ListFeedbacks(string searchKey = "")
         {
             using (SqlConnection conn = new SqlConnection(connectionString))
@@ -41,17 +88,26 @@ namespace OnTrackDB // Projenin Namespace Adı
                 try
                 {
                     conn.Open();
-                    string query = @"SELECT FeedbackID, Title AS [Başlık], Type AS [Tür], 
-                                            Description AS [Açıklama], ImagePath AS [Resim Yolu], 
-                                            CreatedBy AS [Ekleyen], CreatedAt AS [Tarih] 
-                                     FROM Feedbacks";
+
+                    // Users tablosuna JOIN yapılarak 'CreatedBy' alanında kullanıcı adı yazsa bile 
+                    // ekrana öncelikli olarak kullanıcının Ad Soyadı (FullName) basılıyor.
+                    string query = @"SELECT 
+                                        F.FeedbackID, 
+                                        F.Title AS [Başlık], 
+                                        F.Type AS [Tür], 
+                                        F.Description AS [Açıklama], 
+                                        F.ImagePath AS [Resim Yolu], 
+                                        ISNULL(NULLIF(U.FullName, ''), F.CreatedBy) AS [Ekleyen], 
+                                        F.CreatedAt AS [Tarih] 
+                                     FROM Feedbacks F
+                                     LEFT JOIN Users U ON F.CreatedBy = U.Username OR F.CreatedBy = U.FullName";
 
                     if (!string.IsNullOrEmpty(searchKey))
                     {
-                        query += " WHERE Title LIKE @search OR Type LIKE @search OR CreatedBy LIKE @search OR Description LIKE @search";
+                        query += " WHERE F.Title LIKE @search OR F.Type LIKE @search OR F.CreatedBy LIKE @search OR F.Description LIKE @search OR U.FullName LIKE @search";
                     }
 
-                    query += " ORDER BY CreatedAt DESC";
+                    query += " ORDER BY F.CreatedAt DESC";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     if (!string.IsNullOrEmpty(searchKey))
@@ -65,14 +121,14 @@ namespace OnTrackDB // Projenin Namespace Adı
 
                     dgvFeedbacks.DataSource = dt;
 
-                    // FeedbackID ve Resim Yolu tablonun arka planında durur, kullanıcıya görünmez
+                    // Arka planda kalacak kolonlar
                     if (dgvFeedbacks.Columns["FeedbackID"] != null) dgvFeedbacks.Columns["FeedbackID"].Visible = false;
                     if (dgvFeedbacks.Columns["Resim Yolu"] != null) dgvFeedbacks.Columns["Resim Yolu"].Visible = false;
 
                     if (dgvFeedbacks.Columns["Açıklama"] != null) dgvFeedbacks.Columns["Açıklama"].Visible = true;
 
                     dgvFeedbacks.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-                    pbPreview.SizeMode = PictureBoxSizeMode.Zoom;
+                    if (pbPreview != null) pbPreview.SizeMode = PictureBoxSizeMode.Zoom;
                 }
                 catch (Exception ex)
                 {
@@ -80,7 +136,8 @@ namespace OnTrackDB // Projenin Namespace Adı
                 }
             }
         }
-        // 💾 2. KAYDET BUTONU 
+
+        // 2. KAYDET BUTONU 
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtTitle.Text) || cmbType.SelectedIndex == -1)
@@ -95,19 +152,16 @@ namespace OnTrackDB // Projenin Namespace Adı
                 {
                     conn.Open();
                     string query = @"INSERT INTO Feedbacks (Title, Type, Description, ImagePath, CreatedBy) 
-                             VALUES (@Title, @Type, @Description, @ImagePath, @CreatedBy)";
+                                     VALUES (@Title, @Type, @Description, @ImagePath, @CreatedBy)";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@Title", txtTitle.Text.Trim());
-                    cmd.Parameters.AddWithValue("@Type", cmbType.SelectedItem.ToString());
+                    cmd.Parameters.AddWithValue("@Type", cmbType.SelectedItem != null ? cmbType.SelectedItem.ToString() : "");
                     cmd.Parameters.AddWithValue("@Description", txtDescription.Text.Trim());
                     cmd.Parameters.AddWithValue("@ImagePath", string.IsNullOrEmpty(selectedImagePath) ? (object)DBNull.Value : selectedImagePath);
 
-                    // Eğer txtCreatedBy kutusu doluysa onu al, boşsa oturum açan kullanıcının adını koy.
-                    string createdByText = !string.IsNullOrWhiteSpace(txtCreatedBy.Text)
-                        ? txtCreatedBy.Text.Trim()
-                        : (!string.IsNullOrEmpty(UserSession.CurrentUsername) ? UserSession.CurrentUsername : "Anonim");
-
+                    // Doğrudan kutuda yazan Ad Soyad (örneğin "Ezo Aydın") kaydediliyor
+                    string createdByText = !string.IsNullOrWhiteSpace(txtCreatedBy.Text) ? txtCreatedBy.Text.Trim() : "Anonim";
                     cmd.Parameters.AddWithValue("@CreatedBy", createdByText);
 
                     cmd.ExecuteNonQuery();
@@ -123,7 +177,7 @@ namespace OnTrackDB // Projenin Namespace Adı
             }
         }
 
-        // 🔄 3. GÜNCELLE BUTONU 
+        // 3. GÜNCELLE BUTONU 
         private void btnUpdate_Click(object sender, EventArgs e)
         {
             if (selectedFeedbackID == 0)
@@ -137,13 +191,11 @@ namespace OnTrackDB // Projenin Namespace Adı
                 try
                 {
                     conn.Open();
-                    // WHERE FeedbackID = @ID koşulu sayesinde veritabanında SADECE seçilen satır güncellenir!
                     string query = @"UPDATE Feedbacks 
                                      SET Title = @Title, 
                                          Type = @Type, 
                                          Description = @Description, 
-                                         ImagePath = @ImagePath, 
-                                         CreatedBy = @CreatedBy 
+                                         ImagePath = @ImagePath 
                                      WHERE FeedbackID = @ID";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
@@ -151,8 +203,7 @@ namespace OnTrackDB // Projenin Namespace Adı
                     cmd.Parameters.AddWithValue("@Type", cmbType.SelectedItem != null ? cmbType.SelectedItem.ToString() : "");
                     cmd.Parameters.AddWithValue("@Description", txtDescription.Text.Trim());
                     cmd.Parameters.AddWithValue("@ImagePath", string.IsNullOrEmpty(selectedImagePath) ? (object)DBNull.Value : selectedImagePath);
-                    cmd.Parameters.AddWithValue("@CreatedBy", txtCreatedBy.Text.Trim());
-                    cmd.Parameters.AddWithValue("@ID", selectedFeedbackID); // Seçili satırın ID'si
+                    cmd.Parameters.AddWithValue("@ID", selectedFeedbackID);
 
                     cmd.ExecuteNonQuery();
                     MessageBox.Show("Seçili kayıt veritabanında başarıyla güncellendi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -167,7 +218,7 @@ namespace OnTrackDB // Projenin Namespace Adı
             }
         }
 
-        // 🗑️ 4. SİL BUTONU
+        // 4. SİL BUTONU
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (selectedFeedbackID == 0)
@@ -202,13 +253,13 @@ namespace OnTrackDB // Projenin Namespace Adı
             }
         }
 
-        // 🧹 5. TEMİZLE / YENİ KAYIT BUTONU
+        // 5. TEMİZLE / YENİ KAYIT BUTONU
         private void btnClear_Click(object sender, EventArgs e)
         {
             ClearForm();
         }
 
-        // 📁 6. GÖRSEL SEÇ BUTONU
+        // 6. GÖRSEL SEÇ BUTONU
         private void btnSelectImage_Click(object sender, EventArgs e)
         {
             using (OpenFileDialog ofd = new OpenFileDialog())
@@ -219,122 +270,115 @@ namespace OnTrackDB // Projenin Namespace Adı
                 if (ofd.ShowDialog() == DialogResult.OK)
                 {
                     selectedImagePath = ofd.FileName;
-                    lblImagePath.Text = Path.GetFileName(selectedImagePath);
+                    if (lblImagePath != null) lblImagePath.Text = Path.GetFileName(selectedImagePath);
 
-                    // 📸 Sol taraftaki küçük önizleme kutusuna resmi yükleme
-                    if (pbMiniPreview.Image != null) pbMiniPreview.Image.Dispose();
+                    if (pbMiniPreview != null && pbMiniPreview.Image != null) pbMiniPreview.Image.Dispose();
+
                     using (FileStream fs = new FileStream(selectedImagePath, FileMode.Open, FileAccess.Read))
                     {
-                        pbMiniPreview.Image = Image.FromStream(fs);
+                        if (pbMiniPreview != null)
+                        {
+                            pbMiniPreview.Image = Image.FromStream(fs);
+                            pbMiniPreview.SizeMode = PictureBoxSizeMode.Zoom;
+                        }
                     }
-                    pbMiniPreview.SizeMode = PictureBoxSizeMode.Zoom;
                 }
             }
         }
 
-        // 📌 7. TABLODAN SATIR SEÇİLDİĞİNDE ID DÂHİL BÜTÜN BİLGİLERİ HAFIZAYA VE FORMA ALMA
+        // 7. TABLODAN SATIR SEÇİLDİĞİNDE BİLGİLERİ FORMA ALMA
         private void dgvFeedbacks_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0)
+            if (e.RowIndex >= 0 && dgvFeedbacks.Rows.Count > e.RowIndex)
             {
                 DataGridViewRow row = dgvFeedbacks.Rows[e.RowIndex];
 
-                // 1. Seçilen satırın benzersiz veritabanı ID'sini hafızaya yazıyoruz
-                selectedFeedbackID = Convert.ToInt32(row.Cells["FeedbackID"].Value);
+                if (row.Cells["FeedbackID"].Value != DBNull.Value)
+                    selectedFeedbackID = Convert.ToInt32(row.Cells["FeedbackID"].Value);
 
-                // 2. Sol taraftaki kutulara verileri dolduruyoruz
                 txtTitle.Text = row.Cells["Başlık"].Value != null ? row.Cells["Başlık"].Value.ToString() : "";
                 cmbType.SelectedItem = row.Cells["Tür"].Value != null ? row.Cells["Tür"].Value.ToString() : null;
                 txtDescription.Text = row.Cells["Açıklama"].Value != null ? row.Cells["Açıklama"].Value.ToString() : "";
+
+                // Seçilen satırı ekleyen kişinin ismi Ad Soyad olarak kutuya yansır
                 txtCreatedBy.Text = row.Cells["Ekleyen"].Value != null ? row.Cells["Ekleyen"].Value.ToString() : "";
 
-                // 3. Sağ alt önizleme metnini hazırlıyoruz
                 string detailText = $"📌 Başlık: {txtTitle.Text}\r\n" +
                                    $"🏷️ Tür: {cmbType.SelectedItem}\r\n" +
                                    $"👤 Ekleyen: {txtCreatedBy.Text}\r\n" +
                                    $"📅 Tarih: {row.Cells["Tarih"].Value}\r\n\r\n" +
                                    $"📝 Açıklama:\r\n{txtDescription.Text}";
 
-                txtDetailDescription.Text = detailText;
+                if (txtDetailDescription != null) txtDetailDescription.Text = detailText;
 
-                // 4. Görsel Yükleme Kontrolü (Hem Sağ Hem Sol Kutuya Yükler)
                 string imgPath = row.Cells["Resim Yolu"].Value?.ToString();
                 selectedImagePath = imgPath;
 
                 if (!string.IsNullOrEmpty(imgPath) && File.Exists(imgPath))
                 {
-                    lblImagePath.Text = Path.GetFileName(imgPath);
+                    if (lblImagePath != null) lblImagePath.Text = Path.GetFileName(imgPath);
 
-                    // Eski resim kilitlerini serbest bırak
-                    if (pbPreview.Image != null) pbPreview.Image.Dispose();
-                    if (pbMiniPreview.Image != null) pbMiniPreview.Image.Dispose();
+                    ClearImagePreviews();
 
                     using (FileStream fs = new FileStream(imgPath, FileMode.Open, FileAccess.Read))
                     {
                         Image loadedImg = Image.FromStream(fs);
-                        pbPreview.Image = loadedImg;
-
-                        // 📸 Sol taraftaki mini önizleme kutusuna da atıyoruz
-                        pbMiniPreview.Image = (Image)loadedImg.Clone();
+                        if (pbPreview != null) pbPreview.Image = loadedImg;
+                        if (pbMiniPreview != null) pbMiniPreview.Image = (Image)loadedImg.Clone();
                     }
 
-                    pbPreview.SizeMode = PictureBoxSizeMode.Zoom;
-                    pbMiniPreview.SizeMode = PictureBoxSizeMode.Zoom;
+                    if (pbPreview != null) pbPreview.SizeMode = PictureBoxSizeMode.Zoom;
+                    if (pbMiniPreview != null) pbMiniPreview.SizeMode = PictureBoxSizeMode.Zoom;
                 }
                 else
                 {
-                    lblImagePath.Text = "Görsel Yok";
-
-                    if (pbPreview.Image != null) pbPreview.Image.Dispose();
-                    if (pbMiniPreview.Image != null) pbMiniPreview.Image.Dispose();
-
-                    pbPreview.Image = null;
-                    pbMiniPreview.Image = null;
+                    if (lblImagePath != null) lblImagePath.Text = "Görsel Yok";
+                    ClearImagePreviews();
                 }
             }
         }
 
-        // 🔍 8. ANLIK ARAMA YAPMA
+        // 8. ANLIK ARAMA YAPMA
         private void txtSearch_TextChanged(object sender, EventArgs e)
         {
             ListFeedbacks(txtSearch.Text.Trim());
         }
-        // 🧽 FORMU SIFIRLAMA YARDIMCI METODU
+
+        // FORMU SIFIRLAMA YARDIMCI METODU
         private void ClearForm()
         {
-            selectedFeedbackID = 0; // ID sıfırlanır
-            txtTitle.Clear();
-            cmbType.SelectedIndex = -1;
-            txtDescription.Clear();
+            selectedFeedbackID = 0;
+            if (txtTitle != null) txtTitle.Clear();
+            if (cmbType != null) cmbType.SelectedIndex = -1;
+            if (txtDescription != null) txtDescription.Clear();
 
-            // Form temizlendiğinde "Ekleyen" kutusuna otomatik olarak oturum açan kullanıcı yazılır
-            txtCreatedBy.Text = !string.IsNullOrEmpty(UserSession.CurrentUsername) ? UserSession.CurrentUsername : "";
+            // Ekleyen alanını aktif kullanıcının Ad Soyad bilgisine sıfırla
+            SetCurrentUserInfo();
 
             selectedImagePath = "";
-            lblImagePath.Text = "Dosya Seçilmedi";
+            if (lblImagePath != null) lblImagePath.Text = "Dosya Seçilmedi";
 
-            // 📸 Her iki PictureBox bellek kilidini serbest bırakıp temizliyoruz
-            if (pbPreview.Image != null) pbPreview.Image.Dispose();
-            if (pbMiniPreview.Image != null) pbMiniPreview.Image.Dispose();
+            ClearImagePreviews();
 
-            pbPreview.Image = null;
-            pbMiniPreview.Image = null;
-
-            txtDetailDescription.Clear();
+            if (txtDetailDescription != null) txtDetailDescription.Clear();
         }
-        private void dgvFeedbacks_CellContentClick(object sender, DataGridViewCellEventArgs e)
+
+        private void ClearImagePreviews()
         {
-
+            if (pbPreview != null && pbPreview.Image != null)
+            {
+                pbPreview.Image.Dispose();
+                pbPreview.Image = null;
+            }
+            if (pbMiniPreview != null && pbMiniPreview.Image != null)
+            {
+                pbMiniPreview.Image.Dispose();
+                pbMiniPreview.Image = null;
+            }
         }
 
-        private void txtCreatedBy_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void guna2Panel2_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
+        private void dgvFeedbacks_CellContentClick(object sender, DataGridViewCellEventArgs e) { }
+        private void txtCreatedBy_TextChanged(object sender, EventArgs e) { }
+        private void guna2Panel2_Paint(object sender, PaintEventArgs e) { }
     }
 }

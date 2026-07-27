@@ -9,7 +9,7 @@ namespace OnTrack
 {
     public partial class NotesForm : Form
     {
-        // 🔗 SQL Bağlantı Cümlesi
+        // SQL Bağlantı Cümlesi
         string connectionString = @"Server=.\SQLEXPRESS;Database=OnTrackDB;Trusted_Connection=True;";
 
         string selectedImagePath = ""; // Seçilen görselin tam dosya yolu
@@ -19,7 +19,7 @@ namespace OnTrack
         {
             InitializeComponent();
 
-            // 🎯 EVENT BAĞLANTILARI GARANTİSİ (Designer'da olaylar bağlı değilse bile kodla bağlıyoruz)
+            // EVENT BAĞLANTILARI GARANTİSİ
             if (dgvNotes != null)
             {
                 dgvNotes.CellClick -= dgvNotes_CellClick;
@@ -51,7 +51,7 @@ namespace OnTrack
 
         private void NotesForm_Load(object sender, EventArgs e)
         {
-            // Constructor tarafında işlemler çağrıldığı için burası opsiyoneldir.
+            // Constructor tarafında işlemler çağrıldığı için opsiyoneldir.
         }
 
         #region 1. KULLANICI VE NOT YÜKLEME (FİLTRELİ ARAMA İLE)
@@ -63,7 +63,8 @@ namespace OnTrack
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
-                    string query = "SELECT UserID, Username FROM Users WHERE IsActive = 1";
+                    // Kullanıcıların ad-soyad bilgisini çekiyoruz (FullName)
+                    string query = "SELECT UserID, FullName FROM Users WHERE IsActive = 1";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     SqlDataAdapter da = new SqlDataAdapter(cmd);
                     DataTable dt = new DataTable();
@@ -73,13 +74,13 @@ namespace OnTrack
                     DataTable dtForm = dt.Copy();
                     DataRow rowForm = dtForm.NewRow();
                     rowForm["UserID"] = DBNull.Value;
-                    rowForm["Username"] = "🔒 Sadece Kendim (Kişisel Not)";
+                    rowForm["FullName"] = "🔒 Sadece Kendim (Kişisel Not)";
                     dtForm.Rows.InsertAt(rowForm, 0);
 
                     if (cmbReceiverUser != null)
                     {
                         cmbReceiverUser.DataSource = dtForm;
-                        cmbReceiverUser.DisplayMember = "Username";
+                        cmbReceiverUser.DisplayMember = "FullName";
                         cmbReceiverUser.ValueMember = "UserID";
                     }
 
@@ -89,11 +90,11 @@ namespace OnTrack
                         DataTable dtFilter = dt.Copy();
                         DataRow rowFilter = dtFilter.NewRow();
                         rowFilter["UserID"] = 0;
-                        rowFilter["Username"] = "Tüm Alıcılar";
+                        rowFilter["FullName"] = "Tüm Alıcılar";
                         dtFilter.Rows.InsertAt(rowFilter, 0);
 
                         cmbFilterUser.DataSource = dtFilter;
-                        cmbFilterUser.DisplayMember = "Username";
+                        cmbFilterUser.DisplayMember = "FullName";
                         cmbFilterUser.ValueMember = "UserID";
                     }
                 }
@@ -104,7 +105,7 @@ namespace OnTrack
             }
         }
 
-        // 🔍 ARAMA VE FİLTRE DESTEKLİ NOT YÜKLEME METODU
+        // ARAMA VE FİLTRE DESTEKLİ NOT YÜKLEME METODU
         private void LoadNotes()
         {
             try
@@ -120,27 +121,29 @@ namespace OnTrack
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     conn.Open();
+
+                    // LEFT JOIN ile Ad Soyad (FullName) çekimi ve Oturum Açan Kullanıcı Yetki Filtresi
                     string query = @"SELECT 
                                         N.NoteID, 
                                         N.Title AS [Başlık], 
                                         N.Content AS [İçerik], 
-                                        ISNULL(U1.Username, 'Sistem') AS [Gönderen], 
-                                        ISNULL(U2.Username, 'Kişisel Not') AS [Alıcı], 
+                                        ISNULL(U1.FullName, 'Sistem') AS [Gönderen], 
+                                        ISNULL(U2.FullName, 'Kişisel Not') AS [Alıcı], 
                                         N.CreatedDate AS [Tarih],
                                         N.ImagePath,
                                         N.ReceiverUserID
                                      FROM Notes N
                                      LEFT JOIN Users U1 ON N.SenderUserID = U1.UserID
                                      LEFT JOIN Users U2 ON N.ReceiverUserID = U2.UserID
-                                     WHERE 1=1";
+                                     WHERE (N.ReceiverUserID = @currentUserID OR N.SenderUserID = @currentUserID)";
 
-                    // Metin Arama Şartı
+                    // Metin Arama Şartı (Ad Soyadlar üzerinde de arama yapabilir)
                     if (!string.IsNullOrEmpty(searchKey))
                     {
-                        query += " AND (N.Title LIKE @search OR N.Content LIKE @search OR U1.Username LIKE @search OR U2.Username LIKE @search)";
+                        query += " AND (N.Title LIKE @search OR N.Content LIKE @search OR U1.FullName LIKE @search OR U2.FullName LIKE @search)";
                     }
 
-                    // Kullanıcı Filtre Şartı
+                    // Ekstra Alıcı Filtresi (Combobox)
                     if (filterUserID > 0)
                     {
                         query += " AND N.ReceiverUserID = @filterUserID";
@@ -149,6 +152,9 @@ namespace OnTrack
                     query += " ORDER BY N.CreatedDate DESC";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
+
+                    // Oturum açan kullanıcının ID'sini dinamik parametre veriyoruz
+                    cmd.Parameters.AddWithValue("@currentUserID", UserSession.CurrentUserID);
 
                     if (!string.IsNullOrEmpty(searchKey))
                         cmd.Parameters.AddWithValue("@search", "%" + searchKey + "%");
@@ -165,11 +171,12 @@ namespace OnTrack
                         dgvNotes.AutoGenerateColumns = true;
                         dgvNotes.DataSource = dt;
 
-                        // Gizlenmesi gereken ID sütunları
+                        // Gizlenmesi gereken ID ve teknik sütunlar
                         if (dgvNotes.Columns["NoteID"] != null) dgvNotes.Columns["NoteID"].Visible = false;
                         if (dgvNotes.Columns["ImagePath"] != null) dgvNotes.Columns["ImagePath"].Visible = false;
                         if (dgvNotes.Columns["ReceiverUserID"] != null) dgvNotes.Columns["ReceiverUserID"].Visible = false;
 
+                        dgvNotes.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
                         dgvNotes.BringToFront();
                         dgvNotes.Refresh();
                     }
@@ -230,9 +237,8 @@ namespace OnTrack
                     selectedImagePath = imagePath;
                     if (lblImagePath != null) lblImagePath.Text = Path.GetFileName(imagePath);
 
-                    // Tablodan tıklandığı için SADECE SAĞDAKİ DETAY KUTUSUNA YÜKLE
                     ShowImageInPictureBox(pbNoteImage, imagePath);
-                    ClearSingleImagePreview(pbMiniPreview); // Sol mini kutuyu temizle
+                    ClearSingleImagePreview(pbMiniPreview);
                 }
                 else
                 {
@@ -247,7 +253,7 @@ namespace OnTrack
 
         #region 4. BUTON İŞLEMLERİ (KAYDET, GÜNCELLE, SİL, TEMİZLE, GÖRSEL SEÇ)
 
-        // ➕ KAYDET
+        // KAYDET
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (txtTitle == null || string.IsNullOrWhiteSpace(txtTitle.Text))
@@ -289,7 +295,7 @@ namespace OnTrack
             }
         }
 
-        // ✏️ GÜNCELLE
+        // GÜNCELLE
         private void btnUpdate_Click(object sender, EventArgs e)
         {
             if (selectedNoteID == 0)
@@ -332,7 +338,7 @@ namespace OnTrack
             }
         }
 
-        // 🗑️ SİL
+        // SİL
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (selectedNoteID == 0)
@@ -366,7 +372,7 @@ namespace OnTrack
             }
         }
 
-        // 🧹 TEMİZLE
+        // TEMİZLE
         private void btnClear_Click(object sender, EventArgs e)
         {
             if (txtTitle != null) txtTitle.Clear();
@@ -380,7 +386,7 @@ namespace OnTrack
             ClearImagePreview();
         }
 
-        // 🖼️ GÖRSEL SEÇ BUTONU
+        // GÖRSEL SEÇ BUTONU
         private void btnSelectImage_Click(object sender, EventArgs e)
         {
             using (OpenFileDialog ofd = new OpenFileDialog())
@@ -393,7 +399,6 @@ namespace OnTrack
                     selectedImagePath = ofd.FileName;
                     if (lblImagePath != null) lblImagePath.Text = Path.GetFileName(selectedImagePath);
 
-                    // Resim seçildiği an SADECE soldaki mini kutuya bassın
                     ShowImageInPictureBox(pbMiniPreview, selectedImagePath);
                 }
             }
@@ -403,12 +408,11 @@ namespace OnTrack
 
         #region 5. YARDIMCI GÖRSEL YÖNETİMİ
 
-        // Belirtilen PictureBox'a dosyayı kilitletmeden güvenli resim yükler
         private void ShowImageInPictureBox(PictureBox pb, string imagePath)
         {
             if (pb != null && File.Exists(imagePath))
             {
-                ClearSingleImagePreview(pb); // Yüklemeden önce var olanı temizle
+                ClearSingleImagePreview(pb);
                 using (FileStream fs = new FileStream(imagePath, FileMode.Open, FileAccess.Read))
                 {
                     pb.Image = Image.FromStream(fs);
@@ -417,7 +421,6 @@ namespace OnTrack
             }
         }
 
-        // Sadece tek bir PictureBox nesnesinin belleğini temizler
         private void ClearSingleImagePreview(PictureBox pb)
         {
             if (pb != null && pb.Image != null)
@@ -427,7 +430,6 @@ namespace OnTrack
             }
         }
 
-        // Formdaki tüm resim kutularının belleğini temizler
         private void ClearImagePreview()
         {
             ClearSingleImagePreview(pbMiniPreview);
@@ -438,7 +440,10 @@ namespace OnTrack
 
         private void pbMiniPreview_Click(object sender, EventArgs e)
         {
-            // İhtiyaç halinde tıklama olayı eklenebilir.
+        }
+
+        private void NotesForm_Load_1(object sender, EventArgs e)
+        {
         }
     }
 }

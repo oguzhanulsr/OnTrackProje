@@ -136,6 +136,7 @@
             this.txtCreatedBy.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.txtCreatedBy.Name = "txtCreatedBy";
             this.txtCreatedBy.PlaceholderText = "";
+            this.txtCreatedBy.ReadOnly = true;
             this.txtCreatedBy.SelectedText = "";
             this.txtCreatedBy.Size = new System.Drawing.Size(229, 48);
             this.txtCreatedBy.TabIndex = 19;
@@ -499,10 +500,9 @@
             dataGridViewCellStyle2.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
             dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
             this.dgvFeedbacks.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
-            this.dgvFeedbacks.ColumnHeadersHeight = 4;
-            this.dgvFeedbacks.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
+            this.dgvFeedbacks.ColumnHeadersHeight = 35;
             dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle3.BackColor = System.Drawing.Color.White;
+            dataGridViewCellStyle3.BackColor = System.Drawing.SystemColors.Window;
             dataGridViewCellStyle3.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
             dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(69)))), ((int)(((byte)(94)))));
             dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(229)))), ((int)(((byte)(255)))));
@@ -521,8 +521,10 @@
             this.dgvFeedbacks.TabIndex = 1;
             this.dgvFeedbacks.ThemeStyle.AlternatingRowsStyle.BackColor = System.Drawing.Color.White;
             this.dgvFeedbacks.ThemeStyle.HeaderStyle.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
-            this.dgvFeedbacks.ThemeStyle.HeaderStyle.Height = 4;
+            this.dgvFeedbacks.ThemeStyle.HeaderStyle.HeaightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            this.dgvFeedbacks.ThemeStyle.HeaderStyle.Height = 35;
             this.dgvFeedbacks.ThemeStyle.ReadOnly = true;
+            this.dgvFeedbacks.ThemeStyle.RowsStyle.BackColor = System.Drawing.SystemColors.Window;
             this.dgvFeedbacks.ThemeStyle.RowsStyle.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
             this.dgvFeedbacks.ThemeStyle.RowsStyle.Height = 24;
             this.dgvFeedbacks.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvFeedbacks_CellContentClick);

@@ -121,7 +121,7 @@
   <data name="btnPermissions.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        DQAACw0B7QfALAAAAkFJREFUaEPtmM9qE1EUxg+CK30DXapb0YB2N3NOyFY3eQ6heyG7qnS68M8b6EbE
+        DAAACwwBP0AiyAAAAkFJREFUaEPtmM9qE1EUxg+CK30DXapb0YB2N3NOyFY3eQ6heyG7qnS68M8b6EbE
         53Cja0s3bnSnoFYwjtApR5NSf5h2Tm7m1sr84INwc8433725NyFXpKenZ2UMBoOzZjZW1Wdm9lZVv5nZ
         7uy1j429hn3/BGVZ3lbVHTNrjpLXeC37T4zJZHLGzO4x6DHaM7MN76VfdpYIf1gb9MuKb4XZah6EUtWp
         mT0qy/LmaDQ65yqKYk1VH6vqD0xgT1Vv0TcLfhi551X1vapeZe2c4XB4TVU/oGfnRA62f6Nw5Y8KP8fM
@@ -137,7 +137,7 @@
   <data name="btnReminders.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        DQAACw0B7QfALAAAA6FJREFUaEPtmbnKVEEQhY+44wOIYOISCG6ICyiKmpga+AxiaGLqmrihmaKxoCi4
+        DAAACwwBP0AiyAAAA6FJREFUaEPtmbnKVEEQhY+44wOIYOISCG6ICyiKmpga+AxiaGLqmrihmaKxoCi4
         i4mPIC7gAgoGJuIuCu4rH3RBUdz7T9++/Y+MeODATPXtulXT3VXVNdJ//BuYLemopG1xYFQwQ9J+SV8l
         /Zb0KD4wCtgo6Wly4Kek05KWuPGpkjZI2ivpoqSHkt5K+pYc5/ODNMYzPMucoWGCpN2SfiQnbkpa6caX
         STop6V0a70KcO5F0jCsmSzrlVoFfcmIaWyrpuqRfDQZ2JTquSVoc3l8FOHElveiDpE1JPi0d9O8NBvUl
@@ -605,7 +605,7 @@
   <data name="btnChangePassword.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        DQAACw0B7QfALAAABRtJREFUWEftmGtMHFUUxxsfMb7iZ2Ni1M8aX4lp/EKEmXsXiqilWGgAbbSV2tJE
+        DAAACwwBP0AiyAAABRtJREFUWEftmGtMHFUUxxsfMb7iZ2Ni1M8aX4lp/EKEmXsXiqilWGgAbbSV2tJE
         KI+dnZndBdraEEoty87OzIJUMAgFiikPoeWhFist1Fo1TY1EVCKPqsDuTLe0yDWHOJvlUmCWh5joPzkf
         dnLuPb+9c89jd8OG/6rcOVFPSzzKL7NbLikiuipx7E0Pz14vE/Gg12FpdVuZbd6s5++n16253Byz0Sui
         /vK8GH93+fapgbYsMvq5QHx9+WSy10mGuqzk0ol00nAkwSfzrK7w2CnbY++h91l11SYk3O7hcUmZw6Jf
