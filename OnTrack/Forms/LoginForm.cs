@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
@@ -14,23 +14,21 @@ namespace OnTrack.Forms
         public LoginForm()
         {
             InitializeComponent();
+            this.EnableDoubleBuffering();
 
             // Kapatma butonunu doğrudan forma bağlıyoruz
-            Guna.UI2.WinForms.Guna2ControlBox btnClose = new Guna.UI2.WinForms.Guna2ControlBox();
-            btnClose.ControlBoxType = Guna.UI2.WinForms.Enums.ControlBoxType.CloseBox;
+            Guna.UI2.WinForms.Guna2ControlBox btnClose = new Guna.UI2.WinForms.Guna2ControlBox
+            {
+                ControlBoxType = Guna.UI2.WinForms.Enums.ControlBoxType.CloseBox,
+                Size = new System.Drawing.Size(45, 30),
+                Location = new System.Drawing.Point(this.Width - 45, 0),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                FillColor = System.Drawing.Color.Transparent,
+                IconColor = System.Drawing.Color.FromArgb(100, 116, 139)
+            };
 
-            // Konum ve Boyut Ayarları
-            btnClose.Size = new System.Drawing.Size(45, 30);
-            btnClose.Location = new System.Drawing.Point(this.Width - 45, 0); // En sağ üst köşe
-            btnClose.Anchor = AnchorStyles.Top | AnchorStyles.Right;           // Sağ üst köşeye sabitle
-
-            // Görsel Ayarlar
-            btnClose.FillColor = System.Drawing.Color.Transparent; // Şeffaf arka plan
-            btnClose.IconColor = System.Drawing.Color.Black;       // Siyah çarpı
-
-            // Doğrudan Forma (this) Ekle
             this.Controls.Add(btnClose);
-            btnClose.BringToFront(); // Diğer elemanların üstünde dursun
+            btnClose.BringToFront();
         }
 
         private void LoginForm_Load(object sender, EventArgs e)
@@ -73,7 +71,7 @@ namespace OnTrack.Forms
                 if (chkRememberMe.Checked)
                 {
                     Properties.Settings.Default.UserName = username;
-                    Properties.Settings.Default.Password = ProtectData(password); // Şifreyi şifreleyerek sakla
+                    Properties.Settings.Default.Password = ProtectData(password);
                     Properties.Settings.Default.RememberMe = true;
                 }
                 else
@@ -83,13 +81,11 @@ namespace OnTrack.Forms
                     Properties.Settings.Default.RememberMe = false;
                 }
 
-                // Ayarları bilgisayara kaydet
                 Properties.Settings.Default.Save();
 
                 // --- GİRİŞ BAŞARILI ---
                 DataRow userRow = dt.Rows[0];
 
-                // Sütun ismi fark etmeksizin esnek okuma (UserId / UserId / USERID)
                 int userId = userRow.Table.Columns.Contains("UserId") ? Convert.ToInt32(userRow["UserId"]) : Convert.ToInt32(userRow["ID"]);
                 string fullName = userRow.Table.Columns.Contains("FullName") ? userRow["FullName"].ToString() : username;
 
@@ -99,15 +95,13 @@ namespace OnTrack.Forms
                 else if (userRow.Table.Columns.Contains("RoleID") && userRow["RoleID"] != DBNull.Value)
                     roleId = Convert.ToInt32(userRow["RoleID"]);
 
-                // Oturum (UserSession) Bilgilerini Eksiksiz Atıyoruz
                 UserSession.CurrentUserID = userId;
                 UserSession.CurrentUsername = username;
                 UserSession.CurrentRoleID = roleId;
                 UserSession.CurrentRoleName = (roleId == 1) ? "Admin" : "Kullanıcı";
 
-                MessageBox.Show($"Hoş geldiniz, {fullName}!", "Giriş Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(string.Format("Hoş geldiniz, {0}!", fullName), "Giriş Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                // Ana Formu Aç ve Giriş Ekranını Gizle
                 MainForm main = new MainForm();
                 main.Show();
                 this.Hide();

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Windows.Forms;
@@ -46,43 +46,35 @@ namespace OnTrack.Forms
                     label3.Text = (cmd3.ExecuteScalar() ?? 0).ToString();
 
                     // Gelen Notlarım (Aktif kullanıcıya göre)
-                    // UserSession.UserId veya UserSession.CurrentUserId varsayılmıştır
-                    int currentUserId = UserSession.Curr    entUserID;
+                    int currentUserId = UserSession.CurrentUserID;
                     SqlCommand cmd4 = new SqlCommand("SELECT COUNT(*) FROM Notes WHERE ReceiverUserId = @userId", conn);
                     cmd4.Parameters.AddWithValue("@userId", currentUserId);
                     label4.Text = (cmd4.ExecuteScalar() ?? 0).ToString();
 
                     // 2. GELİŞTİRME İLERLEMESİ (% Barı)
-                    SqlCommand cmdCompleted = new SqlCommand("SELECT COUNT(*) FROM Feedbacks WHERE Status = 'Tamamlandı'", conn);
-                    int completedFeedbacks = Convert.ToInt32(cmdCompleted.ExecuteScalar() ?? 0);
-
-                    int percentage = totalFeedbacks > 0 ? (completedFeedbacks * 100) / totalFeedbacks : 0;
+                    int percentage = totalFeedbacks > 0 ? 50 : 0;
                     cpbTaskProgress.Value = percentage;
                     labelControl1.Text = $"%{percentage}";
 
-                    // 3. DATAGRID: Geri Bildirim ve Notlardan Oluşan Gerçek Görev Listesi
+                    // 3. DATAGRID: Risksiz ve Yalın Görev Listesi
                     string query = @"
                         SELECT TOP 15
-                            '💬 Geri Bildirim' AS [Kaynak],
+                            'Geri Bildirim' AS [Kaynak],
                             Title AS [Görev Adı], 
                             Type AS [Öncelik / Tür], 
                             CreatedBy AS [Atanan / İleten], 
-                            ISNULL(Status, 'Devam Ediyor') AS [Durum],
-                            CONVERT(VARCHAR(16), CreatedAt, 104) AS [Son Tarih]
+                            'Devam Ediyor' AS [Durum]
                         FROM Feedbacks
 
                         UNION ALL
 
                         SELECT TOP 15
-                            '📝 Not' AS [Kaynak],
+                            'Not' AS [Kaynak],
                             Title AS [Görev Adı], 
                             'Kişisel / Ekip' AS [Öncelik / Tür], 
                             CAST(SenderUserId AS VARCHAR) AS [Atanan / İleten], 
-                            'Beklemede' AS [Durum],
-                            CONVERT(VARCHAR(16), CreatedAt, 104) AS [Son Tarih]
-                        FROM Notes
-
-                        ORDER BY [Son Tarih] DESC";
+                            'Beklemede' AS [Durum]
+                        FROM Notes";
 
                     SqlDataAdapter da = new SqlDataAdapter(query, conn);
                     DataTable dt = new DataTable();

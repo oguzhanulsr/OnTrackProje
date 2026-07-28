@@ -61,6 +61,7 @@
             this.pnlMain.Name = "pnlMain";
             this.pnlMain.Size = new System.Drawing.Size(1690, 960);
             this.pnlMain.TabIndex = 0;
+ //           this.pnlMain.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlMain_Paint);
             // 
             // pnlContent
             // 

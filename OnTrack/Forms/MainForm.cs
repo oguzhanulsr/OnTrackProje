@@ -1,4 +1,4 @@
-﻿using OnTrackDB;
+using OnTrackDB;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
