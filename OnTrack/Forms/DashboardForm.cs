@@ -31,56 +31,85 @@ namespace OnTrack.Forms
                     if (conn.State == ConnectionState.Closed)
                         conn.Open();
 
+                    // -------------------------------------------------------------
                     // 1. KART SAYAÇLARI
+                    // -------------------------------------------------------------
+
                     // Toplam Geri Bildirim
                     SqlCommand cmd1 = new SqlCommand("SELECT COUNT(*) FROM Feedbacks", conn);
                     int totalFeedbacks = Convert.ToInt32(cmd1.ExecuteScalar() ?? 0);
-                    label1.Text = totalFeedbacks.ToString();
+                    if (label1 != null) label1.Text = totalFeedbacks.ToString();
 
                     // Geliştirme Talepleri
                     SqlCommand cmd2 = new SqlCommand("SELECT COUNT(*) FROM Feedbacks WHERE Type = 'Geliştirme'", conn);
-                    label2.Text = (cmd2.ExecuteScalar() ?? 0).ToString();
+                    if (label2 != null) label2.Text = (cmd2.ExecuteScalar() ?? 0).ToString();
 
                     // Bug / Hata Bildirimi
                     SqlCommand cmd3 = new SqlCommand("SELECT COUNT(*) FROM Feedbacks WHERE Type IN ('Bug', 'Hata')", conn);
-                    label3.Text = (cmd3.ExecuteScalar() ?? 0).ToString();
+                    if (label3 != null) label3.Text = (cmd3.ExecuteScalar() ?? 0).ToString();
 
                     // Gelen Notlarım (Aktif kullanıcıya göre)
                     int currentUserId = UserSession.CurrentUserID;
                     SqlCommand cmd4 = new SqlCommand("SELECT COUNT(*) FROM Notes WHERE ReceiverUserId = @userId", conn);
                     cmd4.Parameters.AddWithValue("@userId", currentUserId);
-                    label4.Text = (cmd4.ExecuteScalar() ?? 0).ToString();
+                    if (label4 != null) label4.Text = (cmd4.ExecuteScalar() ?? 0).ToString();
 
-                    // 2. GELİŞTİRME İLERLEMESİ (% Barı)
-                    int percentage = totalFeedbacks > 0 ? 50 : 0;
-                    cpbTaskProgress.Value = percentage;
-                    labelControl1.Text = $"%{percentage}";
+                    // -------------------------------------------------------------
+                    // 2. GELİŞTİRME İLERLEMESİ (% Barı - Feedbacks + Notes Dahil)
+                    // -------------------------------------------------------------
 
-                    // 3. DATAGRID: Risksiz ve Yalın Görev Listesi
+                    // Toplam İş Sayısı (Feedbacks + Notes)
+                    string totalQuery = "SELECT (SELECT COUNT(*) FROM Feedbacks) + (SELECT COUNT(*) FROM Notes)";
+                    SqlCommand cmdTotalAll = new SqlCommand(totalQuery, conn);
+                    int totalTasks = Convert.ToInt32(cmdTotalAll.ExecuteScalar() ?? 0);
+
+                    // Tamamlanan İş Sayısı (Feedbacks + Notes içinde 'Tamamlandı' olanlar)
+                    string completedQuery = @"
+                SELECT 
+                    (SELECT COUNT(*) FROM Feedbacks WHERE Status = 'Tamamlandı') + 
+                    (SELECT COUNT(*) FROM Notes WHERE Status = 'Tamamlandı')";
+
+                    SqlCommand cmdCompletedAll = new SqlCommand(completedQuery, conn);
+                    int completedTasks = Convert.ToInt32(cmdCompletedAll.ExecuteScalar() ?? 0);
+
+                    // Tamamlanan / Toplam Oranı Hesaplama
+                    int percentage = totalTasks > 0 ? (completedTasks * 100) / totalTasks : 0;
+
+                    if (cpbTaskProgress != null) cpbTaskProgress.Value = percentage;
+                    if (labelControl1 != null) labelControl1.Text = $"%{percentage}";
+
+                    // -------------------------------------------------------------
+                    // 3. DATAGRID: Gerçek Durum Bilgisiyle Birlikte Görev Listesi
+                    // -------------------------------------------------------------
+
                     string query = @"
-                        SELECT TOP 15
-                            'Geri Bildirim' AS [Kaynak],
-                            Title AS [Görev Adı], 
-                            Type AS [Öncelik / Tür], 
-                            CreatedBy AS [Atanan / İleten], 
-                            'Devam Ediyor' AS [Durum]
-                        FROM Feedbacks
+                SELECT TOP 15
+                    'Geri Bildirim' AS [Kaynak],
+                    Title AS [Görev Adı], 
+                    Type AS [Öncelik / Tür], 
+                    CAST(CreatedBy AS NVARCHAR(100)) AS [Atanan / İleten], 
+                    ISNULL(Status, 'Yeni') AS [Durum]
+                FROM Feedbacks
 
-                        UNION ALL
+                UNION ALL
 
-                        SELECT TOP 15
-                            'Not' AS [Kaynak],
-                            Title AS [Görev Adı], 
-                            'Kişisel / Ekip' AS [Öncelik / Tür], 
-                            CAST(SenderUserId AS VARCHAR) AS [Atanan / İleten], 
-                            'Beklemede' AS [Durum]
-                        FROM Notes";
+                SELECT TOP 15
+                    'Not' AS [Kaynak],
+                    Title AS [Görev Adı], 
+                    'Kişisel / Ekip' AS [Öncelik / Tür], 
+                    CAST(SenderUserId AS NVARCHAR(100)) AS [Atanan / İleten], 
+                    ISNULL(Status, 'Beklemede') AS [Durum]
+                FROM Notes";
 
                     SqlDataAdapter da = new SqlDataAdapter(query, conn);
                     DataTable dt = new DataTable();
                     da.Fill(dt);
 
-                    dgvRecentTasks.DataSource = dt;
+                    if (dgvRecentTasks != null)
+                    {
+                        dgvRecentTasks.DataSource = dt;
+                        dgvRecentTasks.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                    }
                 }
             }
             catch (Exception ex)

@@ -4,16 +4,14 @@ using System.Data.SqlClient;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
+using OnTrack.Helpers; // DbHelper ve UserSession için
 
 namespace OnTrack
 {
     public partial class NotesForm : Form
     {
-        // SQL Bağlantı Cümlesi
-        string connectionString = @"Server=.\SQLEXPRESS;Database=OnTrackDB;Trusted_Connection=True;";
-
-        string selectedImagePath = ""; // Seçilen görselin tam dosya yolu
-        int selectedNoteID = 0;        // DataGrid'den seçilen notun ID'si
+        private string selectedImagePath = ""; // Seçilen görselin tam dosya yolu
+        private int selectedNoteID = 0;        // DataGrid'den seçilen notun ID'si
 
         public NotesForm()
         {
@@ -51,7 +49,7 @@ namespace OnTrack
 
         private void NotesForm_Load(object sender, EventArgs e)
         {
-            // Constructor tarafında işlemler çağrıldığı için opsiyoneldir.
+            // Opsiyonel
         }
 
         #region 1. KULLANICI VE NOT YÜKLEME (FİLTRELİ ARAMA İLE)
@@ -60,10 +58,10 @@ namespace OnTrack
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(connectionString))
+                using (SqlConnection conn = DbHelper.GetConnection())
                 {
-                    conn.Open();
-                    // Kullanıcıların ad-soyad bilgisini çekiyoruz (FullName)
+                    if (conn.State == ConnectionState.Closed) conn.Open();
+
                     string query = "SELECT UserID, FullName FROM Users WHERE IsActive = 1";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     SqlDataAdapter da = new SqlDataAdapter(cmd);
@@ -118,15 +116,15 @@ namespace OnTrack
                     int.TryParse(cmbFilterUser.SelectedValue.ToString(), out filterUserID);
                 }
 
-                using (SqlConnection conn = new SqlConnection(connectionString))
+                using (SqlConnection conn = DbHelper.GetConnection())
                 {
-                    conn.Open();
+                    if (conn.State == ConnectionState.Closed) conn.Open();
 
-                    // LEFT JOIN ile Ad Soyad (FullName) çekimi ve Oturum Açan Kullanıcı Yetki Filtresi
                     string query = @"SELECT 
                                         N.NoteID, 
                                         N.Title AS [Başlık], 
                                         N.Content AS [İçerik], 
+                                        ISNULL(N.Status, 'Beklemede') AS [Durum],
                                         ISNULL(U1.FullName, 'Sistem') AS [Gönderen], 
                                         ISNULL(U2.FullName, 'Kişisel Not') AS [Alıcı], 
                                         N.CreatedDate AS [Tarih],
@@ -137,13 +135,11 @@ namespace OnTrack
                                      LEFT JOIN Users U2 ON N.ReceiverUserID = U2.UserID
                                      WHERE (N.ReceiverUserID = @currentUserID OR N.SenderUserID = @currentUserID)";
 
-                    // Metin Arama Şartı (Ad Soyadlar üzerinde de arama yapabilir)
                     if (!string.IsNullOrEmpty(searchKey))
                     {
-                        query += " AND (N.Title LIKE @search OR N.Content LIKE @search OR U1.FullName LIKE @search OR U2.FullName LIKE @search)";
+                        query += " AND (N.Title LIKE @search OR N.Content LIKE @search OR N.Status LIKE @search OR U1.FullName LIKE @search OR U2.FullName LIKE @search)";
                     }
 
-                    // Ekstra Alıcı Filtresi (Combobox)
                     if (filterUserID > 0)
                     {
                         query += " AND N.ReceiverUserID = @filterUserID";
@@ -152,8 +148,6 @@ namespace OnTrack
                     query += " ORDER BY N.CreatedDate DESC";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
-
-                    // Oturum açan kullanıcının ID'sini dinamik parametre veriyoruz
                     cmd.Parameters.AddWithValue("@currentUserID", UserSession.CurrentUserID);
 
                     if (!string.IsNullOrEmpty(searchKey))
@@ -171,7 +165,7 @@ namespace OnTrack
                         dgvNotes.AutoGenerateColumns = true;
                         dgvNotes.DataSource = dt;
 
-                        // Gizlenmesi gereken ID ve teknik sütunlar
+                        // Gizlenecek kolonlar
                         if (dgvNotes.Columns["NoteID"] != null) dgvNotes.Columns["NoteID"].Visible = false;
                         if (dgvNotes.Columns["ImagePath"] != null) dgvNotes.Columns["ImagePath"].Visible = false;
                         if (dgvNotes.Columns["ReceiverUserID"] != null) dgvNotes.Columns["ReceiverUserID"].Visible = false;
@@ -194,12 +188,12 @@ namespace OnTrack
 
         private void txtSearch_TextChanged(object sender, EventArgs e)
         {
-            LoadNotes(); // Yazı değiştikçe tabloyu filtrele
+            LoadNotes();
         }
 
         private void cmbFilterUser_SelectedIndexChanged(object sender, EventArgs e)
         {
-            LoadNotes(); // Seçilen kullanıcı değiştikçe tabloyu filtrele
+            LoadNotes();
         }
 
         #endregion
@@ -219,6 +213,12 @@ namespace OnTrack
 
                 if (txtTitle != null) txtTitle.Text = row.Cells["Başlık"].Value?.ToString();
                 if (txtContent != null) txtContent.Text = row.Cells["İçerik"].Value?.ToString();
+
+                // Durum Seçimi (Eğer ComboBox varsa)
+                if (cmbStatus != null && row.Cells["Durum"].Value != null)
+                {
+                    cmbStatus.SelectedItem = row.Cells["Durum"].Value.ToString();
+                }
 
                 // Alıcı Seçimi
                 if (cmbReceiverUser != null)
@@ -264,15 +264,20 @@ namespace OnTrack
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(connectionString))
+                using (SqlConnection conn = DbHelper.GetConnection())
                 {
-                    conn.Open();
-                    string query = @"INSERT INTO Notes (Title, Content, SenderUserID, ReceiverUserID, ImagePath, CreatedDate) 
-                                     VALUES (@title, @content, @senderID, @receiverID, @imagePath, GETDATE())";
+                    if (conn.State == ConnectionState.Closed) conn.Open();
+
+                    string query = @"INSERT INTO Notes (Title, Content, Status, SenderUserID, ReceiverUserID, ImagePath, CreatedDate) 
+                                     VALUES (@title, @content, @status, @senderID, @receiverID, @imagePath, GETDATE())";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@title", txtTitle.Text.Trim());
                     cmd.Parameters.AddWithValue("@content", txtContent != null ? txtContent.Text.Trim() : "");
+
+                    string status = (cmbStatus != null && cmbStatus.SelectedItem != null) ? cmbStatus.SelectedItem.ToString() : "Beklemede";
+                    cmd.Parameters.AddWithValue("@status", status);
+
                     cmd.Parameters.AddWithValue("@senderID", UserSession.CurrentUserID > 0 ? UserSession.CurrentUserID : (object)DBNull.Value);
 
                     if (cmbReceiverUser == null || cmbReceiverUser.SelectedValue == DBNull.Value || cmbReceiverUser.SelectedValue == null)
@@ -306,16 +311,20 @@ namespace OnTrack
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(connectionString))
+                using (SqlConnection conn = DbHelper.GetConnection())
                 {
-                    conn.Open();
+                    if (conn.State == ConnectionState.Closed) conn.Open();
+
                     string query = @"UPDATE Notes 
-                                     SET Title = @title, Content = @content, ReceiverUserID = @receiverID, ImagePath = @imagePath 
+                                     SET Title = @title, Content = @content, Status = @status, ReceiverUserID = @receiverID, ImagePath = @imagePath 
                                      WHERE NoteID = @noteID";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@title", txtTitle != null ? txtTitle.Text.Trim() : "");
                     cmd.Parameters.AddWithValue("@content", txtContent != null ? txtContent.Text.Trim() : "");
+
+                    string status = (cmbStatus != null && cmbStatus.SelectedItem != null) ? cmbStatus.SelectedItem.ToString() : "Beklemede";
+                    cmd.Parameters.AddWithValue("@status", status);
 
                     if (cmbReceiverUser == null || cmbReceiverUser.SelectedValue == DBNull.Value || cmbReceiverUser.SelectedValue == null)
                         cmd.Parameters.AddWithValue("@receiverID", DBNull.Value);
@@ -351,9 +360,10 @@ namespace OnTrack
             {
                 try
                 {
-                    using (SqlConnection conn = new SqlConnection(connectionString))
+                    using (SqlConnection conn = DbHelper.GetConnection())
                     {
-                        conn.Open();
+                        if (conn.State == ConnectionState.Closed) conn.Open();
+
                         string query = "DELETE FROM Notes WHERE NoteID = @noteID";
                         SqlCommand cmd = new SqlCommand(query, conn);
                         cmd.Parameters.AddWithValue("@noteID", selectedNoteID);
@@ -378,6 +388,7 @@ namespace OnTrack
             if (txtTitle != null) txtTitle.Clear();
             if (txtContent != null) txtContent.Clear();
             if (cmbReceiverUser != null && cmbReceiverUser.Items.Count > 0) cmbReceiverUser.SelectedIndex = 0;
+            if (cmbStatus != null && cmbStatus.Items.Count > 0) cmbStatus.SelectedIndex = 0;
 
             selectedImagePath = "";
             selectedNoteID = 0;
@@ -438,12 +449,7 @@ namespace OnTrack
 
         #endregion
 
-        private void pbMiniPreview_Click(object sender, EventArgs e)
-        {
-        }
-
-        private void NotesForm_Load_1(object sender, EventArgs e)
-        {
-        }
+        private void pbMiniPreview_Click(object sender, EventArgs e) { }
+        private void NotesForm_Load_1(object sender, EventArgs e) { }
     }
 }
