@@ -140,6 +140,7 @@
             this.btnLogOut.Size = new System.Drawing.Size(180, 63);
             this.btnLogOut.TabIndex = 6;
             this.btnLogOut.Text = " Çıkış Yap";
+            this.btnLogOut.Click += new System.EventHandler(this.btnLogOut_Click);
             // 
             // btnChangePassword
             // 
@@ -159,6 +160,7 @@
             this.btnChangePassword.Size = new System.Drawing.Size(180, 63);
             this.btnChangePassword.TabIndex = 5;
             this.btnChangePassword.Text = "Şifre Değiştir";
+            this.btnChangePassword.Click += new System.EventHandler(this.btnChangePassword_Click);
             // 
             // btnUsers
             // 

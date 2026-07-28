@@ -73,9 +73,9 @@
             this.pnlContent.Controls.Add(this.pnlPermissionsBox);
             this.pnlContent.Controls.Add(this.btnSavePermissions);
             this.pnlContent.Controls.Add(this.btnClear);
-            this.pnlContent.Location = new System.Drawing.Point(29, 31);
+            this.pnlContent.Location = new System.Drawing.Point(81, 54);
             this.pnlContent.Name = "pnlContent";
-            this.pnlContent.Size = new System.Drawing.Size(1690, 960);
+            this.pnlContent.Size = new System.Drawing.Size(1621, 918);
             this.pnlContent.TabIndex = 1;
             // 
             // lblTitle
