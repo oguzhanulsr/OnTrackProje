@@ -119,6 +119,10 @@
     <Compile Include="Helpers\DbHelper.cs" />
     <Compile Include="Helpers\UIHelper.cs" />
     <Compile Include="Helpers\UserSession.cs" />
+    <Compile Include="Models\Feedback.cs" />
+    <Compile Include="Models\Note.cs" />
+    <Compile Include="Models\Reminder.cs" />
+    <Compile Include="Models\User.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Forms\ChangePasswordForm.resx">
@@ -141,6 +145,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\PermissionsForm.resx">
       <DependentUpon>PermissionsForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\RemindersForm.resx">
+      <DependentUpon>RemindersForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
@@ -167,7 +174,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Assets\" />
-    <Folder Include="Models\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -27,7 +27,7 @@ namespace OnTrackDB
         // Form Yüklendiğinde
         private void FeedbacksForm_Load(object sender, EventArgs e)
         {
-            // Tıklama olayını koda garanti şekilde bağlıyoruz
+            // Tıklama olayını garantiye alıyoruz
             dgvFeedbacks.CellClick -= dgvFeedbacks_CellClick;
             dgvFeedbacks.CellClick += dgvFeedbacks_CellClick;
 
@@ -45,7 +45,6 @@ namespace OnTrackDB
 
             if (!string.IsNullOrEmpty(username))
             {
-                // Veritabanından kullanıcının Ad Soyad (FullName) bilgisini sorguluyoruz
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
                     try
@@ -59,16 +58,16 @@ namespace OnTrackDB
 
                         if (result != null && result != DBNull.Value && !string.IsNullOrWhiteSpace(result.ToString()))
                         {
-                            txtCreatedBy.Text = result.ToString(); // Örneğin: "Ezo Aydın"
+                            txtCreatedBy.Text = result.ToString();
                         }
                         else
                         {
-                            txtCreatedBy.Text = username; // Bulunamazsa varsayılan kullanıcı adı
+                            txtCreatedBy.Text = username;
                         }
                     }
                     catch
                     {
-                        txtCreatedBy.Text = username; // Veritabanı hatası durumunda çökmemesi için
+                        txtCreatedBy.Text = username;
                     }
                 }
             }
@@ -77,10 +76,10 @@ namespace OnTrackDB
                 txtCreatedBy.Text = "Anonim";
             }
 
-            txtCreatedBy.ReadOnly = true; // Elle değiştirilmesini engelle
+            txtCreatedBy.ReadOnly = true;
         }
 
-        // 1. GERİ BİLDİRİMLERİ LİSTELEME (Status Eklendi)
+        // 1. GERİ BİLDİRİMLERİ LİSTELEME (DÜZELTİLEN KISIM)
         private void ListFeedbacks(string searchKey = "")
         {
             using (SqlConnection conn = new SqlConnection(connectionString))
@@ -89,22 +88,21 @@ namespace OnTrackDB
                 {
                     conn.Open();
 
-                    // Query'ye ISNULL(F.Status, 'Yeni') AS [Durum] eklendi
+                    // Doğrudan Feedbacks tablosundan çeken güvenli ve hızlı SQL sorgusu
                     string query = @"SELECT 
                                         F.FeedbackID, 
-                                        F.Title AS [Başlık], 
-                                        F.Type AS [Tür], 
+                                        ISNULL(F.Title, '') AS [Başlık], 
+                                        ISNULL(F.Type, '') AS [Tür], 
                                         ISNULL(F.Status, 'Yeni') AS [Durum],
-                                        F.Description AS [Açıklama], 
+                                        ISNULL(F.Description, '') AS [Açıklama], 
                                         F.ImagePath AS [Resim Yolu], 
-                                        ISNULL(NULLIF(U.FullName, ''), F.CreatedBy) AS [Ekleyen], 
+                                        ISNULL(F.CreatedBy, 'Anonim') AS [Ekleyen], 
                                         F.CreatedAt AS [Tarih] 
-                                     FROM Feedbacks F
-                                     LEFT JOIN Users U ON F.CreatedBy = U.Username OR F.CreatedBy = U.FullName";
+                                     FROM Feedbacks F";
 
                     if (!string.IsNullOrEmpty(searchKey))
                     {
-                        query += " WHERE F.Title LIKE @search OR F.Type LIKE @search OR F.Status LIKE @search OR F.CreatedBy LIKE @search OR F.Description LIKE @search OR U.FullName LIKE @search";
+                        query += " WHERE F.Title LIKE @search OR F.Type LIKE @search OR F.Status LIKE @search OR F.CreatedBy LIKE @search OR F.Description LIKE @search";
                     }
 
                     query += " ORDER BY F.CreatedAt DESC";
@@ -119,12 +117,16 @@ namespace OnTrackDB
                     DataTable dt = new DataTable();
                     da.Fill(dt);
 
+                    // DataGridView'in verileri otomatik sütunlara dönüştürmesini sağlıyoruz
+                    dgvFeedbacks.DataSource = null;
+                    dgvFeedbacks.AutoGenerateColumns = true;
                     dgvFeedbacks.DataSource = dt;
 
-                    // Arka planda kalacak kolonlar
+                    // Gizlenecek Kolonlar
                     if (dgvFeedbacks.Columns["FeedbackID"] != null) dgvFeedbacks.Columns["FeedbackID"].Visible = false;
                     if (dgvFeedbacks.Columns["Resim Yolu"] != null) dgvFeedbacks.Columns["Resim Yolu"].Visible = false;
 
+                    // Görünecek Kolon Ayarları
                     if (dgvFeedbacks.Columns["Açıklama"] != null) dgvFeedbacks.Columns["Açıklama"].Visible = true;
 
                     dgvFeedbacks.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -137,7 +139,7 @@ namespace OnTrackDB
             }
         }
 
-        // 2. KAYDET BUTONU (Status Eklendi)
+        // 2. KAYDET BUTONU
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtTitle.Text) || cmbType.SelectedIndex == -1)
@@ -158,7 +160,6 @@ namespace OnTrackDB
                     cmd.Parameters.AddWithValue("@Title", txtTitle.Text.Trim());
                     cmd.Parameters.AddWithValue("@Type", cmbType.SelectedItem != null ? cmbType.SelectedItem.ToString() : "");
 
-                    // Durum parametresi
                     string selectedStatus = (cmbStatus != null && cmbStatus.SelectedItem != null) ? cmbStatus.SelectedItem.ToString() : "Yeni";
                     cmd.Parameters.AddWithValue("@Status", selectedStatus);
 
@@ -181,7 +182,7 @@ namespace OnTrackDB
             }
         }
 
-        // 3. GÜNCELLE BUTONU (Status Eklendi)
+        // 3. GÜNCELLE BUTONU
         private void btnUpdate_Click(object sender, EventArgs e)
         {
             if (selectedFeedbackID == 0)
@@ -207,7 +208,6 @@ namespace OnTrackDB
                     cmd.Parameters.AddWithValue("@Title", txtTitle.Text.Trim());
                     cmd.Parameters.AddWithValue("@Type", cmbType.SelectedItem != null ? cmbType.SelectedItem.ToString() : "");
 
-                    // Durum güncelleme parametresi
                     string selectedStatus = (cmbStatus != null && cmbStatus.SelectedItem != null) ? cmbStatus.SelectedItem.ToString() : "Devam Ediyor";
                     cmd.Parameters.AddWithValue("@Status", selectedStatus);
 
@@ -296,41 +296,38 @@ namespace OnTrackDB
             }
         }
 
-        // 7. TABLODAN SATIR SEÇİLDİĞİNDE BİLGİLERİ FORMA ALMA (Status Aktarımı Yapılıyor)
+        // 7. TABLODAN SATIR SEÇİLDİĞİNDE BİLGİLERİ FORMA ALMA
         private void dgvFeedbacks_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0 && dgvFeedbacks.Rows.Count > e.RowIndex)
             {
                 DataGridViewRow row = dgvFeedbacks.Rows[e.RowIndex];
 
-                if (row.Cells["FeedbackID"].Value != DBNull.Value)
+                if (row.Cells["FeedbackID"] != null && row.Cells["FeedbackID"].Value != DBNull.Value)
                     selectedFeedbackID = Convert.ToInt32(row.Cells["FeedbackID"].Value);
 
-                txtTitle.Text = row.Cells["Başlık"].Value != null ? row.Cells["Başlık"].Value.ToString() : "";
-                cmbType.SelectedItem = row.Cells["Tür"].Value != null ? row.Cells["Tür"].Value.ToString() : null;
+                txtTitle.Text = row.Cells["Başlık"]?.Value?.ToString() ?? "";
+                cmbType.SelectedItem = row.Cells["Tür"]?.Value?.ToString();
 
-                // Durum ComboBox'ını seçilen satıra göre dolduruyoruz
                 if (cmbStatus != null)
                 {
-                    string currentStatus = row.Cells["Durum"].Value != null ? row.Cells["Durum"].Value.ToString() : "Yeni";
+                    string currentStatus = row.Cells["Durum"]?.Value?.ToString() ?? "Yeni";
                     cmbStatus.SelectedItem = currentStatus;
                 }
 
-                txtDescription.Text = row.Cells["Açıklama"].Value != null ? row.Cells["Açıklama"].Value.ToString() : "";
-
-                // Seçilen satırı ekleyen kişinin ismi Ad Soyad olarak kutuya yansır
-                txtCreatedBy.Text = row.Cells["Ekleyen"].Value != null ? row.Cells["Ekleyen"].Value.ToString() : "";
+                txtDescription.Text = row.Cells["Açıklama"]?.Value?.ToString() ?? "";
+                txtCreatedBy.Text = row.Cells["Ekleyen"]?.Value?.ToString() ?? "";
 
                 string detailText = $"📌 Başlık: {txtTitle.Text}\r\n" +
                                    $"🏷️ Tür: {cmbType.SelectedItem}\r\n" +
                                    $"🔄 Durum: {(cmbStatus != null ? cmbStatus.SelectedItem : "Yeni")}\r\n" +
                                    $"👤 Ekleyen: {txtCreatedBy.Text}\r\n" +
-                                   $"📅 Tarih: {row.Cells["Tarih"].Value}\r\n\r\n" +
+                                   $"📅 Tarih: {row.Cells["Tarih"]?.Value}\r\n\r\n" +
                                    $"📝 Açıklama:\r\n{txtDescription.Text}";
 
                 if (txtDetailDescription != null) txtDetailDescription.Text = detailText;
 
-                string imgPath = row.Cells["Resim Yolu"].Value?.ToString();
+                string imgPath = row.Cells["Resim Yolu"]?.Value?.ToString();
                 selectedImagePath = imgPath;
 
                 if (!string.IsNullOrEmpty(imgPath) && File.Exists(imgPath))
@@ -369,10 +366,9 @@ namespace OnTrackDB
             selectedFeedbackID = 0;
             if (txtTitle != null) txtTitle.Clear();
             if (cmbType != null) cmbType.SelectedIndex = -1;
-            if (cmbStatus != null) cmbStatus.SelectedIndex = 0; // Varsayılan olarak ilk seçeneği ("Yeni") seç
+            if (cmbStatus != null) cmbStatus.SelectedIndex = 0;
             if (txtDescription != null) txtDescription.Clear();
 
-            // Ekleyen alanını aktif kullanıcının Ad Soyad bilgisine sıfırla
             SetCurrentUserInfo();
 
             selectedImagePath = "";
@@ -400,5 +396,10 @@ namespace OnTrackDB
         private void dgvFeedbacks_CellContentClick(object sender, DataGridViewCellEventArgs e) { }
         private void txtCreatedBy_TextChanged(object sender, EventArgs e) { }
         private void guna2Panel2_Paint(object sender, PaintEventArgs e) { }
+
+        private void label6_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

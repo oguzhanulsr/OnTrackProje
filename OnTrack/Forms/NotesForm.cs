@@ -43,16 +43,34 @@ namespace OnTrack
             if (btnSelectImage != null) btnSelectImage.Click += btnSelectImage_Click;
 
             // Form açılırken verileri doldur
+            LoadStatusComboBox();
             LoadUsersToComboBox();
             LoadNotes();
         }
 
         private void NotesForm_Load(object sender, EventArgs e)
         {
-            // Opsiyonel
+            // Yükleme işlemleri Constructor içinden de çağrılıyor
         }
 
-        #region 1. KULLANICI VE NOT YÜKLEME (FİLTRELİ ARAMA İLE)
+        #region 1. KULLANICI, DURUM VE NOT YÜKLEME
+
+        private void LoadStatusComboBox()
+        {
+            if (cmbStatus != null)
+            {
+                cmbStatus.Items.Clear();
+                cmbStatus.Items.Add("Yeni");
+                cmbStatus.Items.Add("Beklemede");
+                cmbStatus.Items.Add("Devam Ediyor");
+                cmbStatus.Items.Add("Tamamlandı");
+
+                if (cmbStatus.Items.Count > 0)
+                {
+                    cmbStatus.SelectedIndex = 0; // Varsayılan olarak "Yeni" seçilsin
+                }
+            }
+        }
 
         private void LoadUsersToComboBox()
         {
@@ -214,10 +232,18 @@ namespace OnTrack
                 if (txtTitle != null) txtTitle.Text = row.Cells["Başlık"].Value?.ToString();
                 if (txtContent != null) txtContent.Text = row.Cells["İçerik"].Value?.ToString();
 
-                // Durum Seçimi (Eğer ComboBox varsa)
+                // Durum Seçimi
                 if (cmbStatus != null && row.Cells["Durum"].Value != null)
                 {
-                    cmbStatus.SelectedItem = row.Cells["Durum"].Value.ToString();
+                    string statusValue = row.Cells["Durum"].Value.ToString();
+                    if (cmbStatus.Items.Contains(statusValue))
+                    {
+                        cmbStatus.SelectedItem = statusValue;
+                    }
+                    else
+                    {
+                        cmbStatus.SelectedIndex = 0;
+                    }
                 }
 
                 // Alıcı Seçimi
@@ -275,7 +301,7 @@ namespace OnTrack
                     cmd.Parameters.AddWithValue("@title", txtTitle.Text.Trim());
                     cmd.Parameters.AddWithValue("@content", txtContent != null ? txtContent.Text.Trim() : "");
 
-                    string status = (cmbStatus != null && cmbStatus.SelectedItem != null) ? cmbStatus.SelectedItem.ToString() : "Beklemede";
+                    string status = (cmbStatus != null && cmbStatus.SelectedItem != null) ? cmbStatus.SelectedItem.ToString() : "Yeni";
                     cmd.Parameters.AddWithValue("@status", status);
 
                     cmd.Parameters.AddWithValue("@senderID", UserSession.CurrentUserID > 0 ? UserSession.CurrentUserID : (object)DBNull.Value);
@@ -323,7 +349,7 @@ namespace OnTrack
                     cmd.Parameters.AddWithValue("@title", txtTitle != null ? txtTitle.Text.Trim() : "");
                     cmd.Parameters.AddWithValue("@content", txtContent != null ? txtContent.Text.Trim() : "");
 
-                    string status = (cmbStatus != null && cmbStatus.SelectedItem != null) ? cmbStatus.SelectedItem.ToString() : "Beklemede";
+                    string status = (cmbStatus != null && cmbStatus.SelectedItem != null) ? cmbStatus.SelectedItem.ToString() : "Yeni";
                     cmd.Parameters.AddWithValue("@status", status);
 
                     if (cmbReceiverUser == null || cmbReceiverUser.SelectedValue == DBNull.Value || cmbReceiverUser.SelectedValue == null)
@@ -451,5 +477,10 @@ namespace OnTrack
 
         private void pbMiniPreview_Click(object sender, EventArgs e) { }
         private void NotesForm_Load_1(object sender, EventArgs e) { }
+
+        private void pnlNoteInput_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
     }
 }

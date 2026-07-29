@@ -63,7 +63,6 @@
             this.guna2Panel1.Name = "guna2Panel1";
             this.guna2Panel1.Size = new System.Drawing.Size(230, 1000);
             this.guna2Panel1.TabIndex = 0;
-//            this.guna2Panel1.Paint += new System.Windows.Forms.PaintEventHandler(this.guna2Panel1_Paint);
             // 
             // btnPermissions
             // 
@@ -103,6 +102,7 @@
             this.btnReminders.Size = new System.Drawing.Size(180, 63);
             this.btnReminders.TabIndex = 8;
             this.btnReminders.Text = "Hatırlatmalar";
+            this.btnReminders.Click += new System.EventHandler(this.btnReminders_Click);
             // 
             // btnFeedbacks
             // 

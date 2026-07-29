@@ -1,20 +1,254 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Data.SqlClient;
 using System.Windows.Forms;
+using OnTrack.Helpers;
+using OnTrack.Models;
 
 namespace OnTrack.Forms
 {
     public partial class RemindersForm : Form
     {
+        private int selectedReminderId = 0;
+
         public RemindersForm()
         {
             InitializeComponent();
+        }
+
+        private void RemindersForm_Load(object sender, EventArgs e)
+        {
+            dtpReminderDate.Format = DateTimePickerFormat.Custom;
+            dtpReminderDate.CustomFormat = "dd.MM.yyyy HH:mm";
+
+            LoadReminders();
+            ClearForm();
+        }
+
+        private void LoadReminders()
+        {
+            try
+            {
+                string query = @"SELECT ReminderId, Title, Note, ReminderDate, IsCompleted, CreatedDate 
+                                FROM Reminders 
+                                WHERE UserId = @UserId 
+                                ORDER BY ReminderDate ASC";
+
+                SqlParameter[] parameters = {
+                    new SqlParameter("@UserId", UserSession.CurrentUserID > 0 ? UserSession.CurrentUserID : 1)
+                };
+
+                DataTable dt = DbHelper.ExecuteQuery(query, parameters);
+
+                // Verileri DataGridView'e aktarıyoruz
+                dgvReminders.DataSource = dt;
+
+                // Sütun Ayarları ve Biçimlendirme
+                if (dgvReminders.Columns.Count > 0)
+                {
+                    if (dgvReminders.Columns["ReminderId"] != null)
+                        dgvReminders.Columns["ReminderId"].Visible = false;
+
+                    if (dgvReminders.Columns["Title"] != null)
+                        dgvReminders.Columns["Title"].HeaderText = "Başlık";
+
+                    if (dgvReminders.Columns["Note"] != null)
+                        dgvReminders.Columns["Note"].HeaderText = "Not / Açıklama";
+
+                    if (dgvReminders.Columns["ReminderDate"] != null)
+                    {
+                        dgvReminders.Columns["ReminderDate"].HeaderText = "Hatırlatma Tarihi";
+                        dgvReminders.Columns["ReminderDate"].DefaultCellStyle.Format = "dd.MM.yyyy HH:mm";
+                    }
+
+                    if (dgvReminders.Columns["IsCompleted"] != null)
+                        dgvReminders.Columns["IsCompleted"].HeaderText = "Tamamlandı";
+
+                    if (dgvReminders.Columns["CreatedDate"] != null)
+                    {
+                        dgvReminders.Columns["CreatedDate"].HeaderText = "Oluşturulma Tarihi";
+                        dgvReminders.Columns["CreatedDate"].DefaultCellStyle.Format = "dd.MM.yyyy HH:mm";
+                    }
+
+                    // Tüm sütunları genişliğe göre dengeli yay
+                    dgvReminders.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Hatırlatmalar yüklenirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnSave_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtTitle.Text))
+            {
+                MessageBox.Show("Lütfen bir başlık giriniz!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                string query = @"INSERT INTO Reminders (Title, Note, ReminderDate, UserId, IsCompleted, CreatedDate) 
+                                VALUES (@Title, @Note, @ReminderDate, @UserId, @IsCompleted, GETDATE())";
+
+                SqlParameter[] parameters = {
+                    new SqlParameter("@Title", txtTitle.Text.Trim()),
+                    new SqlParameter("@Note", txtNote.Text.Trim()),
+                    new SqlParameter("@ReminderDate", dtpReminderDate.Value),
+                    new SqlParameter("@UserId", UserSession.CurrentUserID > 0 ? UserSession.CurrentUserID : 1),
+                    new SqlParameter("@IsCompleted", chkIsCompleted.Checked)
+                };
+
+                int rowsAffected = DbHelper.ExecuteNonQuery(query, parameters);
+                if (rowsAffected > 0)
+                {
+                    MessageBox.Show("Hatırlatma başarıyla eklendi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    LoadReminders();
+                    ClearForm();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ekleme sırasında hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnUpdate_Click(object sender, EventArgs e)
+        {
+            if (selectedReminderId == 0)
+            {
+                MessageBox.Show("Lütfen güncellenecek bir hatırlatma seçin!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                string query = @"UPDATE Reminders 
+                                SET Title = @Title, Note = @Note, ReminderDate = @ReminderDate, IsCompleted = @IsCompleted 
+                                WHERE ReminderId = @ReminderId AND UserId = @UserId";
+
+                SqlParameter[] parameters = {
+                    new SqlParameter("@Title", txtTitle.Text.Trim()),
+                    new SqlParameter("@Note", txtNote.Text.Trim()),
+                    new SqlParameter("@ReminderDate", dtpReminderDate.Value),
+                    new SqlParameter("@IsCompleted", chkIsCompleted.Checked),
+                    new SqlParameter("@ReminderId", selectedReminderId),
+                    new SqlParameter("@UserId", UserSession.CurrentUserID > 0 ? UserSession.CurrentUserID : 1)
+                };
+
+                int rowsAffected = DbHelper.ExecuteNonQuery(query, parameters);
+                if (rowsAffected > 0)
+                {
+                    MessageBox.Show("Hatırlatma güncellendi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    LoadReminders();
+                    ClearForm();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Güncelleme sırasında hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnDelete_Click(object sender, EventArgs e)
+        {
+            if (selectedReminderId == 0)
+            {
+                MessageBox.Show("Lütfen silinecek bir kayıt seçin!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            DialogResult dr = MessageBox.Show("Bu hatırlatmayı silmek istediğinize emin misiniz?", "Silme Onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (dr == DialogResult.Yes)
+            {
+                try
+                {
+                    string query = "DELETE FROM Reminders WHERE ReminderId = @ReminderId AND UserId = @UserId";
+                    SqlParameter[] parameters = {
+                        new SqlParameter("@ReminderId", selectedReminderId),
+                        new SqlParameter("@UserId", UserSession.CurrentUserID > 0 ? UserSession.CurrentUserID : 1)
+                    };
+
+                    DbHelper.ExecuteNonQuery(query, parameters);
+                    MessageBox.Show("Hatırlatma silindi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    LoadReminders();
+                    ClearForm();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Silme sırasında hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private void btnClear_Click(object sender, EventArgs e)
+        {
+            ClearForm();
+        }
+
+        private void dgvReminders_CellClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0)
+            {
+                DataGridViewRow row = dgvReminders.Rows[e.RowIndex];
+                selectedReminderId = Convert.ToInt32(row.Cells["ReminderId"].Value);
+                txtTitle.Text = row.Cells["Title"].Value?.ToString() ?? "";
+                txtNote.Text = row.Cells["Note"].Value?.ToString() ?? "";
+
+                if (row.Cells["ReminderDate"].Value != DBNull.Value)
+                    dtpReminderDate.Value = Convert.ToDateTime(row.Cells["ReminderDate"].Value);
+
+                chkIsCompleted.Checked = row.Cells["IsCompleted"].Value != DBNull.Value && Convert.ToBoolean(row.Cells["IsCompleted"].Value);
+            }
+        }
+
+        private void timerReminderCheck_Tick(object sender, EventArgs e)
+        {
+            try
+            {
+                string query = @"SELECT Title, Note FROM Reminders 
+                                WHERE UserId = @UserId 
+                                AND IsCompleted = 0 
+                                AND ReminderDate <= GETDATE()";
+
+                SqlParameter[] parameters = {
+                    new SqlParameter("@UserId", UserSession.CurrentUserID > 0 ? UserSession.CurrentUserID : 1)
+                };
+
+                DataTable dt = DbHelper.ExecuteQuery(query, parameters);
+
+                if (dt.Rows.Count > 0)
+                {
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        string title = row["Title"].ToString();
+                        string note = row["Note"].ToString();
+
+                        MessageBox.Show($"🔔 HATIRLATMA ZAMANI GELDİ!\n\n📌 {title}\n📝 {note}",
+                                        "OnTrack Bildirim Sistemi",
+                                        MessageBoxButtons.OK,
+                                        MessageBoxIcon.Information);
+                    }
+                    LoadReminders();
+                }
+            }
+            catch { }
+        }
+
+        private void ClearForm()
+        {
+            selectedReminderId = 0;
+            txtTitle.Clear();
+            txtNote.Clear();
+            dtpReminderDate.Value = DateTime.Now;
+            chkIsCompleted.Checked = false;
+        }
+
+        private void pnlLeft_Paint(object sender, PaintEventArgs e)
+        {
+
         }
     }
 }

@@ -2,7 +2,7 @@ using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Windows.Forms;
-using OnTrack.Helpers; // DbHelper ve UserSession sınıfının bulunduğu klasör
+using OnTrack.Helpers; 
 
 namespace OnTrack.Forms
 {
@@ -15,13 +15,9 @@ namespace OnTrack.Forms
 
         private void DashboardForm_Load(object sender, EventArgs e)
         {
-            // Form açıldığında verileri veritabanından çekiyoruz
             LoadDashboardData();
         }
 
-        /// <summary>
-        /// İstatistik kartlarını, ilerleme çubuğunu ve birleşik Görev Listesini (Geri Bildirim + Notlar) günceller.
-        /// </summary>
         private void LoadDashboardData()
         {
             try
@@ -31,10 +27,7 @@ namespace OnTrack.Forms
                     if (conn.State == ConnectionState.Closed)
                         conn.Open();
 
-                    // -------------------------------------------------------------
-                    // 1. KART SAYAÇLARI
-                    // -------------------------------------------------------------
-
+                    // 1. KART SAYAÇLARI                    
                     // Toplam Geri Bildirim
                     SqlCommand cmd1 = new SqlCommand("SELECT COUNT(*) FROM Feedbacks", conn);
                     int totalFeedbacks = Convert.ToInt32(cmd1.ExecuteScalar() ?? 0);
@@ -54,10 +47,7 @@ namespace OnTrack.Forms
                     cmd4.Parameters.AddWithValue("@userId", currentUserId);
                     if (label4 != null) label4.Text = (cmd4.ExecuteScalar() ?? 0).ToString();
 
-                    // -------------------------------------------------------------
                     // 2. GELİŞTİRME İLERLEMESİ (% Barı - Feedbacks + Notes Dahil)
-                    // -------------------------------------------------------------
-
                     // Toplam İş Sayısı (Feedbacks + Notes)
                     string totalQuery = "SELECT (SELECT COUNT(*) FROM Feedbacks) + (SELECT COUNT(*) FROM Notes)";
                     SqlCommand cmdTotalAll = new SqlCommand(totalQuery, conn);
@@ -78,10 +68,7 @@ namespace OnTrack.Forms
                     if (cpbTaskProgress != null) cpbTaskProgress.Value = percentage;
                     if (labelControl1 != null) labelControl1.Text = $"%{percentage}";
 
-                    // -------------------------------------------------------------
-                    // 3. DATAGRID: Gerçek Durum Bilgisiyle Birlikte Görev Listesi
-                    // -------------------------------------------------------------
-
+                    // 3. DATAGRID: Gerçek Durum Bilgisiyle Birlikte Görev Listesi                  
                     string query = @"
                 SELECT TOP 15
                     'Geri Bildirim' AS [Kaynak],
