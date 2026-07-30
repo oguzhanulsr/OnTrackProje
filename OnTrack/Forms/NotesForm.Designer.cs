@@ -55,12 +55,20 @@
             this.cmbFilterUser = new Guna.UI2.WinForms.Guna2ComboBox();
             this.dgvNotes = new Guna.UI2.WinForms.Guna2DataGridView();
             this.lblDetailHeader = new System.Windows.Forms.Label();
+            this.lblDetailContent = new System.Windows.Forms.Label();
+            this.lblDetailReceiver = new System.Windows.Forms.Label();
             this.pbNoteImage = new Guna.UI2.WinForms.Guna2PictureBox();
+            this.pnlDetailCard = new Guna.UI2.WinForms.Guna2Panel();
+            this.lblDetailDate = new System.Windows.Forms.Label();
+            this.lblDetailSender = new System.Windows.Forms.Label();
+            this.lblDetailStatus = new System.Windows.Forms.Label();
+            this.lblDetailTitle = new System.Windows.Forms.Label();
             this.pnlNoteInput.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pbMiniPreview)).BeginInit();
             this.pnlNoteList.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvNotes)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pbNoteImage)).BeginInit();
+            this.pnlDetailCard.SuspendLayout();
             this.SuspendLayout();
             // 
             // pnlNoteInput
@@ -125,7 +133,7 @@
             this.txtTitle.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.txtTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.txtTitle.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
-            this.txtTitle.Location = new System.Drawing.Point(20, 98);
+            this.txtTitle.Location = new System.Drawing.Point(20, 112);
             this.txtTitle.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.txtTitle.Name = "txtTitle";
             this.txtTitle.PlaceholderText = "Başlık Giriniz...";
@@ -138,7 +146,7 @@
             this.lblContent.AutoSize = true;
             this.lblContent.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
             this.lblContent.ForeColor = System.Drawing.Color.DimGray;
-            this.lblContent.Location = new System.Drawing.Point(20, 155);
+            this.lblContent.Location = new System.Drawing.Point(20, 167);
             this.lblContent.Name = "lblContent";
             this.lblContent.Size = new System.Drawing.Size(95, 23);
             this.lblContent.TabIndex = 3;
@@ -158,7 +166,7 @@
             this.txtContent.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.txtContent.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
             this.txtContent.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
-            this.txtContent.Location = new System.Drawing.Point(20, 178);
+            this.txtContent.Location = new System.Drawing.Point(15, 219);
             this.txtContent.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.txtContent.Multiline = true;
             this.txtContent.Name = "txtContent";
@@ -172,7 +180,7 @@
             this.lblStatus.AutoSize = true;
             this.lblStatus.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
             this.lblStatus.ForeColor = System.Drawing.Color.DimGray;
-            this.lblStatus.Location = new System.Drawing.Point(20, 315);
+            this.lblStatus.Location = new System.Drawing.Point(18, 365);
             this.lblStatus.Name = "lblStatus";
             this.lblStatus.Size = new System.Drawing.Size(156, 23);
             this.lblStatus.TabIndex = 5;
@@ -190,17 +198,18 @@
             this.cmbStatus.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.cmbStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
             this.cmbStatus.ItemHeight = 30;
-            this.cmbStatus.Location = new System.Drawing.Point(20, 338);
+            this.cmbStatus.Location = new System.Drawing.Point(16, 412);
             this.cmbStatus.Name = "cmbStatus";
             this.cmbStatus.Size = new System.Drawing.Size(415, 36);
             this.cmbStatus.TabIndex = 6;
+            this.cmbStatus.SelectedIndexChanged += new System.EventHandler(this.cmbStatus_SelectedIndexChanged);
             // 
             // lblReceiver
             // 
             this.lblReceiver.AutoSize = true;
             this.lblReceiver.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
             this.lblReceiver.ForeColor = System.Drawing.Color.DimGray;
-            this.lblReceiver.Location = new System.Drawing.Point(20, 390);
+            this.lblReceiver.Location = new System.Drawing.Point(20, 486);
             this.lblReceiver.Name = "lblReceiver";
             this.lblReceiver.Size = new System.Drawing.Size(118, 23);
             this.lblReceiver.TabIndex = 7;
@@ -218,7 +227,7 @@
             this.cmbReceiverUser.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.cmbReceiverUser.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
             this.cmbReceiverUser.ItemHeight = 30;
-            this.cmbReceiverUser.Location = new System.Drawing.Point(20, 413);
+            this.cmbReceiverUser.Location = new System.Drawing.Point(12, 540);
             this.cmbReceiverUser.Name = "cmbReceiverUser";
             this.cmbReceiverUser.Size = new System.Drawing.Size(415, 36);
             this.cmbReceiverUser.TabIndex = 8;
@@ -233,9 +242,9 @@
             this.btnSelectImage.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(152)))), ((int)(((byte)(219)))));
             this.btnSelectImage.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnSelectImage.ForeColor = System.Drawing.Color.White;
-            this.btnSelectImage.Location = new System.Drawing.Point(20, 472);
+            this.btnSelectImage.Location = new System.Drawing.Point(16, 647);
             this.btnSelectImage.Name = "btnSelectImage";
-            this.btnSelectImage.Size = new System.Drawing.Size(130, 38);
+            this.btnSelectImage.Size = new System.Drawing.Size(199, 53);
             this.btnSelectImage.TabIndex = 9;
             this.btnSelectImage.Text = "Görsel yükle...";
             this.btnSelectImage.Click += new System.EventHandler(this.btnSelectImage_Click);
@@ -245,7 +254,7 @@
             this.lblImagePath.AutoSize = true;
             this.lblImagePath.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblImagePath.ForeColor = System.Drawing.Color.Gray;
-            this.lblImagePath.Location = new System.Drawing.Point(160, 482);
+            this.lblImagePath.Location = new System.Drawing.Point(231, 666);
             this.lblImagePath.Name = "lblImagePath";
             this.lblImagePath.Size = new System.Drawing.Size(122, 20);
             this.lblImagePath.TabIndex = 10;
@@ -255,7 +264,7 @@
             // 
             this.pbMiniPreview.BorderRadius = 8;
             this.pbMiniPreview.ImageRotate = 0F;
-            this.pbMiniPreview.Location = new System.Drawing.Point(20, 531);
+            this.pbMiniPreview.Location = new System.Drawing.Point(16, 706);
             this.pbMiniPreview.Name = "pbMiniPreview";
             this.pbMiniPreview.Size = new System.Drawing.Size(130, 102);
             this.pbMiniPreview.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
@@ -272,7 +281,7 @@
             this.btnSave.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(204)))), ((int)(((byte)(113)))));
             this.btnSave.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnSave.ForeColor = System.Drawing.Color.White;
-            this.btnSave.Location = new System.Drawing.Point(20, 671);
+            this.btnSave.Location = new System.Drawing.Point(20, 893);
             this.btnSave.Name = "btnSave";
             this.btnSave.Size = new System.Drawing.Size(195, 45);
             this.btnSave.TabIndex = 12;
@@ -289,7 +298,7 @@
             this.btnUpdate.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(243)))), ((int)(((byte)(156)))), ((int)(((byte)(18)))));
             this.btnUpdate.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnUpdate.ForeColor = System.Drawing.Color.White;
-            this.btnUpdate.Location = new System.Drawing.Point(235, 671);
+            this.btnUpdate.Location = new System.Drawing.Point(235, 893);
             this.btnUpdate.Name = "btnUpdate";
             this.btnUpdate.Size = new System.Drawing.Size(195, 45);
             this.btnUpdate.TabIndex = 13;
@@ -306,7 +315,7 @@
             this.btnDelete.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(76)))), ((int)(((byte)(60)))));
             this.btnDelete.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnDelete.ForeColor = System.Drawing.Color.White;
-            this.btnDelete.Location = new System.Drawing.Point(20, 731);
+            this.btnDelete.Location = new System.Drawing.Point(20, 953);
             this.btnDelete.Name = "btnDelete";
             this.btnDelete.Size = new System.Drawing.Size(195, 45);
             this.btnDelete.TabIndex = 14;
@@ -323,7 +332,7 @@
             this.btnClear.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(127)))), ((int)(((byte)(140)))), ((int)(((byte)(141)))));
             this.btnClear.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnClear.ForeColor = System.Drawing.Color.White;
-            this.btnClear.Location = new System.Drawing.Point(235, 731);
+            this.btnClear.Location = new System.Drawing.Point(235, 953);
             this.btnClear.Name = "btnClear";
             this.btnClear.Size = new System.Drawing.Size(195, 45);
             this.btnClear.TabIndex = 15;
@@ -338,7 +347,7 @@
             this.pnlNoteList.Controls.Add(this.cmbFilterUser);
             this.pnlNoteList.Controls.Add(this.dgvNotes);
             this.pnlNoteList.Controls.Add(this.lblDetailHeader);
-            this.pnlNoteList.Controls.Add(this.pbNoteImage);
+            this.pnlNoteList.Controls.Add(this.pnlDetailCard);
             this.pnlNoteList.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlNoteList.Location = new System.Drawing.Point(460, 0);
             this.pnlNoteList.Name = "pnlNoteList";
@@ -443,7 +452,7 @@
             this.dgvNotes.RowHeadersVisible = false;
             this.dgvNotes.RowHeadersWidth = 51;
             this.dgvNotes.RowTemplate.Height = 28;
-            this.dgvNotes.Size = new System.Drawing.Size(1165, 580);
+            this.dgvNotes.Size = new System.Drawing.Size(1180, 570);
             this.dgvNotes.TabIndex = 20;
             this.dgvNotes.ThemeStyle.AlternatingRowsStyle.BackColor = System.Drawing.Color.White;
             this.dgvNotes.ThemeStyle.HeaderStyle.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
@@ -455,26 +464,108 @@
             // lblDetailHeader
             // 
             this.lblDetailHeader.AutoSize = true;
-            this.lblDetailHeader.BackColor = System.Drawing.Color.White;
+            this.lblDetailHeader.BackColor = System.Drawing.Color.Transparent;
             this.lblDetailHeader.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
             this.lblDetailHeader.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
-            this.lblDetailHeader.Location = new System.Drawing.Point(20, 680);
+            this.lblDetailHeader.Location = new System.Drawing.Point(16, 710);
             this.lblDetailHeader.Name = "lblDetailHeader";
             this.lblDetailHeader.Size = new System.Drawing.Size(340, 25);
             this.lblDetailHeader.TabIndex = 21;
             this.lblDetailHeader.Text = "Seçili Not Detayı ve Ekran Görüntüsü";
             // 
+            // lblDetailContent
+            // 
+            this.lblDetailContent.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.lblDetailContent.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(80)))));
+            this.lblDetailContent.Location = new System.Drawing.Point(290, 135);
+            this.lblDetailContent.Name = "lblDetailContent";
+            this.lblDetailContent.Size = new System.Drawing.Size(860, 50);
+            this.lblDetailContent.TabIndex = 6;
+            this.lblDetailContent.Text = "📝 Açıklama: -";
+            // 
+            // lblDetailReceiver
+            // 
+            this.lblDetailReceiver.AutoSize = true;
+            this.lblDetailReceiver.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.lblDetailReceiver.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(70)))), ((int)(((byte)(70)))));
+            this.lblDetailReceiver.Location = new System.Drawing.Point(550, 75);
+            this.lblDetailReceiver.Name = "lblDetailReceiver";
+            this.lblDetailReceiver.Size = new System.Drawing.Size(78, 21);
+            this.lblDetailReceiver.TabIndex = 4;
+            this.lblDetailReceiver.Text = "📥 Alıcı: -";
+            // 
             // pbNoteImage
             // 
-            this.pbNoteImage.BackColor = System.Drawing.Color.White;
+            this.pbNoteImage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
             this.pbNoteImage.BorderRadius = 8;
             this.pbNoteImage.ImageRotate = 0F;
-            this.pbNoteImage.Location = new System.Drawing.Point(20, 710);
+            this.pbNoteImage.Location = new System.Drawing.Point(12, 15);
             this.pbNoteImage.Name = "pbNoteImage";
-            this.pbNoteImage.Size = new System.Drawing.Size(1165, 180);
+            this.pbNoteImage.Size = new System.Drawing.Size(260, 176);
             this.pbNoteImage.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.pbNoteImage.TabIndex = 22;
+            this.pbNoteImage.TabIndex = 0;
             this.pbNoteImage.TabStop = false;
+            // 
+            // pnlDetailCard
+            // 
+            this.pnlDetailCard.BackColor = System.Drawing.Color.White;
+            this.pnlDetailCard.BorderRadius = 10;
+            this.pnlDetailCard.Controls.Add(this.pbNoteImage);
+            this.pnlDetailCard.Controls.Add(this.lblDetailTitle);
+            this.pnlDetailCard.Controls.Add(this.lblDetailStatus);
+            this.pnlDetailCard.Controls.Add(this.lblDetailSender);
+            this.pnlDetailCard.Controls.Add(this.lblDetailReceiver);
+            this.pnlDetailCard.Controls.Add(this.lblDetailDate);
+            this.pnlDetailCard.Controls.Add(this.lblDetailContent);
+            this.pnlDetailCard.Location = new System.Drawing.Point(14, 752);
+            this.pnlDetailCard.Name = "pnlDetailCard";
+            this.pnlDetailCard.Size = new System.Drawing.Size(1186, 200);
+            this.pnlDetailCard.TabIndex = 22;
+            // 
+            // lblDetailDate
+            // 
+            this.lblDetailDate.AutoSize = true;
+            this.lblDetailDate.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.lblDetailDate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(70)))), ((int)(((byte)(70)))));
+            this.lblDetailDate.Location = new System.Drawing.Point(290, 105);
+            this.lblDetailDate.Name = "lblDetailDate";
+            this.lblDetailDate.Size = new System.Drawing.Size(82, 21);
+            this.lblDetailDate.TabIndex = 5;
+            this.lblDetailDate.Text = "📅 Tarih: -";
+            // 
+            // lblDetailSender
+            // 
+            this.lblDetailSender.AutoSize = true;
+            this.lblDetailSender.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.lblDetailSender.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(70)))), ((int)(((byte)(70)))));
+            this.lblDetailSender.Location = new System.Drawing.Point(290, 75);
+            this.lblDetailSender.Name = "lblDetailSender";
+            this.lblDetailSender.Size = new System.Drawing.Size(102, 21);
+            this.lblDetailSender.TabIndex = 3;
+            this.lblDetailSender.Text = "👤 Ekleyen: -";
+            // 
+            // lblDetailStatus
+            // 
+            this.lblDetailStatus.AutoSize = true;
+            this.lblDetailStatus.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.lblDetailStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(70)))), ((int)(((byte)(70)))));
+            this.lblDetailStatus.Location = new System.Drawing.Point(290, 45);
+            this.lblDetailStatus.Name = "lblDetailStatus";
+            this.lblDetailStatus.Size = new System.Drawing.Size(98, 21);
+            this.lblDetailStatus.TabIndex = 2;
+            this.lblDetailStatus.Text = "🏷️ Durum: -";
+            // 
+            // lblDetailTitle
+            // 
+            this.lblDetailTitle.AutoSize = true;
+            this.lblDetailTitle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.lblDetailTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(40)))));
+            this.lblDetailTitle.Location = new System.Drawing.Point(290, 15);
+            this.lblDetailTitle.Name = "lblDetailTitle";
+            this.lblDetailTitle.Size = new System.Drawing.Size(104, 23);
+            this.lblDetailTitle.TabIndex = 1;
+            this.lblDetailTitle.Text = "📌 Başlık: -";
+            this.lblDetailTitle.Click += new System.EventHandler(this.lblDetailTitle_Click);
             // 
             // NotesForm
             // 
@@ -493,6 +584,8 @@
             this.pnlNoteList.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvNotes)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pbNoteImage)).EndInit();
+            this.pnlDetailCard.ResumeLayout(false);
+            this.pnlDetailCard.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -500,7 +593,6 @@
         #endregion
 
         private Guna.UI2.WinForms.Guna2Panel pnlNoteInput;
-        private Guna.UI2.WinForms.Guna2CustomGradientPanel pnlNoteList;
         private System.Windows.Forms.Label lblTitleHeader;
         private System.Windows.Forms.Label lblTitle;
         private Guna.UI2.WinForms.Guna2TextBox txtTitle;
@@ -517,12 +609,20 @@
         private Guna.UI2.WinForms.Guna2Button btnUpdate;
         private Guna.UI2.WinForms.Guna2Button btnDelete;
         private Guna.UI2.WinForms.Guna2Button btnClear;
+        private Guna.UI2.WinForms.Guna2CustomGradientPanel pnlNoteList;
         private System.Windows.Forms.Label lblSearch;
         private Guna.UI2.WinForms.Guna2TextBox txtSearch;
         private System.Windows.Forms.Label lblFilterUser;
         private Guna.UI2.WinForms.Guna2ComboBox cmbFilterUser;
         private Guna.UI2.WinForms.Guna2DataGridView dgvNotes;
         private System.Windows.Forms.Label lblDetailHeader;
+        private Guna.UI2.WinForms.Guna2Panel pnlDetailCard;
         private Guna.UI2.WinForms.Guna2PictureBox pbNoteImage;
+        private System.Windows.Forms.Label lblDetailTitle;
+        private System.Windows.Forms.Label lblDetailStatus;
+        private System.Windows.Forms.Label lblDetailSender;
+        private System.Windows.Forms.Label lblDetailReceiver;
+        private System.Windows.Forms.Label lblDetailDate;
+        private System.Windows.Forms.Label lblDetailContent;
     }
 }

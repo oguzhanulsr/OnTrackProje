@@ -14,6 +14,13 @@ namespace OnTrack.Forms
         public RemindersForm()
         {
             InitializeComponent();
+
+            // Designer'da pasife alınan event aboneliklerini doğrudan buradan bağlıyoruz:
+            if (txtSearch != null)
+                txtSearch.TextChanged += txtSearch_TextChanged;
+
+            if (cmbFilterStatus != null)
+                cmbFilterStatus.SelectedIndexChanged += cmbFilterStatus_SelectedIndexChanged;
         }
 
         private void RemindersForm_Load(object sender, EventArgs e)
@@ -21,8 +28,19 @@ namespace OnTrack.Forms
             dtpReminderDate.Format = DateTimePickerFormat.Custom;
             dtpReminderDate.CustomFormat = "dd.MM.yyyy HH:mm";
 
+            // ComboBox başlangıç değerini ayarla (Varsayılan: Tüm Hatırlatmalar)
+            if (cmbFilterStatus != null && cmbFilterStatus.Items.Count > 0 && cmbFilterStatus.SelectedIndex == -1)
+            {
+                cmbFilterStatus.SelectedIndex = 0;
+            }
+
             LoadReminders();
             ClearForm();
+        }
+
+        private int GetCurrentUserId()
+        {
+            return UserSession.CurrentUserID > 0 ? UserSession.CurrentUserID : 1;
         }
 
         private void LoadReminders()
@@ -31,16 +49,42 @@ namespace OnTrack.Forms
             {
                 string query = @"SELECT ReminderId, Title, Note, ReminderDate, IsCompleted, CreatedDate 
                                 FROM Reminders 
-                                WHERE UserId = @UserId 
-                                ORDER BY ReminderDate ASC";
+                                WHERE UserId = @UserId";
 
-                SqlParameter[] parameters = {
-                    new SqlParameter("@UserId", UserSession.CurrentUserID > 0 ? UserSession.CurrentUserID : 1)
+                // 1. Arama Metni Filtresi (txtSearch)
+                string filterText = txtSearch != null ? txtSearch.Text.Trim() : "";
+                if (!string.IsNullOrWhiteSpace(filterText))
+                {
+                    query += " AND (Title LIKE @Filter OR Note LIKE @Filter)";
+                }
+
+                // 2. Durum Filtresi (cmbFilterStatus)
+                string selectedStatus = cmbFilterStatus != null && cmbFilterStatus.SelectedItem != null
+                    ? cmbFilterStatus.SelectedItem.ToString()
+                    : "Tüm Hatırlatmalar";
+
+                if (selectedStatus == "Bekleyenler")
+                {
+                    query += " AND IsCompleted = 0";
+                }
+                else if (selectedStatus == "Tamamlananlar")
+                {
+                    query += " AND IsCompleted = 1";
+                }
+
+                query += " ORDER BY ReminderDate ASC";
+
+                var paramList = new System.Collections.Generic.List<SqlParameter>
+                {
+                    new SqlParameter("@UserId", GetCurrentUserId())
                 };
 
-                DataTable dt = DbHelper.ExecuteQuery(query, parameters);
+                if (!string.IsNullOrWhiteSpace(filterText))
+                {
+                    paramList.Add(new SqlParameter("@Filter", $"%{filterText}%"));
+                }
 
-                // Verileri DataGridView'e aktarıyoruz
+                DataTable dt = DbHelper.ExecuteQuery(query, paramList.ToArray());
                 dgvReminders.DataSource = dt;
 
                 // Sütun Ayarları ve Biçimlendirme
@@ -70,7 +114,6 @@ namespace OnTrack.Forms
                         dgvReminders.Columns["CreatedDate"].DefaultCellStyle.Format = "dd.MM.yyyy HH:mm";
                     }
 
-                    // Tüm sütunları genişliğe göre dengeli yay
                     dgvReminders.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
                 }
             }
@@ -80,11 +123,24 @@ namespace OnTrack.Forms
             }
         }
 
+        // Arama Kutusu Her Değiştiğinde Listeyi Yenile
+        private void txtSearch_TextChanged(object sender, EventArgs e)
+        {
+            LoadReminders();
+        }
+
+        // ComboBox Seçimi Her Değiştiğinde Listeyi Yenile (Designer ismiyle eşleştirildi)
+        private void cmbFilterStatus_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            LoadReminders();
+        }
+
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtTitle.Text))
             {
                 MessageBox.Show("Lütfen bir başlık giriniz!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtTitle.Focus();
                 return;
             }
 
@@ -97,7 +153,7 @@ namespace OnTrack.Forms
                     new SqlParameter("@Title", txtTitle.Text.Trim()),
                     new SqlParameter("@Note", txtNote.Text.Trim()),
                     new SqlParameter("@ReminderDate", dtpReminderDate.Value),
-                    new SqlParameter("@UserId", UserSession.CurrentUserID > 0 ? UserSession.CurrentUserID : 1),
+                    new SqlParameter("@UserId", GetCurrentUserId()),
                     new SqlParameter("@IsCompleted", chkIsCompleted.Checked)
                 };
 
@@ -123,6 +179,13 @@ namespace OnTrack.Forms
                 return;
             }
 
+            if (string.IsNullOrWhiteSpace(txtTitle.Text))
+            {
+                MessageBox.Show("Başlık alanı boş bırakılamaz!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtTitle.Focus();
+                return;
+            }
+
             try
             {
                 string query = @"UPDATE Reminders 
@@ -135,7 +198,7 @@ namespace OnTrack.Forms
                     new SqlParameter("@ReminderDate", dtpReminderDate.Value),
                     new SqlParameter("@IsCompleted", chkIsCompleted.Checked),
                     new SqlParameter("@ReminderId", selectedReminderId),
-                    new SqlParameter("@UserId", UserSession.CurrentUserID > 0 ? UserSession.CurrentUserID : 1)
+                    new SqlParameter("@UserId", GetCurrentUserId())
                 };
 
                 int rowsAffected = DbHelper.ExecuteNonQuery(query, parameters);
@@ -168,7 +231,7 @@ namespace OnTrack.Forms
                     string query = "DELETE FROM Reminders WHERE ReminderId = @ReminderId AND UserId = @UserId";
                     SqlParameter[] parameters = {
                         new SqlParameter("@ReminderId", selectedReminderId),
-                        new SqlParameter("@UserId", UserSession.CurrentUserID > 0 ? UserSession.CurrentUserID : 1)
+                        new SqlParameter("@UserId", GetCurrentUserId())
                     };
 
                     DbHelper.ExecuteNonQuery(query, parameters);
@@ -193,14 +256,18 @@ namespace OnTrack.Forms
             if (e.RowIndex >= 0)
             {
                 DataGridViewRow row = dgvReminders.Rows[e.RowIndex];
-                selectedReminderId = Convert.ToInt32(row.Cells["ReminderId"].Value);
-                txtTitle.Text = row.Cells["Title"].Value?.ToString() ?? "";
-                txtNote.Text = row.Cells["Note"].Value?.ToString() ?? "";
 
-                if (row.Cells["ReminderDate"].Value != DBNull.Value)
-                    dtpReminderDate.Value = Convert.ToDateTime(row.Cells["ReminderDate"].Value);
+                if (row.Cells["ReminderId"].Value != null && row.Cells["ReminderId"].Value != DBNull.Value)
+                {
+                    selectedReminderId = Convert.ToInt32(row.Cells["ReminderId"].Value);
+                    txtTitle.Text = row.Cells["Title"].Value?.ToString() ?? "";
+                    txtNote.Text = row.Cells["Note"].Value?.ToString() ?? "";
 
-                chkIsCompleted.Checked = row.Cells["IsCompleted"].Value != DBNull.Value && Convert.ToBoolean(row.Cells["IsCompleted"].Value);
+                    if (row.Cells["ReminderDate"].Value != DBNull.Value)
+                        dtpReminderDate.Value = Convert.ToDateTime(row.Cells["ReminderDate"].Value);
+
+                    chkIsCompleted.Checked = row.Cells["IsCompleted"].Value != DBNull.Value && Convert.ToBoolean(row.Cells["IsCompleted"].Value);
+                }
             }
         }
 
@@ -208,13 +275,13 @@ namespace OnTrack.Forms
         {
             try
             {
-                string query = @"SELECT Title, Note FROM Reminders 
+                string query = @"SELECT ReminderId, Title, Note FROM Reminders 
                                 WHERE UserId = @UserId 
                                 AND IsCompleted = 0 
                                 AND ReminderDate <= GETDATE()";
 
                 SqlParameter[] parameters = {
-                    new SqlParameter("@UserId", UserSession.CurrentUserID > 0 ? UserSession.CurrentUserID : 1)
+                    new SqlParameter("@UserId", GetCurrentUserId())
                 };
 
                 DataTable dt = DbHelper.ExecuteQuery(query, parameters);
@@ -223,6 +290,7 @@ namespace OnTrack.Forms
                 {
                     foreach (DataRow row in dt.Rows)
                     {
+                        int reminderId = Convert.ToInt32(row["ReminderId"]);
                         string title = row["Title"].ToString();
                         string note = row["Note"].ToString();
 
@@ -230,11 +298,18 @@ namespace OnTrack.Forms
                                         "OnTrack Bildirim Sistemi",
                                         MessageBoxButtons.OK,
                                         MessageBoxIcon.Information);
+
+                        string updateQuery = "UPDATE Reminders SET IsCompleted = 1 WHERE ReminderId = @ReminderId";
+                        SqlParameter[] updateParams = { new SqlParameter("@ReminderId", reminderId) };
+                        DbHelper.ExecuteNonQuery(updateQuery, updateParams);
                     }
+
                     LoadReminders();
                 }
             }
-            catch { }
+            catch
+            {
+            }
         }
 
         private void ClearForm()

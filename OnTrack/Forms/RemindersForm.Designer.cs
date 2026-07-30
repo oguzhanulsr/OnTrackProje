@@ -38,6 +38,8 @@
             this.dgvReminders = new Guna.UI2.WinForms.Guna2DataGridView();
             this.pnlSearch = new Guna.UI2.WinForms.Guna2Panel();
             this.lblTableTitle = new System.Windows.Forms.Label();
+            this.txtSearch = new Guna.UI2.WinForms.Guna2TextBox();
+            this.cmbFilterStatus = new Guna.UI2.WinForms.Guna2ComboBox();
             this.timerReminderCheck = new System.Windows.Forms.Timer(this.components);
             this.pnlLeft.SuspendLayout();
             this.pnlRight.SuspendLayout();
@@ -62,12 +64,11 @@
             this.pnlLeft.Controls.Add(this.btnClear);
             this.pnlLeft.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlLeft.Location = new System.Drawing.Point(0, 0);
-            this.pnlLeft.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.pnlLeft.Margin = new System.Windows.Forms.Padding(4);
             this.pnlLeft.Name = "pnlLeft";
             this.pnlLeft.Padding = new System.Windows.Forms.Padding(20, 18, 20, 18);
             this.pnlLeft.Size = new System.Drawing.Size(427, 960);
             this.pnlLeft.TabIndex = 0;
-            this.pnlLeft.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlLeft_Paint);
             // 
             // lblTitleHeader
             // 
@@ -75,7 +76,6 @@
             this.lblTitleHeader.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblTitleHeader.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
             this.lblTitleHeader.Location = new System.Drawing.Point(20, 18);
-            this.lblTitleHeader.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblTitleHeader.Name = "lblTitleHeader";
             this.lblTitleHeader.Size = new System.Drawing.Size(258, 30);
             this.lblTitleHeader.TabIndex = 0;
@@ -86,7 +86,6 @@
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblTitle.Location = new System.Drawing.Point(20, 68);
-            this.lblTitle.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(138, 20);
             this.lblTitle.TabIndex = 1;
@@ -101,7 +100,7 @@
             this.txtTitle.Location = new System.Drawing.Point(20, 92);
             this.txtTitle.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.txtTitle.Name = "txtTitle";
-            this.txtTitle.PlaceholderText = "";
+            this.txtTitle.PlaceholderText = "Başlık giriniz...";
             this.txtTitle.SelectedText = "";
             this.txtTitle.Size = new System.Drawing.Size(380, 44);
             this.txtTitle.TabIndex = 2;
@@ -110,8 +109,7 @@
             // 
             this.lblNote.AutoSize = true;
             this.lblNote.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblNote.Location = new System.Drawing.Point(20, 148);
-            this.lblNote.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblNote.Location = new System.Drawing.Point(20, 150);
             this.lblNote.Name = "lblNote";
             this.lblNote.Size = new System.Drawing.Size(119, 20);
             this.lblNote.TabIndex = 3;
@@ -123,21 +121,20 @@
             this.txtNote.Cursor = System.Windows.Forms.Cursors.IBeam;
             this.txtNote.DefaultText = "";
             this.txtNote.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.txtNote.Location = new System.Drawing.Point(20, 172);
+            this.txtNote.Location = new System.Drawing.Point(20, 175);
             this.txtNote.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.txtNote.Multiline = true;
             this.txtNote.Name = "txtNote";
-            this.txtNote.PlaceholderText = "";
+            this.txtNote.PlaceholderText = "Açıklama veya detay ekleyin...";
             this.txtNote.SelectedText = "";
-            this.txtNote.Size = new System.Drawing.Size(380, 111);
+            this.txtNote.Size = new System.Drawing.Size(380, 240);
             this.txtNote.TabIndex = 4;
             // 
             // lblDate
             // 
             this.lblDate.AutoSize = true;
             this.lblDate.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.lblDate.Location = new System.Drawing.Point(20, 295);
-            this.lblDate.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblDate.Location = new System.Drawing.Point(20, 430);
             this.lblDate.Name = "lblDate";
             this.lblDate.Size = new System.Drawing.Size(102, 20);
             this.lblDate.TabIndex = 5;
@@ -152,14 +149,13 @@
             this.dtpReminderDate.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.dtpReminderDate.ForeColor = System.Drawing.Color.White;
             this.dtpReminderDate.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.dtpReminderDate.Location = new System.Drawing.Point(20, 320);
-            this.dtpReminderDate.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.dtpReminderDate.Location = new System.Drawing.Point(20, 455);
             this.dtpReminderDate.MaxDate = new System.DateTime(9998, 12, 31, 0, 0, 0, 0);
             this.dtpReminderDate.MinDate = new System.DateTime(1753, 1, 1, 0, 0, 0, 0);
             this.dtpReminderDate.Name = "dtpReminderDate";
             this.dtpReminderDate.Size = new System.Drawing.Size(380, 44);
             this.dtpReminderDate.TabIndex = 6;
-            this.dtpReminderDate.Value = new System.DateTime(2026, 7, 29, 13, 19, 31, 358);
+            this.dtpReminderDate.Value = new System.DateTime(2026, 7, 30, 10, 0, 0, 0);
             // 
             // chkIsCompleted
             // 
@@ -168,8 +164,7 @@
             this.chkIsCompleted.CheckedState.BorderThickness = 0;
             this.chkIsCompleted.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
             this.chkIsCompleted.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.chkIsCompleted.Location = new System.Drawing.Point(20, 382);
-            this.chkIsCompleted.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.chkIsCompleted.Location = new System.Drawing.Point(20, 515);
             this.chkIsCompleted.Name = "chkIsCompleted";
             this.chkIsCompleted.Size = new System.Drawing.Size(146, 24);
             this.chkIsCompleted.TabIndex = 7;
@@ -183,8 +178,7 @@
             this.btnSave.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(167)))), ((int)(((byte)(69)))));
             this.btnSave.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnSave.ForeColor = System.Drawing.Color.White;
-            this.btnSave.Location = new System.Drawing.Point(20, 431);
-            this.btnSave.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnSave.Location = new System.Drawing.Point(20, 894);
             this.btnSave.Name = "btnSave";
             this.btnSave.Size = new System.Drawing.Size(180, 47);
             this.btnSave.TabIndex = 8;
@@ -197,8 +191,7 @@
             this.btnUpdate.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(193)))), ((int)(((byte)(7)))));
             this.btnUpdate.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnUpdate.ForeColor = System.Drawing.Color.White;
-            this.btnUpdate.Location = new System.Drawing.Point(220, 431);
-            this.btnUpdate.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnUpdate.Location = new System.Drawing.Point(220, 894);
             this.btnUpdate.Name = "btnUpdate";
             this.btnUpdate.Size = new System.Drawing.Size(180, 47);
             this.btnUpdate.TabIndex = 9;
@@ -211,8 +204,7 @@
             this.btnDelete.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(53)))), ((int)(((byte)(69)))));
             this.btnDelete.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnDelete.ForeColor = System.Drawing.Color.White;
-            this.btnDelete.Location = new System.Drawing.Point(20, 492);
-            this.btnDelete.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnDelete.Location = new System.Drawing.Point(20, 954);
             this.btnDelete.Name = "btnDelete";
             this.btnDelete.Size = new System.Drawing.Size(180, 47);
             this.btnDelete.TabIndex = 10;
@@ -225,8 +217,7 @@
             this.btnClear.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(108)))), ((int)(((byte)(117)))), ((int)(((byte)(125)))));
             this.btnClear.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnClear.ForeColor = System.Drawing.Color.White;
-            this.btnClear.Location = new System.Drawing.Point(220, 492);
-            this.btnClear.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.btnClear.Location = new System.Drawing.Point(220, 954);
             this.btnClear.Name = "btnClear";
             this.btnClear.Size = new System.Drawing.Size(180, 47);
             this.btnClear.TabIndex = 11;
@@ -239,7 +230,6 @@
             this.pnlRight.Controls.Add(this.pnlSearch);
             this.pnlRight.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlRight.Location = new System.Drawing.Point(427, 0);
-            this.pnlRight.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.pnlRight.Name = "pnlRight";
             this.pnlRight.Padding = new System.Windows.Forms.Padding(13, 12, 13, 12);
             this.pnlRight.Size = new System.Drawing.Size(1263, 960);
@@ -271,14 +261,13 @@
             this.dgvReminders.DefaultCellStyle = dataGridViewCellStyle6;
             this.dgvReminders.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvReminders.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(229)))), ((int)(((byte)(255)))));
-            this.dgvReminders.Location = new System.Drawing.Point(13, 61);
-            this.dgvReminders.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.dgvReminders.Location = new System.Drawing.Point(13, 67);
             this.dgvReminders.Name = "dgvReminders";
             this.dgvReminders.ReadOnly = true;
             this.dgvReminders.RowHeadersVisible = false;
             this.dgvReminders.RowHeadersWidth = 51;
             this.dgvReminders.RowTemplate.Height = 32;
-            this.dgvReminders.Size = new System.Drawing.Size(1237, 887);
+            this.dgvReminders.Size = new System.Drawing.Size(1237, 881);
             this.dgvReminders.TabIndex = 1;
             this.dgvReminders.ThemeStyle.AlternatingRowsStyle.BackColor = System.Drawing.Color.White;
             this.dgvReminders.ThemeStyle.HeaderStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
@@ -292,11 +281,12 @@
             // pnlSearch
             // 
             this.pnlSearch.Controls.Add(this.lblTableTitle);
+            this.pnlSearch.Controls.Add(this.txtSearch);
+            this.pnlSearch.Controls.Add(this.cmbFilterStatus);
             this.pnlSearch.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlSearch.Location = new System.Drawing.Point(13, 12);
-            this.pnlSearch.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.pnlSearch.Name = "pnlSearch";
-            this.pnlSearch.Size = new System.Drawing.Size(1237, 49);
+            this.pnlSearch.Size = new System.Drawing.Size(1237, 55);
             this.pnlSearch.TabIndex = 0;
             // 
             // lblTableTitle
@@ -304,12 +294,47 @@
             this.lblTableTitle.AutoSize = true;
             this.lblTableTitle.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
             this.lblTableTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
-            this.lblTableTitle.Location = new System.Drawing.Point(7, 10);
-            this.lblTableTitle.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblTableTitle.Location = new System.Drawing.Point(7, 12);
             this.lblTableTitle.Name = "lblTableTitle";
             this.lblTableTitle.Size = new System.Drawing.Size(238, 28);
             this.lblTableTitle.TabIndex = 0;
             this.lblTableTitle.Text = "📋 Hatırlatmalar Listesi";
+            // 
+            // txtSearch
+            // 
+            this.txtSearch.BorderRadius = 6;
+            this.txtSearch.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtSearch.DefaultText = "";
+            this.txtSearch.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtSearch.Location = new System.Drawing.Point(620, 8);
+            this.txtSearch.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.txtSearch.Name = "txtSearch";
+            this.txtSearch.PlaceholderText = "🔍 Hatırlatma ara (Başlık veya Not)...";
+            this.txtSearch.SelectedText = "";
+            this.txtSearch.Size = new System.Drawing.Size(350, 38);
+            this.txtSearch.TabIndex = 1;
+            this.txtSearch.TextChanged += new System.EventHandler(this.txtSearch_TextChanged);
+            // 
+            // cmbFilterStatus
+            // 
+            this.cmbFilterStatus.BackColor = System.Drawing.Color.Transparent;
+            this.cmbFilterStatus.BorderRadius = 6;
+            this.cmbFilterStatus.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            this.cmbFilterStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbFilterStatus.FocusedColor = System.Drawing.Color.Empty;
+            this.cmbFilterStatus.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.cmbFilterStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
+            this.cmbFilterStatus.ItemHeight = 30;
+            this.cmbFilterStatus.Items.AddRange(new object[] {
+            "Tüm Hatırlatmalar",
+            "Bekleyenler",
+            "Tamamlananlar"});
+            this.cmbFilterStatus.Location = new System.Drawing.Point(980, 8);
+            this.cmbFilterStatus.Name = "cmbFilterStatus";
+            this.cmbFilterStatus.Size = new System.Drawing.Size(250, 36);
+            this.cmbFilterStatus.StartIndex = 0;
+            this.cmbFilterStatus.TabIndex = 2;
+            this.cmbFilterStatus.SelectedIndexChanged += new System.EventHandler(this.cmbFilterStatus_SelectedIndexChanged);
             // 
             // timerReminderCheck
             // 
@@ -326,7 +351,6 @@
             this.Controls.Add(this.pnlRight);
             this.Controls.Add(this.pnlLeft);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
-            this.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.Name = "RemindersForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Hatırlatma Yönetimi";
@@ -359,6 +383,8 @@
         private Guna.UI2.WinForms.Guna2Panel pnlRight;
         private Guna.UI2.WinForms.Guna2Panel pnlSearch;
         private System.Windows.Forms.Label lblTableTitle;
+        private Guna.UI2.WinForms.Guna2TextBox txtSearch;
+        private Guna.UI2.WinForms.Guna2ComboBox cmbFilterStatus;
         private Guna.UI2.WinForms.Guna2DataGridView dgvReminders;
         private System.Windows.Forms.Timer timerReminderCheck;
     }

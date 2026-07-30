@@ -66,6 +66,7 @@
             // 
             // btnPermissions
             // 
+            this.btnPermissions.BorderRadius = 8;
             this.btnPermissions.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
             this.btnPermissions.CheckedState.FillColor = System.Drawing.Color.CornflowerBlue;
             this.btnPermissions.CheckedState.ForeColor = System.Drawing.Color.White;
@@ -86,6 +87,7 @@
             // 
             // btnReminders
             // 
+            this.btnReminders.BorderRadius = 8;
             this.btnReminders.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
             this.btnReminders.CheckedState.FillColor = System.Drawing.Color.CornflowerBlue;
             this.btnReminders.CheckedState.ForeColor = System.Drawing.Color.White;
@@ -107,6 +109,7 @@
             // btnFeedbacks
             // 
             this.btnFeedbacks.BackColor = System.Drawing.SystemColors.Control;
+            this.btnFeedbacks.BorderRadius = 8;
             this.btnFeedbacks.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
             this.btnFeedbacks.CheckedState.FillColor = System.Drawing.Color.CornflowerBlue;
             this.btnFeedbacks.CheckedState.ForeColor = System.Drawing.Color.White;
@@ -127,6 +130,7 @@
             // 
             // btnLogOut
             // 
+            this.btnLogOut.BorderRadius = 8;
             this.btnLogOut.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
             this.btnLogOut.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
             this.btnLogOut.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
@@ -145,6 +149,7 @@
             // 
             // btnChangePassword
             // 
+            this.btnChangePassword.BorderRadius = 8;
             this.btnChangePassword.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
             this.btnChangePassword.CheckedState.FillColor = System.Drawing.Color.CornflowerBlue;
             this.btnChangePassword.CheckedState.ForeColor = System.Drawing.Color.White;
@@ -165,6 +170,7 @@
             // 
             // btnUsers
             // 
+            this.btnUsers.BorderRadius = 8;
             this.btnUsers.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
             this.btnUsers.CheckedState.FillColor = System.Drawing.Color.CornflowerBlue;
             this.btnUsers.CheckedState.ForeColor = System.Drawing.Color.White;
@@ -185,6 +191,7 @@
             // 
             // btnNotes
             // 
+            this.btnNotes.BorderRadius = 8;
             this.btnNotes.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
             this.btnNotes.CheckedState.FillColor = System.Drawing.Color.CornflowerBlue;
             this.btnNotes.CheckedState.ForeColor = System.Drawing.Color.White;
@@ -205,6 +212,7 @@
             // 
             // btnDashboard
             // 
+            this.btnDashboard.BorderRadius = 8;
             this.btnDashboard.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
             this.btnDashboard.CheckedState.FillColor = System.Drawing.Color.CornflowerBlue;
             this.btnDashboard.CheckedState.ForeColor = System.Drawing.Color.White;

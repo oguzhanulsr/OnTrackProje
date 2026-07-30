@@ -42,16 +42,223 @@ namespace OnTrack
             if (btnClear != null) btnClear.Click += btnClear_Click;
             if (btnSelectImage != null) btnSelectImage.Click += btnSelectImage_Click;
 
-            // Form açılırken verileri doldur
+            // GÖRSELLERE TIKLAMA VE BÜYÜTME EVENT'LERİ
+            if (pbNoteImage != null)
+            {
+                pbNoteImage.Click -= PictureBox_Click;
+                pbNoteImage.Click += PictureBox_Click;
+                pbNoteImage.Cursor = Cursors.Hand;
+            }
+
+            if (pbMiniPreview != null)
+            {
+                pbMiniPreview.Click -= PictureBox_Click;
+                pbMiniPreview.Click += PictureBox_Click;
+                pbMiniPreview.Cursor = Cursors.Hand;
+            }
+
+            // Form açılırken verileri doldur ve ekranı temiz başlat
             LoadStatusComboBox();
             LoadUsersToComboBox();
             LoadNotes();
+            ClearDetailCard();
         }
 
         private void NotesForm_Load(object sender, EventArgs e)
         {
-            // Yükleme işlemleri Constructor içinden de çağrılıyor
+            // Ekran açılırken sağ tarafı tamamen boş yapıyoruz
+            ClearDetailCard();
         }
+
+        #region KARE POP-UP RESİM BÜYÜTME VE MOUSE WHEEL ZOOM METODLARI
+
+        // Dinamik Görsel Tıklama Handler'ı
+        private void PictureBox_Click(object sender, EventArgs e)
+        {
+            if (sender is PictureBox pb)
+            {
+                ShowMaximizedImage(pb);
+            }
+        }
+
+        // Görseli Kare Pop-Up Şeklinde Açan Metod (600x600 Tabanlı Zoom & Pan)
+        private void ShowMaximizedImage(PictureBox pb)
+        {
+            if (pb == null || pb.Image == null) return;
+
+            using (Form imageViewer = new Form())
+            {
+                imageViewer.Text = "Not Görseli Önizleme";
+                imageViewer.Size = new Size(650, 650); // Pencere boyutu (iç alan ~600x600)
+                imageViewer.StartPosition = FormStartPosition.CenterParent;
+                imageViewer.FormBorderStyle = FormBorderStyle.FixedDialog;
+                imageViewer.MaximizeBox = false;
+                imageViewer.MinimizeBox = false;
+                imageViewer.BackColor = Color.FromArgb(20, 20, 20);
+
+                // Kaydırılabilir Dış Konteyner Panel
+                Panel pnlContainer = new Panel
+                {
+                    Dock = DockStyle.Fill,
+                    AutoScroll = true,
+                    BackColor = Color.FromArgb(20, 20, 20)
+                };
+
+                Image originalImage = pb.Image;
+
+                // Resim Kutusu
+                PictureBox pbLarge = new PictureBox
+                {
+                    Image = originalImage,
+                    Cursor = Cursors.Hand
+                };
+
+                float zoomFactor = 1.0f;
+
+                // Sürükleme (Pan) Değişkenleri
+                bool isDragging = false;
+                Point dragStartPoint = Point.Empty;
+
+                // Boyutlandırma ve Yerleşim Hesaplayıcı
+                Action updateLayout = () =>
+                {
+                    if (zoomFactor <= 1.0f)
+                    {
+                        // En küçük seviyede (1.0x) PictureBox en az 600x600 pencere alanını doldurur
+                        pbLarge.Size = pnlContainer.ClientSize;
+                        pbLarge.Location = new Point(0, 0);
+                        pbLarge.SizeMode = PictureBoxSizeMode.Zoom; // En-boy oranı bozulmadan sığar
+                    }
+                    else
+                    {
+                        // Büyütüldüğünde resmi orantılı (aspekt oranını bozmadan) büyüt
+                        float ratioX = (float)pnlContainer.ClientSize.Width / originalImage.Width;
+                        float ratioY = (float)pnlContainer.ClientSize.Height / originalImage.Height;
+                        float baseRatio = Math.Min(ratioX, ratioY);
+
+                        int baseWidth = (int)(originalImage.Width * baseRatio);
+                        int baseHeight = (int)(originalImage.Height * baseRatio);
+
+                        int newWidth = (int)(baseWidth * zoomFactor);
+                        int newHeight = (int)(baseHeight * zoomFactor);
+
+                        pbLarge.Size = new Size(newWidth, newHeight);
+
+                        // Resim genişliği/yüksekliği pencereden küçükse merkezde tut
+                        int locX = newWidth < pnlContainer.ClientSize.Width ? (pnlContainer.ClientSize.Width - newWidth) / 2 : 0;
+                        int locY = newHeight < pnlContainer.ClientSize.Height ? (pnlContainer.ClientSize.Height - newHeight) / 2 : 0;
+
+                        pbLarge.Location = new Point(locX, locY);
+                        pbLarge.SizeMode = PictureBoxSizeMode.StretchImage;
+                    }
+                };
+
+                // Zoom Güncelleme Metodu
+                Action<float, Point> applyZoom = (newZoom, mousePos) =>
+                {
+                    zoomFactor = newZoom;
+
+                    Point scrollPos = pnlContainer.AutoScrollPosition;
+                    float mouseRelX = (mousePos.X - scrollPos.X) / (float)pbLarge.Width;
+                    float mouseRelY = (mousePos.Y - scrollPos.Y) / (float)pbLarge.Height;
+
+                    updateLayout();
+
+                    if (zoomFactor > 1.0f)
+                    {
+                        int newScrollX = (int)(mouseRelX * pbLarge.Width - mousePos.X);
+                        int newScrollY = (int)(mouseRelY * pbLarge.Height - mousePos.Y);
+                        pnlContainer.AutoScrollPosition = new Point(newScrollX, newScrollY);
+                    }
+                };
+
+                // Mouse Tekerleği İle Zoom
+                pnlContainer.MouseWheel += (s, e) =>
+                {
+                    Point mousePos = pnlContainer.PointToClient(Cursor.Position);
+                    float targetZoom = zoomFactor;
+
+                    if (e.Delta > 0)
+                    {
+                        if (targetZoom < 5.0f) targetZoom += 0.25f; // Maksimum 5x Zoom
+                    }
+                    else
+                    {
+                        if (targetZoom > 1.0f) targetZoom -= 0.25f; // Minimum 1.0x (Pencere altına düşmez)
+                    }
+
+                    if (targetZoom != zoomFactor)
+                    {
+                        applyZoom(targetZoom, mousePos);
+                    }
+                };
+
+                // Fare ile Kaydırma (Pan)
+                pbLarge.MouseDown += (s, e) =>
+                {
+                    if (e.Button == MouseButtons.Left && zoomFactor > 1.0f)
+                    {
+                        isDragging = true;
+                        dragStartPoint = e.Location;
+                        pbLarge.Cursor = Cursors.SizeAll;
+                    }
+                };
+
+                pbLarge.MouseMove += (s, e) =>
+                {
+                    if (isDragging)
+                    {
+                        Point change = new Point(e.X - dragStartPoint.X, e.Y - dragStartPoint.Y);
+                        pnlContainer.AutoScrollPosition = new Point(
+                            -pnlContainer.AutoScrollPosition.X - change.X,
+                            -pnlContainer.AutoScrollPosition.Y - change.Y
+                        );
+                    }
+                };
+
+                pbLarge.MouseUp += (s, e) =>
+                {
+                    if (e.Button == MouseButtons.Left)
+                    {
+                        isDragging = false;
+                        pbLarge.Cursor = Cursors.Hand;
+                    }
+                };
+
+                // Çift Tıklayınca Pencereyi Kapat
+                pbLarge.DoubleClick += (s, e) => imageViewer.Close();
+
+                pnlContainer.Controls.Add(pbLarge);
+                imageViewer.Controls.Add(pnlContainer);
+
+                // Form Ekranda Gösterildiğinde Düzenle
+                imageViewer.Shown += (s, e) =>
+                {
+                    updateLayout();
+                    pnlContainer.Focus();
+                };
+
+                imageViewer.ShowDialog(this);
+            }
+        }
+
+        #endregion
+
+        #region YARDIMCI DETAY KARTI TEMİZLEME METODU
+
+        private void ClearDetailCard()
+        {
+            if (lblDetailTitle != null) lblDetailTitle.Text = "";
+            if (lblDetailContent != null) lblDetailContent.Text = "";
+            if (lblDetailStatus != null) lblDetailStatus.Text = "";
+            if (lblDetailSender != null) lblDetailSender.Text = "";
+            if (lblDetailReceiver != null) lblDetailReceiver.Text = "";
+            if (lblDetailDate != null) lblDetailDate.Text = "";
+
+            ClearSingleImagePreview(pbNoteImage);
+        }
+
+        #endregion
 
         #region 1. KULLANICI, DURUM VE NOT YÜKLEME
 
@@ -121,7 +328,6 @@ namespace OnTrack
             }
         }
 
-        // ARAMA VE FİLTRE DESTEKLİ NOT YÜKLEME METODU
         private void LoadNotes()
         {
             try
@@ -220,57 +426,69 @@ namespace OnTrack
 
         private void dgvNotes_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0 && dgvNotes != null && dgvNotes.Rows.Count > e.RowIndex)
+            if (e.RowIndex >= 0 && e.RowIndex < dgvNotes.Rows.Count)
             {
                 DataGridViewRow row = dgvNotes.Rows[e.RowIndex];
 
-                if (row.Cells["NoteID"].Value != DBNull.Value && row.Cells["NoteID"].Value != null)
+                string GetValue(string colName, int index)
                 {
-                    selectedNoteID = Convert.ToInt32(row.Cells["NoteID"].Value);
+                    if (row.DataGridView.Columns.Contains(colName) && row.Cells[colName].Value != null)
+                        return row.Cells[colName].Value.ToString();
+
+                    if (row.Cells.Count > index && row.Cells[index].Value != null)
+                        return row.Cells[index].Value.ToString();
+
+                    return "";
                 }
 
-                if (txtTitle != null) txtTitle.Text = row.Cells["Başlık"].Value?.ToString();
-                if (txtContent != null) txtContent.Text = row.Cells["İçerik"].Value?.ToString();
+                // 1. Seçili NoteID Değerini Yakala
+                int.TryParse(GetValue("NoteID", 0), out selectedNoteID);
 
-                // Durum Seçimi
-                if (cmbStatus != null && row.Cells["Durum"].Value != null)
+                // 2. Sağ Detay Kartındaki Bilgileri Doldurma (Canlı İkonlu Metinler)
+                if (lblDetailTitle != null) lblDetailTitle.Text = "📌 Başlık: " + GetValue("Başlık", 1);
+                if (lblDetailContent != null) lblDetailContent.Text = "📝 Açıklama: " + GetValue("İçerik", 2);
+                if (lblDetailStatus != null) lblDetailStatus.Text = "🏷️ Durum: " + GetValue("Durum", 3);
+                if (lblDetailSender != null) lblDetailSender.Text = "👤 Ekleyen: " + GetValue("Gönderen", 4);
+                if (lblDetailReceiver != null) lblDetailReceiver.Text = "📥 Alıcı: " + GetValue("Alıcı", 5);
+
+                string dateVal = GetValue("Tarih", 6);
+                if (lblDetailDate != null)
                 {
-                    string statusValue = row.Cells["Durum"].Value.ToString();
-                    if (cmbStatus.Items.Contains(statusValue))
-                    {
-                        cmbStatus.SelectedItem = statusValue;
-                    }
+                    if (!string.IsNullOrEmpty(dateVal) && DateTime.TryParse(dateVal, out DateTime dt))
+                        lblDetailDate.Text = "📅 Tarih: " + dt.ToString("dd.MM.yyyy HH:mm");
                     else
-                    {
-                        cmbStatus.SelectedIndex = 0;
-                    }
+                        lblDetailDate.Text = "📅 Tarih: " + (dateVal != "" ? dateVal : "-");
                 }
 
-                // Alıcı Seçimi
-                if (cmbReceiverUser != null)
-                {
-                    object receiverValue = row.Cells["ReceiverUserID"].Value;
-                    if (receiverValue == DBNull.Value || receiverValue == null)
-                        cmbReceiverUser.SelectedIndex = 0;
-                    else
-                        cmbReceiverUser.SelectedValue = Convert.ToInt32(receiverValue);
-                }
-
-                // Görsel Yolu Kontrolü
-                string imagePath = row.Cells["ImagePath"].Value?.ToString();
+                // 3. Detay Kartındaki Resmi Yükleme
+                string imagePath = GetValue("ImagePath", 7);
                 if (!string.IsNullOrEmpty(imagePath) && File.Exists(imagePath))
                 {
                     selectedImagePath = imagePath;
-                    if (lblImagePath != null) lblImagePath.Text = Path.GetFileName(imagePath);
-
                     ShowImageInPictureBox(pbNoteImage, imagePath);
-                    ClearSingleImagePreview(pbMiniPreview);
                 }
                 else
                 {
-                    selectedImagePath = "";
-                    if (lblImagePath != null) lblImagePath.Text = "Dosya Seçilmedi";
-                    ClearImagePreview();
+                    ClearSingleImagePreview(pbNoteImage);
+                }
+
+                // 4. Sol Form Kutularını Doldurma
+                if (txtTitle != null) txtTitle.Text = GetValue("Başlık", 1);
+                if (txtContent != null) txtContent.Text = GetValue("İçerik", 2);
+
+                string statusVal = GetValue("Durum", 3);
+                if (cmbStatus != null && !string.IsNullOrEmpty(statusVal))
+                {
+                    cmbStatus.SelectedItem = statusVal;
+                }
+
+                string receiverIDVal = GetValue("ReceiverUserID", 8);
+                if (cmbReceiverUser != null)
+                {
+                    if (!string.IsNullOrEmpty(receiverIDVal) && int.TryParse(receiverIDVal, out int recID))
+                        cmbReceiverUser.SelectedValue = recID;
+                    else
+                        cmbReceiverUser.SelectedIndex = 0; // Kişisel Not
                 }
             }
         }
@@ -279,7 +497,6 @@ namespace OnTrack
 
         #region 4. BUTON İŞLEMLERİ (KAYDET, GÜNCELLE, SİL, TEMİZLE, GÖRSEL SEÇ)
 
-        // KAYDET
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (txtTitle == null || string.IsNullOrWhiteSpace(txtTitle.Text))
@@ -326,7 +543,6 @@ namespace OnTrack
             }
         }
 
-        // GÜNCELLE
         private void btnUpdate_Click(object sender, EventArgs e)
         {
             if (selectedNoteID == 0)
@@ -373,7 +589,6 @@ namespace OnTrack
             }
         }
 
-        // SİL
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (selectedNoteID == 0)
@@ -408,9 +623,9 @@ namespace OnTrack
             }
         }
 
-        // TEMİZLE
         private void btnClear_Click(object sender, EventArgs e)
         {
+            // 1. Sol Form Kutularını Sıfırla
             if (txtTitle != null) txtTitle.Clear();
             if (txtContent != null) txtContent.Clear();
             if (cmbReceiverUser != null && cmbReceiverUser.Items.Count > 0) cmbReceiverUser.SelectedIndex = 0;
@@ -421,9 +636,11 @@ namespace OnTrack
 
             if (lblImagePath != null) lblImagePath.Text = "Dosya Seçilmedi";
             ClearImagePreview();
+
+            // 2. Sağ Detay Kartını Tamamen Boşalt
+            ClearDetailCard();
         }
 
-        // GÖRSEL SEÇ BUTONU
         private void btnSelectImage_Click(object sender, EventArgs e)
         {
             using (OpenFileDialog ofd = new OpenFileDialog())
@@ -477,10 +694,8 @@ namespace OnTrack
 
         private void pbMiniPreview_Click(object sender, EventArgs e) { }
         private void NotesForm_Load_1(object sender, EventArgs e) { }
-
-        private void pnlNoteInput_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
+        private void pnlNoteInput_Paint(object sender, PaintEventArgs e) { }
+        private void cmbStatus_SelectedIndexChanged(object sender, EventArgs e) { }
+        private void lblDetailTitle_Click(object sender, EventArgs e) { }
     }
 }
