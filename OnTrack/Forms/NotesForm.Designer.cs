@@ -28,9 +28,9 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
             this.pnlNoteInput = new Guna.UI2.WinForms.Guna2Panel();
             this.lblTitleHeader = new System.Windows.Forms.Label();
             this.lblTitle = new System.Windows.Forms.Label();
@@ -55,20 +55,20 @@
             this.cmbFilterUser = new Guna.UI2.WinForms.Guna2ComboBox();
             this.dgvNotes = new Guna.UI2.WinForms.Guna2DataGridView();
             this.lblDetailHeader = new System.Windows.Forms.Label();
-            this.lblDetailContent = new System.Windows.Forms.Label();
-            this.lblDetailReceiver = new System.Windows.Forms.Label();
-            this.pbNoteImage = new Guna.UI2.WinForms.Guna2PictureBox();
             this.pnlDetailCard = new Guna.UI2.WinForms.Guna2Panel();
-            this.lblDetailDate = new System.Windows.Forms.Label();
-            this.lblDetailSender = new System.Windows.Forms.Label();
-            this.lblDetailStatus = new System.Windows.Forms.Label();
+            this.pbNoteImage = new Guna.UI2.WinForms.Guna2PictureBox();
             this.lblDetailTitle = new System.Windows.Forms.Label();
+            this.lblDetailStatus = new System.Windows.Forms.Label();
+            this.lblDetailSender = new System.Windows.Forms.Label();
+            this.lblDetailReceiver = new System.Windows.Forms.Label();
+            this.lblDetailDate = new System.Windows.Forms.Label();
+            this.lblDetailContent = new System.Windows.Forms.Label();
             this.pnlNoteInput.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pbMiniPreview)).BeginInit();
             this.pnlNoteList.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvNotes)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pbNoteImage)).BeginInit();
             this.pnlDetailCard.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.pbNoteImage)).BeginInit();
             this.SuspendLayout();
             // 
             // pnlNoteInput
@@ -426,26 +426,27 @@
             // dgvNotes
             // 
             this.dgvNotes.AllowUserToAddRows = false;
-            dataGridViewCellStyle7.BackColor = System.Drawing.Color.White;
-            this.dgvNotes.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle7;
-            dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(88)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle8.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            dataGridViewCellStyle8.ForeColor = System.Drawing.Color.White;
-            dataGridViewCellStyle8.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle8.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle8.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvNotes.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle8;
+            this.dgvNotes.AllowUserToResizeRows = false;
+            dataGridViewCellStyle1.BackColor = System.Drawing.Color.White;
+            this.dgvNotes.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(88)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.White;
+            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvNotes.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             this.dgvNotes.ColumnHeadersHeight = 35;
             this.dgvNotes.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
-            dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle9.BackColor = System.Drawing.Color.White;
-            dataGridViewCellStyle9.Font = new System.Drawing.Font("Segoe UI", 9F);
-            dataGridViewCellStyle9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(69)))), ((int)(((byte)(94)))));
-            dataGridViewCellStyle9.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(229)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle9.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(69)))), ((int)(((byte)(94)))));
-            dataGridViewCellStyle9.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dgvNotes.DefaultCellStyle = dataGridViewCellStyle9;
+            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = System.Drawing.Color.White;
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 9F);
+            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(69)))), ((int)(((byte)(94)))));
+            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(229)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(69)))), ((int)(((byte)(94)))));
+            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dgvNotes.DefaultCellStyle = dataGridViewCellStyle3;
             this.dgvNotes.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(229)))), ((int)(((byte)(255)))));
             this.dgvNotes.Location = new System.Drawing.Point(20, 80);
             this.dgvNotes.Name = "dgvNotes";
@@ -460,6 +461,7 @@
             this.dgvNotes.ThemeStyle.RowsStyle.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.dgvNotes.ThemeStyle.RowsStyle.Height = 28;
             this.dgvNotes.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvNotes_CellClick);
+            this.dgvNotes.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvNotes_CellContentClick);
             // 
             // lblDetailHeader
             // 
@@ -472,39 +474,6 @@
             this.lblDetailHeader.Size = new System.Drawing.Size(340, 25);
             this.lblDetailHeader.TabIndex = 21;
             this.lblDetailHeader.Text = "Seçili Not Detayı ve Ekran Görüntüsü";
-            // 
-            // lblDetailContent
-            // 
-            this.lblDetailContent.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.lblDetailContent.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(80)))));
-            this.lblDetailContent.Location = new System.Drawing.Point(290, 135);
-            this.lblDetailContent.Name = "lblDetailContent";
-            this.lblDetailContent.Size = new System.Drawing.Size(860, 50);
-            this.lblDetailContent.TabIndex = 6;
-            this.lblDetailContent.Text = "📝 Açıklama: -";
-            // 
-            // lblDetailReceiver
-            // 
-            this.lblDetailReceiver.AutoSize = true;
-            this.lblDetailReceiver.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.lblDetailReceiver.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(70)))), ((int)(((byte)(70)))));
-            this.lblDetailReceiver.Location = new System.Drawing.Point(550, 75);
-            this.lblDetailReceiver.Name = "lblDetailReceiver";
-            this.lblDetailReceiver.Size = new System.Drawing.Size(78, 21);
-            this.lblDetailReceiver.TabIndex = 4;
-            this.lblDetailReceiver.Text = "📥 Alıcı: -";
-            // 
-            // pbNoteImage
-            // 
-            this.pbNoteImage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
-            this.pbNoteImage.BorderRadius = 8;
-            this.pbNoteImage.ImageRotate = 0F;
-            this.pbNoteImage.Location = new System.Drawing.Point(12, 15);
-            this.pbNoteImage.Name = "pbNoteImage";
-            this.pbNoteImage.Size = new System.Drawing.Size(260, 176);
-            this.pbNoteImage.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.pbNoteImage.TabIndex = 0;
-            this.pbNoteImage.TabStop = false;
             // 
             // pnlDetailCard
             // 
@@ -522,38 +491,17 @@
             this.pnlDetailCard.Size = new System.Drawing.Size(1186, 200);
             this.pnlDetailCard.TabIndex = 22;
             // 
-            // lblDetailDate
+            // pbNoteImage
             // 
-            this.lblDetailDate.AutoSize = true;
-            this.lblDetailDate.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.lblDetailDate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(70)))), ((int)(((byte)(70)))));
-            this.lblDetailDate.Location = new System.Drawing.Point(290, 105);
-            this.lblDetailDate.Name = "lblDetailDate";
-            this.lblDetailDate.Size = new System.Drawing.Size(82, 21);
-            this.lblDetailDate.TabIndex = 5;
-            this.lblDetailDate.Text = "📅 Tarih: -";
-            // 
-            // lblDetailSender
-            // 
-            this.lblDetailSender.AutoSize = true;
-            this.lblDetailSender.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.lblDetailSender.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(70)))), ((int)(((byte)(70)))));
-            this.lblDetailSender.Location = new System.Drawing.Point(290, 75);
-            this.lblDetailSender.Name = "lblDetailSender";
-            this.lblDetailSender.Size = new System.Drawing.Size(102, 21);
-            this.lblDetailSender.TabIndex = 3;
-            this.lblDetailSender.Text = "👤 Ekleyen: -";
-            // 
-            // lblDetailStatus
-            // 
-            this.lblDetailStatus.AutoSize = true;
-            this.lblDetailStatus.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.lblDetailStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(70)))), ((int)(((byte)(70)))));
-            this.lblDetailStatus.Location = new System.Drawing.Point(290, 45);
-            this.lblDetailStatus.Name = "lblDetailStatus";
-            this.lblDetailStatus.Size = new System.Drawing.Size(98, 21);
-            this.lblDetailStatus.TabIndex = 2;
-            this.lblDetailStatus.Text = "🏷️ Durum: -";
+            this.pbNoteImage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.pbNoteImage.BorderRadius = 8;
+            this.pbNoteImage.ImageRotate = 0F;
+            this.pbNoteImage.Location = new System.Drawing.Point(12, 15);
+            this.pbNoteImage.Name = "pbNoteImage";
+            this.pbNoteImage.Size = new System.Drawing.Size(260, 176);
+            this.pbNoteImage.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pbNoteImage.TabIndex = 0;
+            this.pbNoteImage.TabStop = false;
             // 
             // lblDetailTitle
             // 
@@ -566,6 +514,60 @@
             this.lblDetailTitle.TabIndex = 1;
             this.lblDetailTitle.Text = "📌 Başlık: -";
             this.lblDetailTitle.Click += new System.EventHandler(this.lblDetailTitle_Click);
+            // 
+            // lblDetailStatus
+            // 
+            this.lblDetailStatus.AutoSize = true;
+            this.lblDetailStatus.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.lblDetailStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(70)))), ((int)(((byte)(70)))));
+            this.lblDetailStatus.Location = new System.Drawing.Point(290, 45);
+            this.lblDetailStatus.Name = "lblDetailStatus";
+            this.lblDetailStatus.Size = new System.Drawing.Size(98, 21);
+            this.lblDetailStatus.TabIndex = 2;
+            this.lblDetailStatus.Text = "🏷️ Durum: -";
+            // 
+            // lblDetailSender
+            // 
+            this.lblDetailSender.AutoSize = true;
+            this.lblDetailSender.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.lblDetailSender.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(70)))), ((int)(((byte)(70)))));
+            this.lblDetailSender.Location = new System.Drawing.Point(290, 75);
+            this.lblDetailSender.Name = "lblDetailSender";
+            this.lblDetailSender.Size = new System.Drawing.Size(102, 21);
+            this.lblDetailSender.TabIndex = 3;
+            this.lblDetailSender.Text = "👤 Ekleyen: -";
+            // 
+            // lblDetailReceiver
+            // 
+            this.lblDetailReceiver.AutoSize = true;
+            this.lblDetailReceiver.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.lblDetailReceiver.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(70)))), ((int)(((byte)(70)))));
+            this.lblDetailReceiver.Location = new System.Drawing.Point(550, 75);
+            this.lblDetailReceiver.Name = "lblDetailReceiver";
+            this.lblDetailReceiver.Size = new System.Drawing.Size(78, 21);
+            this.lblDetailReceiver.TabIndex = 4;
+            this.lblDetailReceiver.Text = "📥 Alıcı: -";
+            // 
+            // lblDetailDate
+            // 
+            this.lblDetailDate.AutoSize = true;
+            this.lblDetailDate.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.lblDetailDate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(70)))), ((int)(((byte)(70)))));
+            this.lblDetailDate.Location = new System.Drawing.Point(290, 105);
+            this.lblDetailDate.Name = "lblDetailDate";
+            this.lblDetailDate.Size = new System.Drawing.Size(82, 21);
+            this.lblDetailDate.TabIndex = 5;
+            this.lblDetailDate.Text = "📅 Tarih: -";
+            // 
+            // lblDetailContent
+            // 
+            this.lblDetailContent.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.lblDetailContent.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(80)))));
+            this.lblDetailContent.Location = new System.Drawing.Point(290, 135);
+            this.lblDetailContent.Name = "lblDetailContent";
+            this.lblDetailContent.Size = new System.Drawing.Size(860, 50);
+            this.lblDetailContent.TabIndex = 6;
+            this.lblDetailContent.Text = "📝 Açıklama: -";
             // 
             // NotesForm
             // 
@@ -583,9 +585,9 @@
             this.pnlNoteList.ResumeLayout(false);
             this.pnlNoteList.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvNotes)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pbNoteImage)).EndInit();
             this.pnlDetailCard.ResumeLayout(false);
             this.pnlDetailCard.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.pbNoteImage)).EndInit();
             this.ResumeLayout(false);
 
         }

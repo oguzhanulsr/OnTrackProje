@@ -697,5 +697,10 @@ namespace OnTrack
         private void pnlNoteInput_Paint(object sender, PaintEventArgs e) { }
         private void cmbStatus_SelectedIndexChanged(object sender, EventArgs e) { }
         private void lblDetailTitle_Click(object sender, EventArgs e) { }
+
+        private void dgvNotes_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
     }
 }

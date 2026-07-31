@@ -18,9 +18,9 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
             this.pnlLeft = new Guna.UI2.WinForms.Guna2Panel();
             this.lblTitleHeader = new System.Windows.Forms.Label();
             this.lblTitle = new System.Windows.Forms.Label();
@@ -29,6 +29,7 @@
             this.txtNote = new Guna.UI2.WinForms.Guna2TextBox();
             this.lblDate = new System.Windows.Forms.Label();
             this.dtpReminderDate = new Guna.UI2.WinForms.Guna2DateTimePicker();
+            this.dtpReminderTime = new Guna.UI2.WinForms.Guna2DateTimePicker();
             this.chkIsCompleted = new Guna.UI2.WinForms.Guna2CheckBox();
             this.btnSave = new Guna.UI2.WinForms.Guna2Button();
             this.btnUpdate = new Guna.UI2.WinForms.Guna2Button();
@@ -57,6 +58,7 @@
             this.pnlLeft.Controls.Add(this.txtNote);
             this.pnlLeft.Controls.Add(this.lblDate);
             this.pnlLeft.Controls.Add(this.dtpReminderDate);
+            this.pnlLeft.Controls.Add(this.dtpReminderTime);
             this.pnlLeft.Controls.Add(this.chkIsCompleted);
             this.pnlLeft.Controls.Add(this.btnSave);
             this.pnlLeft.Controls.Add(this.btnUpdate);
@@ -144,7 +146,7 @@
             // 
             this.dtpReminderDate.BorderRadius = 6;
             this.dtpReminderDate.Checked = true;
-            this.dtpReminderDate.CustomFormat = "dd.MM.yyyy HH:mm";
+            this.dtpReminderDate.CustomFormat = "dd.MM.yyyy";
             this.dtpReminderDate.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
             this.dtpReminderDate.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.dtpReminderDate.ForeColor = System.Drawing.Color.White;
@@ -153,9 +155,27 @@
             this.dtpReminderDate.MaxDate = new System.DateTime(9998, 12, 31, 0, 0, 0, 0);
             this.dtpReminderDate.MinDate = new System.DateTime(1753, 1, 1, 0, 0, 0, 0);
             this.dtpReminderDate.Name = "dtpReminderDate";
-            this.dtpReminderDate.Size = new System.Drawing.Size(380, 44);
+            this.dtpReminderDate.Size = new System.Drawing.Size(230, 44);
             this.dtpReminderDate.TabIndex = 6;
-            this.dtpReminderDate.Value = new System.DateTime(2026, 7, 30, 10, 0, 0, 0);
+            this.dtpReminderDate.Value = new System.DateTime(2026, 7, 31, 10, 3, 25, 621);
+            // 
+            // dtpReminderTime
+            // 
+            this.dtpReminderTime.BorderRadius = 6;
+            this.dtpReminderTime.Checked = true;
+            this.dtpReminderTime.CustomFormat = "HH:mm";
+            this.dtpReminderTime.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.dtpReminderTime.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.dtpReminderTime.ForeColor = System.Drawing.Color.White;
+            this.dtpReminderTime.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
+            this.dtpReminderTime.Location = new System.Drawing.Point(260, 455);
+            this.dtpReminderTime.MaxDate = new System.DateTime(9998, 12, 31, 0, 0, 0, 0);
+            this.dtpReminderTime.MinDate = new System.DateTime(1753, 1, 1, 0, 0, 0, 0);
+            this.dtpReminderTime.Name = "dtpReminderTime";
+            this.dtpReminderTime.ShowUpDown = true;
+            this.dtpReminderTime.Size = new System.Drawing.Size(140, 44);
+            this.dtpReminderTime.TabIndex = 12;
+            this.dtpReminderTime.Value = new System.DateTime(2026, 7, 31, 10, 3, 25, 642);
             // 
             // chkIsCompleted
             // 
@@ -239,26 +259,27 @@
             // 
             this.dgvReminders.AllowUserToAddRows = false;
             this.dgvReminders.AllowUserToDeleteRows = false;
-            dataGridViewCellStyle4.BackColor = System.Drawing.Color.White;
-            this.dgvReminders.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle4;
-            dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle5.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            dataGridViewCellStyle5.ForeColor = System.Drawing.Color.White;
-            dataGridViewCellStyle5.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle5.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvReminders.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle5;
+            this.dgvReminders.AllowUserToResizeRows = false;
+            dataGridViewCellStyle1.BackColor = System.Drawing.Color.White;
+            this.dgvReminders.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
+            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.White;
+            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvReminders.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             this.dgvReminders.ColumnHeadersHeight = 38;
             this.dgvReminders.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
-            dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle6.BackColor = System.Drawing.Color.White;
-            dataGridViewCellStyle6.Font = new System.Drawing.Font("Segoe UI", 9F);
-            dataGridViewCellStyle6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(69)))), ((int)(((byte)(94)))));
-            dataGridViewCellStyle6.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(229)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle6.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(69)))), ((int)(((byte)(94)))));
-            dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dgvReminders.DefaultCellStyle = dataGridViewCellStyle6;
+            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = System.Drawing.Color.White;
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 9F);
+            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(69)))), ((int)(((byte)(94)))));
+            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(229)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(69)))), ((int)(((byte)(94)))));
+            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dgvReminders.DefaultCellStyle = dataGridViewCellStyle3;
             this.dgvReminders.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvReminders.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(229)))), ((int)(((byte)(255)))));
             this.dgvReminders.Location = new System.Drawing.Point(13, 67);
@@ -313,7 +334,6 @@
             this.txtSearch.SelectedText = "";
             this.txtSearch.Size = new System.Drawing.Size(350, 38);
             this.txtSearch.TabIndex = 1;
-            this.txtSearch.TextChanged += new System.EventHandler(this.txtSearch_TextChanged);
             // 
             // cmbFilterStatus
             // 
@@ -334,7 +354,6 @@
             this.cmbFilterStatus.Size = new System.Drawing.Size(250, 36);
             this.cmbFilterStatus.StartIndex = 0;
             this.cmbFilterStatus.TabIndex = 2;
-            this.cmbFilterStatus.SelectedIndexChanged += new System.EventHandler(this.cmbFilterStatus_SelectedIndexChanged);
             // 
             // timerReminderCheck
             // 
@@ -375,6 +394,7 @@
         private Guna.UI2.WinForms.Guna2TextBox txtNote;
         private System.Windows.Forms.Label lblDate;
         private Guna.UI2.WinForms.Guna2DateTimePicker dtpReminderDate;
+        private Guna.UI2.WinForms.Guna2DateTimePicker dtpReminderTime;
         private Guna.UI2.WinForms.Guna2CheckBox chkIsCompleted;
         private Guna.UI2.WinForms.Guna2Button btnSave;
         private Guna.UI2.WinForms.Guna2Button btnUpdate;

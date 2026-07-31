@@ -9,12 +9,16 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using OnTrack.Helpers; // DbHelper ve UserSession erişimi için
 
 namespace OnTrack.Forms
 {
     public partial class MainForm : Form
     {
         private string connectionString = @"Server=DESKTOP-4E1PEIC\SQLEXPRESS;Database=OnTrackDB;Trusted_Connection=True;";
+
+        // Global Hatırlatıcı Timer'ı
+        private System.Windows.Forms.Timer reminderTimer;
 
         public MainForm()
         {
@@ -30,6 +34,9 @@ namespace OnTrack.Forms
             guna2Panel2.Controls.Add(btnClose);
 
             this.WindowState = FormWindowState.Maximized;
+
+            // Arka planda çalışacak Hatırlatıcı Servisini Başlat
+            InitReminderSystem();
         }
 
         private void MainForm_Load(object sender, EventArgs e)
@@ -40,6 +47,101 @@ namespace OnTrack.Forms
             // 2. İlk açılışta Dashboard'ı yükle
             LoadFormIntoPanel(new DashboardForm());
         }
+
+        #region --- GLOBAL HATIRLATICI SİSTEMİ ---
+
+        private void InitReminderSystem()
+        {
+            reminderTimer = new System.Windows.Forms.Timer();
+            reminderTimer.Interval = 10000; // 10 saniyede bir kontrol et
+            reminderTimer.Tick += ReminderTimer_Tick;
+            reminderTimer.Start();
+        }
+
+        private void ReminderTimer_Tick(object sender, EventArgs e)
+        {
+            CheckPendingReminders();
+        }
+
+        private void CheckPendingReminders()
+        {
+            if (UserSession.CurrentUserID <= 0) return;
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    if (conn.State == ConnectionState.Closed)
+                        conn.Open();
+
+                    // Hatırlatma tarihi geçmiş/gelmiş ve henüz tamamlanmamış kayıtları çek
+                    string query = @"
+                        SELECT ReminderID, Title, Note 
+                        FROM Reminders 
+                        WHERE UserID = @userId 
+                          AND ReminderDate <= GETDATE() 
+                          AND (IsCompleted = 0 OR IsCompleted IS NULL)";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@userId", UserSession.CurrentUserID);
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                int reminderId = Convert.ToInt32(reader["ReminderID"]);
+                                string title = reader["Title"]?.ToString() ?? "Hatırlatma";
+                                string note = reader["Note"]?.ToString() ?? "";
+
+                                // 1. Bildirimi ekranda göster (Kullanıcı 'Tamam' butonuna basana kadar alt satıra geçmez)
+                                ShowNotification(title, note);
+
+                                // 2. Kullanıcı 'Tamam'a bastıktan hemen sonra veritabanında Tamamlandı (IsCompleted = 1) yap
+                                MarkAsCompleted(reminderId);
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Arka plan işleminin uygulamayı kilitlemesini önlemek için
+            }
+        }
+
+        private void ShowNotification(string title, string note)
+        {
+            MessageBox.Show(
+                $"⏰ HATIRLATMA ZAMANI GELDİ!\n\n📌 Başlık: {title}\n📝 Detay: {note}",
+                "OnTrack Hatırlatıcı",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information
+            );
+        }
+
+        private void MarkAsCompleted(int reminderId)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connectionString))
+                {
+                    if (conn.State == ConnectionState.Closed)
+                        conn.Open();
+
+                    // Tamamlandı durumunu 1 yapıyoruz
+                    string updateQuery = "UPDATE Reminders SET IsCompleted = 1, IsNotified = 1 WHERE ReminderID = @id";
+                    using (SqlCommand cmd = new SqlCommand(updateQuery, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@id", reminderId);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch { }
+        }
+
+        #endregion
 
         /// <summary>
         /// Giriş yapan kullanıcının veritabanındaki izinlerine (UserPermissions) göre 
@@ -108,10 +210,26 @@ namespace OnTrack.Forms
 
         private void AdjustMenuLayout()
         {
-            int panelHeight = guna2Panel1.Height;
-            btnLogOut.Location = new Point(btnLogOut.Location.X, panelHeight - btnLogOut.Height - 20);
-        }
+            int startY = 120; // Butonların başlangıç yüksekliği
+            int spacing = 10; // Butonlar arası boşluk (px)
 
+            Guna.UI2.WinForms.Guna2Button[] buttons = {
+        btnDashboard, btnFeedbacks, btnNotes, btnReminders,
+        btnUsers, btnPermissions, btnChangePassword
+    };
+
+            foreach (var btn in buttons)
+            {
+                if (btn.Visible)
+                {
+                    btn.Location = new System.Drawing.Point(15, startY);
+                    startY += btn.Height + spacing;
+                }
+            }
+
+            // Çıkış butonunu her zaman ekranın en altına hizala
+            btnLogOut.Location = new System.Drawing.Point(15, guna2Panel1.Height - btnLogOut.Height - 25);
+        }
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             DialogResult result = MessageBox.Show(
@@ -127,6 +245,11 @@ namespace OnTrack.Forms
             }
             else
             {
+                if (reminderTimer != null)
+                {
+                    reminderTimer.Stop();
+                    reminderTimer.Dispose();
+                }
                 Application.ExitThread();
             }
 
@@ -219,6 +342,11 @@ namespace OnTrack.Forms
 
             if (result == DialogResult.Yes)
             {
+                if (reminderTimer != null)
+                {
+                    reminderTimer.Stop();
+                }
+
                 UserSession.CurrentUserID = 0;
                 UserSession.CurrentUsername = null;
                 UserSession.CurrentRoleID = 0;

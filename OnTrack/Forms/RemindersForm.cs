@@ -15,7 +15,6 @@ namespace OnTrack.Forms
         {
             InitializeComponent();
 
-            // Designer'da pasife alınan event aboneliklerini doğrudan buradan bağlıyoruz:
             if (txtSearch != null)
                 txtSearch.TextChanged += txtSearch_TextChanged;
 
@@ -25,10 +24,18 @@ namespace OnTrack.Forms
 
         private void RemindersForm_Load(object sender, EventArgs e)
         {
+            // Sol kutu: Sadece Tarih (dd.MM.yyyy)
             dtpReminderDate.Format = DateTimePickerFormat.Custom;
-            dtpReminderDate.CustomFormat = "dd.MM.yyyy HH:mm";
+            dtpReminderDate.CustomFormat = "dd.MM.yyyy";
 
-            // ComboBox başlangıç değerini ayarla (Varsayılan: Tüm Hatırlatmalar)
+            // Sağ kutu: Sadece Saat (HH:mm) - Açılır kutu kapalı, UpDown okları aktif
+            if (dtpReminderTime != null)
+            {
+                dtpReminderTime.Format = DateTimePickerFormat.Custom;
+                dtpReminderTime.CustomFormat = "HH:mm";
+                dtpReminderTime.ShowUpDown = true;
+            }
+
             if (cmbFilterStatus != null && cmbFilterStatus.Items.Count > 0 && cmbFilterStatus.SelectedIndex == -1)
             {
                 cmbFilterStatus.SelectedIndex = 0;
@@ -51,14 +58,12 @@ namespace OnTrack.Forms
                                 FROM Reminders 
                                 WHERE UserId = @UserId";
 
-                // 1. Arama Metni Filtresi (txtSearch)
                 string filterText = txtSearch != null ? txtSearch.Text.Trim() : "";
                 if (!string.IsNullOrWhiteSpace(filterText))
                 {
                     query += " AND (Title LIKE @Filter OR Note LIKE @Filter)";
                 }
 
-                // 2. Durum Filtresi (cmbFilterStatus)
                 string selectedStatus = cmbFilterStatus != null && cmbFilterStatus.SelectedItem != null
                     ? cmbFilterStatus.SelectedItem.ToString()
                     : "Tüm Hatırlatmalar";
@@ -87,7 +92,6 @@ namespace OnTrack.Forms
                 DataTable dt = DbHelper.ExecuteQuery(query, paramList.ToArray());
                 dgvReminders.DataSource = dt;
 
-                // Sütun Ayarları ve Biçimlendirme
                 if (dgvReminders.Columns.Count > 0)
                 {
                     if (dgvReminders.Columns["ReminderId"] != null)
@@ -123,16 +127,32 @@ namespace OnTrack.Forms
             }
         }
 
-        // Arama Kutusu Her Değiştiğinde Listeyi Yenile
         private void txtSearch_TextChanged(object sender, EventArgs e)
         {
             LoadReminders();
         }
 
-        // ComboBox Seçimi Her Değiştiğinde Listeyi Yenile (Designer ismiyle eşleştirildi)
         private void cmbFilterStatus_SelectedIndexChanged(object sender, EventArgs e)
         {
             LoadReminders();
+        }
+
+        /// <summary>
+        /// Sol taraftaki Tarih ile sağ taraftaki Saati eksiksiz birleştirir.
+        /// </summary>
+        private DateTime GetSelectedDateTime()
+        {
+            DateTime selectedDate = dtpReminderDate.Value;
+            DateTime selectedTime = (dtpReminderTime != null) ? dtpReminderTime.Value : DateTime.Now;
+
+            return new DateTime(
+                selectedDate.Year,
+                selectedDate.Month,
+                selectedDate.Day,
+                selectedTime.Hour,
+                selectedTime.Minute,
+                0
+            );
         }
 
         private void btnSave_Click(object sender, EventArgs e)
@@ -152,7 +172,7 @@ namespace OnTrack.Forms
                 SqlParameter[] parameters = {
                     new SqlParameter("@Title", txtTitle.Text.Trim()),
                     new SqlParameter("@Note", txtNote.Text.Trim()),
-                    new SqlParameter("@ReminderDate", dtpReminderDate.Value),
+                    new SqlParameter("@ReminderDate", GetSelectedDateTime()),
                     new SqlParameter("@UserId", GetCurrentUserId()),
                     new SqlParameter("@IsCompleted", chkIsCompleted.Checked)
                 };
@@ -195,7 +215,7 @@ namespace OnTrack.Forms
                 SqlParameter[] parameters = {
                     new SqlParameter("@Title", txtTitle.Text.Trim()),
                     new SqlParameter("@Note", txtNote.Text.Trim()),
-                    new SqlParameter("@ReminderDate", dtpReminderDate.Value),
+                    new SqlParameter("@ReminderDate", GetSelectedDateTime()),
                     new SqlParameter("@IsCompleted", chkIsCompleted.Checked),
                     new SqlParameter("@ReminderId", selectedReminderId),
                     new SqlParameter("@UserId", GetCurrentUserId())
@@ -264,7 +284,12 @@ namespace OnTrack.Forms
                     txtNote.Text = row.Cells["Note"].Value?.ToString() ?? "";
 
                     if (row.Cells["ReminderDate"].Value != DBNull.Value)
-                        dtpReminderDate.Value = Convert.ToDateTime(row.Cells["ReminderDate"].Value);
+                    {
+                        DateTime reminderDate = Convert.ToDateTime(row.Cells["ReminderDate"].Value);
+                        dtpReminderDate.Value = reminderDate.Date;
+                        if (dtpReminderTime != null)
+                            dtpReminderTime.Value = reminderDate;
+                    }
 
                     chkIsCompleted.Checked = row.Cells["IsCompleted"].Value != DBNull.Value && Convert.ToBoolean(row.Cells["IsCompleted"].Value);
                 }
@@ -317,11 +342,22 @@ namespace OnTrack.Forms
             selectedReminderId = 0;
             txtTitle.Clear();
             txtNote.Clear();
-            dtpReminderDate.Value = DateTime.Now;
+
+            dtpReminderDate.Value = DateTime.Now.Date;
+            if (dtpReminderTime != null)
+            {
+                dtpReminderTime.Value = DateTime.Now;
+            }
+
             chkIsCompleted.Checked = false;
         }
 
         private void pnlLeft_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void pnlLeft_Paint_1(object sender, PaintEventArgs e)
         {
 
         }

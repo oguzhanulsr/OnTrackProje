@@ -61,6 +61,7 @@
             this.pnlMain.Name = "pnlMain";
             this.pnlMain.Size = new System.Drawing.Size(1690, 960);
             this.pnlMain.TabIndex = 0;
+            this.pnlMain.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlMain_Paint);
             // 
             // pnlContent
             // 
@@ -80,16 +81,15 @@
             // 
             // lblTitle
             // 
-            // lblTitle
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
             this.lblTitle.Location = new System.Drawing.Point(21, 35);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(540, 46);
+            this.lblTitle.Size = new System.Drawing.Size(554, 52);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "⚙ SAYFA YETKİLENDİRME PANELİ";
-            this.lblTitle.UseCompatibleTextRendering = true; 
+            this.lblTitle.UseCompatibleTextRendering = true;
             // 
             // lblSelectedUser
             // 
@@ -98,7 +98,7 @@
             this.lblSelectedUser.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
             this.lblSelectedUser.Location = new System.Drawing.Point(33, 121);
             this.lblSelectedUser.Name = "lblSelectedUser";
-            this.lblSelectedUser.Size = new System.Drawing.Size(185, 28);
+            this.lblSelectedUser.Size = new System.Drawing.Size(205, 28);
             this.lblSelectedUser.TabIndex = 0;
             this.lblSelectedUser.Text = "👥 Kullanıcı Seçiniz:";
             // 
@@ -112,16 +112,18 @@
             this.cmbUsers.Size = new System.Drawing.Size(342, 36);
             this.cmbUsers.TabIndex = 1;
             this.cmbUsers.SelectedIndexChanged += new System.EventHandler(this.cmbUsers_SelectedIndexChanged);
+            // 
             // lblPermissionsHeader
+            // 
             this.lblPermissionsHeader.AutoSize = true;
             this.lblPermissionsHeader.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
             this.lblPermissionsHeader.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
             this.lblPermissionsHeader.Location = new System.Drawing.Point(26, 252);
             this.lblPermissionsHeader.Name = "lblPermissionsHeader";
-            this.lblPermissionsHeader.Size = new System.Drawing.Size(325, 28);
+            this.lblPermissionsHeader.Size = new System.Drawing.Size(323, 33);
             this.lblPermissionsHeader.TabIndex = 2;
             this.lblPermissionsHeader.Text = "🔒 Modül / Sayfa Erişimi Yetkileri:";
-            this.lblPermissionsHeader.UseCompatibleTextRendering = true; 
+            this.lblPermissionsHeader.UseCompatibleTextRendering = true;
             // 
             // pnlPermissionsBox
             // 
@@ -149,7 +151,7 @@
             this.chkUserManagement.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
             this.chkUserManagement.Location = new System.Drawing.Point(30, 25);
             this.chkUserManagement.Name = "chkUserManagement";
-            this.chkUserManagement.Size = new System.Drawing.Size(225, 32);
+            this.chkUserManagement.Size = new System.Drawing.Size(239, 32);
             this.chkUserManagement.TabIndex = 0;
             this.chkUserManagement.Text = "👥 Kullanıcı Yönetimi";
             this.chkUserManagement.UseVisualStyleBackColor = true;
@@ -161,7 +163,7 @@
             this.lblUserMgmtDesc.ForeColor = System.Drawing.Color.Gray;
             this.lblUserMgmtDesc.Location = new System.Drawing.Point(60, 58);
             this.lblUserMgmtDesc.Name = "lblUserMgmtDesc";
-            this.lblUserMgmtDesc.Size = new System.Drawing.Size(460, 23);
+            this.lblUserMgmtDesc.Size = new System.Drawing.Size(470, 23);
             this.lblUserMgmtDesc.TabIndex = 1;
             this.lblUserMgmtDesc.Text = "(Sistemdeki kullanıcıları görme, ekleme ve düzenleme yetkisi)";
             // 
@@ -172,7 +174,7 @@
             this.chkRoleManagement.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
             this.chkRoleManagement.Location = new System.Drawing.Point(30, 120);
             this.chkRoleManagement.Name = "chkRoleManagement";
-            this.chkRoleManagement.Size = new System.Drawing.Size(385, 32);
+            this.chkRoleManagement.Size = new System.Drawing.Size(397, 32);
             this.chkRoleManagement.TabIndex = 2;
             this.chkRoleManagement.Text = "🔑 Rol Yönetimi / Sayfa Yetkilendirme";
             this.chkRoleManagement.UseVisualStyleBackColor = true;
@@ -184,7 +186,7 @@
             this.lblRoleMgmtDesc.ForeColor = System.Drawing.Color.Gray;
             this.lblRoleMgmtDesc.Location = new System.Drawing.Point(60, 153);
             this.lblRoleMgmtDesc.Name = "lblRoleMgmtDesc";
-            this.lblRoleMgmtDesc.Size = new System.Drawing.Size(310, 23);
+            this.lblRoleMgmtDesc.Size = new System.Drawing.Size(314, 23);
             this.lblRoleMgmtDesc.TabIndex = 3;
             this.lblRoleMgmtDesc.Text = "(Sayfa erişim izinlerini değiştirme yetkisi)";
             // 
@@ -195,7 +197,7 @@
             this.chkFeedbackManagement.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
             this.chkFeedbackManagement.Location = new System.Drawing.Point(30, 215);
             this.chkFeedbackManagement.Name = "chkFeedbackManagement";
-            this.chkFeedbackManagement.Size = new System.Drawing.Size(265, 32);
+            this.chkFeedbackManagement.Size = new System.Drawing.Size(277, 32);
             this.chkFeedbackManagement.TabIndex = 4;
             this.chkFeedbackManagement.Text = "💭 Geri Bildirim Yönetimi";
             this.chkFeedbackManagement.UseVisualStyleBackColor = true;
@@ -207,7 +209,7 @@
             this.lblFeedbackMgmtDesc.ForeColor = System.Drawing.Color.Gray;
             this.lblFeedbackMgmtDesc.Location = new System.Drawing.Point(60, 248);
             this.lblFeedbackMgmtDesc.Name = "lblFeedbackMgmtDesc";
-            this.lblFeedbackMgmtDesc.Size = new System.Drawing.Size(390, 23);
+            this.lblFeedbackMgmtDesc.Size = new System.Drawing.Size(400, 23);
             this.lblFeedbackMgmtDesc.TabIndex = 5;
             this.lblFeedbackMgmtDesc.Text = "(Geri bildirimleri görme, ekleme ve inceleme yetkisi)";
             // 
@@ -218,7 +220,7 @@
             this.chkNotes.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
             this.chkNotes.Location = new System.Drawing.Point(30, 310);
             this.chkNotes.Name = "chkNotes";
-            this.chkNotes.Size = new System.Drawing.Size(120, 32);
+            this.chkNotes.Size = new System.Drawing.Size(129, 32);
             this.chkNotes.TabIndex = 6;
             this.chkNotes.Text = "✏ Notlar";
             this.chkNotes.UseVisualStyleBackColor = true;
@@ -230,7 +232,7 @@
             this.lblNotesDesc.ForeColor = System.Drawing.Color.Gray;
             this.lblNotesDesc.Location = new System.Drawing.Point(60, 343);
             this.lblNotesDesc.Name = "lblNotesDesc";
-            this.lblNotesDesc.Size = new System.Drawing.Size(320, 23);
+            this.lblNotesDesc.Size = new System.Drawing.Size(331, 23);
             this.lblNotesDesc.TabIndex = 7;
             this.lblNotesDesc.Text = "(Kişisel veya ortak notlar modülüne erişim)";
             // 
@@ -241,7 +243,7 @@
             this.chkReminders.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
             this.chkReminders.Location = new System.Drawing.Point(30, 405);
             this.chkReminders.Name = "chkReminders";
-            this.chkReminders.Size = new System.Drawing.Size(185, 32);
+            this.chkReminders.Size = new System.Drawing.Size(195, 32);
             this.chkReminders.TabIndex = 8;
             this.chkReminders.Text = "⏰ Hatırlatmalar";
             this.chkReminders.UseVisualStyleBackColor = true;
@@ -253,7 +255,7 @@
             this.lblRemindersDesc.ForeColor = System.Drawing.Color.Gray;
             this.lblRemindersDesc.Location = new System.Drawing.Point(60, 438);
             this.lblRemindersDesc.Name = "lblRemindersDesc";
-            this.lblRemindersDesc.Size = new System.Drawing.Size(300, 23);
+            this.lblRemindersDesc.Size = new System.Drawing.Size(310, 23);
             this.lblRemindersDesc.TabIndex = 9;
             this.lblRemindersDesc.Text = "(Hatırlatma ve takvim modülüne erişim)";
             // 

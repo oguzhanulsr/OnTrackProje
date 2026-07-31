@@ -5,7 +5,9 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using OnTrack;
-
+using Org.BouncyCastle.Asn1.Cmp;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
+using MySql.Data;
 namespace OnTrackDB
 {
     public partial class FeedbacksForm : Form
@@ -346,7 +348,6 @@ namespace OnTrackDB
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@Title", txtTitle.Text.Trim());
                     cmd.Parameters.AddWithValue("@Type", cmbType.SelectedItem != null ? cmbType.SelectedItem.ToString() : "");
-
                     string selectedStatus = (cmbStatus != null && cmbStatus.SelectedItem != null) ? cmbStatus.SelectedItem.ToString() : "Yeni";
                     cmd.Parameters.AddWithValue("@Status", selectedStatus);
 
@@ -394,7 +395,6 @@ namespace OnTrackDB
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@Title", txtTitle.Text.Trim());
                     cmd.Parameters.AddWithValue("@Type", cmbType.SelectedItem != null ? cmbType.SelectedItem.ToString() : "");
-
                     string selectedStatus = (cmbStatus != null && cmbStatus.SelectedItem != null) ? cmbStatus.SelectedItem.ToString() : "Devam Ediyor";
                     cmd.Parameters.AddWithValue("@Status", selectedStatus);
 

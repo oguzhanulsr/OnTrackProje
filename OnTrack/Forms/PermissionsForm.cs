@@ -35,7 +35,7 @@ namespace OnTrackDB
                 {
                     conn.Open();
 
-                    string query = @"SELECT UserId, 
+                    string query = @"SELECT UserId, RoleId,
                                      CASE 
                                         WHEN FullName IS NOT NULL AND FullName <> '' THEN FullName + ' (' + Username + ')'
                                         ELSE Username 
@@ -94,6 +94,27 @@ namespace OnTrackDB
                 try
                 {
                     conn.Open();
+
+                    // Kullanıcının Rolünü kontrol edelim
+                    string roleQuery = "SELECT RoleId FROM Users WHERE UserId = @UserId";
+                    SqlCommand roleCmd = new SqlCommand(roleQuery, conn);
+                    roleCmd.Parameters.AddWithValue("@UserId", userID);
+                    object roleResult = roleCmd.ExecuteScalar();
+
+                    int roleId = roleResult != DBNull.Value && roleResult != null ? Convert.ToInt32(roleResult) : 0;
+
+                    // Eğer kullanıcı Admin ise (RoleId == 1) hepsini otomatik True yap
+                    if (roleId == 1)
+                    {
+                        chkUserManagement.Checked = true;
+                        chkRoleManagement.Checked = true;
+                        chkFeedbackManagement.Checked = true;
+                        chkNotes.Checked = true;
+                        chkReminders.Checked = true;
+                        return;
+                    }
+
+                    // Admin değilse veritabanındaki özel izinleri oku
                     string query = "SELECT ModuleName, CanAccess FROM UserPermissions WHERE UserId = @UserId";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@UserId", userID);
@@ -148,12 +169,12 @@ namespace OnTrackDB
                     SaveSinglePermission(conn, selectedUserID, "Notlar", chkNotes.Checked);
                     SaveSinglePermission(conn, selectedUserID, "Hatırlatmalar", chkReminders.Checked);
 
-                    // 3. Kullanıcıya Adminlik yetkileri verildiyse RoleID güncellenir (1: Admin, 2: Kullanıcı)
+                    // 3. Kullanıcıya Adminlik yetkileri verildiğinde RoleID güncellenir (1: Admin, 2: Kullanıcı)
                     bool isFullAdmin = chkUserManagement.Checked && chkRoleManagement.Checked;
 
-                    string updateRoleQuery = "UPDATE Users SET RoleID = @RoleID WHERE UserId = @UserId";
+                    string updateRoleQuery = "UPDATE Users SET RoleId = @RoleId WHERE UserId = @UserId";
                     SqlCommand roleCmd = new SqlCommand(updateRoleQuery, conn);
-                    roleCmd.Parameters.AddWithValue("@RoleID", isFullAdmin ? 1 : 2);
+                    roleCmd.Parameters.AddWithValue("@RoleId", isFullAdmin ? 1 : 2);
                     roleCmd.Parameters.AddWithValue("@UserId", selectedUserID);
                     roleCmd.ExecuteNonQuery();
 
@@ -166,7 +187,6 @@ namespace OnTrackDB
             }
         }
 
-        // Tekil yetki kaydetme metodu (Çakışma yapmaması için 1 taneye düşürüldü)
         private void SaveSinglePermission(SqlConnection conn, int userId, string moduleName, bool canAccess)
         {
             string insertQuery = @"INSERT INTO UserPermissions (UserId, ModuleName, CanAccess, CanEdit, CanDelete) 
@@ -194,6 +214,11 @@ namespace OnTrackDB
             chkFeedbackManagement.Checked = false;
             chkNotes.Checked = false;
             chkReminders.Checked = false;
+        }
+
+        private void pnlMain_Paint(object sender, PaintEventArgs e)
+        {
+
         }
     }
 }
