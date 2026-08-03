@@ -510,15 +510,49 @@ namespace OnTrackDB
 
                 // 2. Sol taraftaki düzenleme kutularını doldurma
                 txtTitle.Text = GetValue("Başlık", 1);
-                cmbType.SelectedItem = GetValue("Tür", 2);
-                if (cmbStatus != null) cmbStatus.SelectedItem = GetValue("Durum", 3);
                 txtDescription.Text = GetValue("Açıklama", 6);
                 txtCreatedBy.Text = GetValue("Ekleyen", 4);
 
+                // --- TÜR (COMBOBOX) DÜZELTMESİ ---
+                string typeVal = GetValue("Tür", 2).Trim();
+                if (!string.IsNullOrEmpty(typeVal) && cmbType != null)
+                {
+                    int index = cmbType.FindStringExact(typeVal);
+                    if (index != -1)
+                    {
+                        cmbType.SelectedIndex = index;
+                    }
+                    else
+                    {
+                        cmbType.Text = typeVal;
+                    }
+                }
+                else if (cmbType != null)
+                {
+                    cmbType.SelectedIndex = -1;
+                }
+
+                // --- DURUM (COMBOBOX) DÜZELTMESİ ---
+                string statusVal = GetValue("Durum", 3).Trim();
+                if (!string.IsNullOrEmpty(statusVal) && cmbStatus != null)
+                {
+                    int statusIndex = cmbStatus.FindStringExact(statusVal);
+                    if (statusIndex != -1)
+                    {
+                        cmbStatus.SelectedIndex = statusIndex;
+                    }
+                    else
+                    {
+                        cmbStatus.Text = statusVal;
+                    }
+                }
+                else if (cmbStatus != null)
+                {
+                    cmbStatus.SelectedIndex = -1;
+                }
+
                 // 3. Sağ taraftaki Detay Metin Kutusu İçeriğini Doldurma
                 string titleVal = GetValue("Başlık", 1);
-                string typeVal = GetValue("Tür", 2);
-                string statusVal = GetValue("Durum", 3);
                 string senderVal = GetValue("Ekleyen", 4);
                 string dateVal = GetValue("Tarih", 5);
                 string contentVal = GetValue("Açıklama", 6);
@@ -611,5 +645,10 @@ namespace OnTrackDB
         private void guna2Panel2_Paint(object sender, PaintEventArgs e) { }
         private void label6_Click(object sender, EventArgs e) { }
         private void pnlLeft_Paint(object sender, PaintEventArgs e) { }
+
+        private void pnlLeft_Paint_1(object sender, PaintEventArgs e)
+        {
+
+        }
     }
 }

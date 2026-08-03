@@ -261,7 +261,7 @@
             // 
             // btnSavePermissions
             // 
-            this.btnSavePermissions.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
+            this.btnSavePermissions.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(28)))), ((int)(((byte)(46)))));
             this.btnSavePermissions.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnSavePermissions.FlatAppearance.BorderSize = 0;
             this.btnSavePermissions.FlatStyle = System.Windows.Forms.FlatStyle.Flat;

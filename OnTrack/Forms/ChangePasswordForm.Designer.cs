@@ -50,7 +50,7 @@
             // 
             this.btnUpdatePassword.BackColor = System.Drawing.Color.Transparent;
             this.btnUpdatePassword.BorderRadius = 8;
-            this.btnUpdatePassword.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(122)))), ((int)(((byte)(204)))));
+            this.btnUpdatePassword.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(28)))), ((int)(((byte)(46)))));
             this.btnUpdatePassword.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnUpdatePassword.ForeColor = System.Drawing.Color.White;
             this.btnUpdatePassword.Location = new System.Drawing.Point(45, 360);
@@ -142,7 +142,6 @@
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Name = "ChangePasswordForm";
             this.Text = "ChangePasswordForm";
-//            this.Load += new System.EventHandler(this.ChangePasswordForm_Load);
             this.pnlCard.ResumeLayout(false);
             this.pnlCard.PerformLayout();
             this.ResumeLayout(false);

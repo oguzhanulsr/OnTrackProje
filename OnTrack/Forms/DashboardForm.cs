@@ -140,12 +140,73 @@ namespace OnTrack.Forms
                         dgvRecentTasks.DataSource = dt;
                         dgvRecentTasks.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
                     }
+
+                    // 6. SAĞ PANEL DOLDURULUYOR (Değişken adları seninkiyle eşleştirildi: lblUpcomingList & lblActivityList)
+                    LoadPriorityTasks(conn);
+                    LoadRecentActivities(conn);
                 }
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Dashboard verileri yüklenirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        /// <summary>
+        /// Sağ Panel: Henüz tamamlanmamış acil / öncelikli görevleri çeker
+        /// </summary>
+        private void LoadPriorityTasks(SqlConnection conn)
+        {
+            if (lblUpcomingList == null) return;
+
+            string priorityQuery = @"
+                SELECT TOP 4 Title, Type 
+                FROM Feedbacks 
+                WHERE ISNULL(Status, '') != 'Tamamlandı'
+                ORDER BY FeedbackID DESC";
+
+            string resultText = "";
+            using (SqlCommand cmd = new SqlCommand(priorityQuery, conn))
+            using (SqlDataReader reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    string title = reader["Title"].ToString();
+                    string type = reader["Type"].ToString();
+                    resultText += $"• [{type}] {title}\n";
+                }
+            }
+
+            lblUpcomingList.Text = string.IsNullOrEmpty(resultText) ? "Öncelikli görev bulunmuyor." : resultText.TrimEnd();
+        }
+
+        /// <summary>
+        /// Sağ Panel: Sistemdeki son hareketleri çeker
+        /// </summary>
+        private void LoadRecentActivities(SqlConnection conn)
+        {
+            if (lblActivityList == null) return;
+
+            string activityQuery = @"
+                SELECT TOP 4 Title, CreatedBy, ISNULL(Status, 'Yeni') AS Status 
+                FROM Feedbacks 
+                ORDER BY FeedbackID DESC";
+
+            string resultText = "";
+            using (SqlCommand cmd = new SqlCommand(activityQuery, conn))
+            using (SqlDataReader reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    string title = reader["Title"].ToString();
+                    string user = reader["CreatedBy"].ToString();
+                    if (string.IsNullOrEmpty(user)) user = "Sistem";
+
+                    resultText += $"⚡ {user}: {title}\n";
+                }
+            }
+
+            lblActivityList.Text = string.IsNullOrEmpty(resultText) ? "Son aktivite yok." : resultText.TrimEnd();
         }
 
         private void DgvRecentTasks_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)

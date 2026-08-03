@@ -307,5 +307,10 @@ namespace OnTrack.Forms
             chkIsActive.Checked = true;
             if (cmbRoles.Items.Count > 0) cmbRoles.SelectedIndex = 0;
         }
+
+        private void pnlLeft_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
     }
 }
