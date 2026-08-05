@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Windows.Forms;
@@ -45,11 +46,17 @@ namespace OnTrack.Forms
             ClearForm();
         }
 
+        /// <summary>
+        /// Giriş yapan aktif kullanıcının ID'sini alır.
+        /// </summary>
         private int GetCurrentUserId()
         {
             return UserSession.CurrentUserID > 0 ? UserSession.CurrentUserID : 1;
         }
 
+        /// <summary>
+        /// Senaryo A: Sadece giriş yapan kullanıcıya ait hatırlatmaları yükler.
+        /// </summary>
         private void LoadReminders()
         {
             try
@@ -79,7 +86,7 @@ namespace OnTrack.Forms
 
                 query += " ORDER BY ReminderDate ASC";
 
-                var paramList = new System.Collections.Generic.List<SqlParameter>
+                var paramList = new List<SqlParameter>
                 {
                     new SqlParameter("@UserId", GetCurrentUserId())
                 };
@@ -138,7 +145,7 @@ namespace OnTrack.Forms
         }
 
         /// <summary>
-        /// Sol taraftaki Tarih ile sağ taraftaki Saati eksiksiz birleştirir.
+        /// Sol taraftaki Tarih ile sağ taraftaki Saati birleştirir.
         /// </summary>
         private DateTime GetSelectedDateTime()
         {
@@ -324,8 +331,11 @@ namespace OnTrack.Forms
                                         MessageBoxButtons.OK,
                                         MessageBoxIcon.Information);
 
-                        string updateQuery = "UPDATE Reminders SET IsCompleted = 1 WHERE ReminderId = @ReminderId";
-                        SqlParameter[] updateParams = { new SqlParameter("@ReminderId", reminderId) };
+                        string updateQuery = "UPDATE Reminders SET IsCompleted = 1 WHERE ReminderId = @ReminderId AND UserId = @UserId";
+                        SqlParameter[] updateParams = {
+                            new SqlParameter("@ReminderId", reminderId),
+                            new SqlParameter("@UserId", GetCurrentUserId())
+                        };
                         DbHelper.ExecuteNonQuery(updateQuery, updateParams);
                     }
 
@@ -352,14 +362,8 @@ namespace OnTrack.Forms
             chkIsCompleted.Checked = false;
         }
 
-        private void pnlLeft_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
-
-        private void pnlLeft_Paint_1(object sender, PaintEventArgs e)
-        {
-
-        }
+        private void pnlLeft_Paint(object sender, PaintEventArgs e) { }
+        private void pnlLeft_Paint_1(object sender, PaintEventArgs e) { }
+        private void pnlLeft_Paint_2(object sender, PaintEventArgs e) { }
     }
 }

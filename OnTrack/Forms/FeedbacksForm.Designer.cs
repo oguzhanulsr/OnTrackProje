@@ -125,9 +125,9 @@
             this.cmbStatus.ItemHeight = 36;
             this.cmbStatus.Items.AddRange(new object[] {
             "Yeni",
+            "Beklemede",
             "Devam Ediyor",
-            "Tamamlandı",
-            "İptal Edildi"});
+            "Tamamlandı"});
             this.cmbStatus.Location = new System.Drawing.Point(15, 432);
             this.cmbStatus.Name = "cmbStatus";
             this.cmbStatus.Size = new System.Drawing.Size(430, 42);
