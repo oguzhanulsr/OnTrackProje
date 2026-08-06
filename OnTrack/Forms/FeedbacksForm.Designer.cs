@@ -50,7 +50,6 @@
             this.label3 = new System.Windows.Forms.Label();
             this.cmbType = new Guna.UI2.WinForms.Guna2ComboBox();
             this.txtTitle = new Guna.UI2.WinForms.Guna2TextBox();
-            this.label2 = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
             this.guna2Panel2 = new Guna.UI2.WinForms.Guna2Panel();
             this.pnlRightTop = new Guna.UI2.WinForms.Guna2Panel();
@@ -60,6 +59,7 @@
             this.txtDetailDescription = new Guna.UI2.WinForms.Guna2TextBox();
             this.pbPreview = new Guna.UI2.WinForms.Guna2PictureBox();
             this.label5 = new System.Windows.Forms.Label();
+            this.lblTitle = new System.Windows.Forms.Label();
             this.pnlLeft.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.guna2CirclePictureBox1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pbMiniPreview)).BeginInit();
@@ -73,6 +73,7 @@
             // pnlLeft
             // 
             this.pnlLeft.BackColor = System.Drawing.Color.White;
+            this.pnlLeft.Controls.Add(this.lblTitle);
             this.pnlLeft.Controls.Add(this.label7);
             this.pnlLeft.Controls.Add(this.cmbStatus);
             this.pnlLeft.Controls.Add(this.guna2CirclePictureBox1);
@@ -90,7 +91,6 @@
             this.pnlLeft.Controls.Add(this.label3);
             this.pnlLeft.Controls.Add(this.cmbType);
             this.pnlLeft.Controls.Add(this.txtTitle);
-            this.pnlLeft.Controls.Add(this.label2);
             this.pnlLeft.Controls.Add(this.label1);
             this.pnlLeft.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlLeft.Location = new System.Drawing.Point(0, 0);
@@ -98,7 +98,7 @@
             this.pnlLeft.Padding = new System.Windows.Forms.Padding(15);
             this.pnlLeft.Size = new System.Drawing.Size(460, 960);
             this.pnlLeft.TabIndex = 0;
-            this.pnlLeft.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlLeft_Paint_1);
+            this.pnlLeft.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlLeft_Paint_2);
             // 
             // label7
             // 
@@ -213,7 +213,7 @@
             this.pbMiniPreview.ImageRotate = 0F;
             this.pbMiniPreview.Location = new System.Drawing.Point(15, 677);
             this.pbMiniPreview.Name = "pbMiniPreview";
-            this.pbMiniPreview.Size = new System.Drawing.Size(180, 110);
+            this.pbMiniPreview.Size = new System.Drawing.Size(427, 171);
             this.pbMiniPreview.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pbMiniPreview.TabIndex = 12;
             this.pbMiniPreview.TabStop = false;
@@ -355,17 +355,6 @@
             this.txtTitle.Size = new System.Drawing.Size(430, 42);
             this.txtTitle.TabIndex = 2;
             // 
-            // label2
-            // 
-            this.label2.AutoSize = true;
-            this.label2.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.label2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.label2.Location = new System.Drawing.Point(65, 47);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(185, 20);
-            this.label2.TabIndex = 1;
-            this.label2.Text = "Geri Bildirim Formu Detayı";
-            // 
             // label1
             // 
             this.label1.AutoSize = true;
@@ -396,7 +385,7 @@
             this.pnlRightTop.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlRightTop.Location = new System.Drawing.Point(15, 15);
             this.pnlRightTop.Name = "pnlRightTop";
-            this.pnlRightTop.Size = new System.Drawing.Size(1200, 656);
+            this.pnlRightTop.Size = new System.Drawing.Size(1200, 582);
             this.pnlRightTop.TabIndex = 0;
             // 
             // dgvFeedbacks
@@ -433,7 +422,7 @@
             this.dgvFeedbacks.RowHeadersVisible = false;
             this.dgvFeedbacks.RowHeadersWidth = 51;
             this.dgvFeedbacks.RowTemplate.Height = 34;
-            this.dgvFeedbacks.Size = new System.Drawing.Size(1200, 608);
+            this.dgvFeedbacks.Size = new System.Drawing.Size(1200, 534);
             this.dgvFeedbacks.TabIndex = 1;
             this.dgvFeedbacks.ThemeStyle.AlternatingRowsStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
             this.dgvFeedbacks.ThemeStyle.AlternatingRowsStyle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
@@ -476,10 +465,10 @@
             this.pnlRightBottom.Controls.Add(this.pbPreview);
             this.pnlRightBottom.Controls.Add(this.label5);
             this.pnlRightBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlRightBottom.Location = new System.Drawing.Point(15, 671);
+            this.pnlRightBottom.Location = new System.Drawing.Point(15, 597);
             this.pnlRightBottom.Name = "pnlRightBottom";
             this.pnlRightBottom.Padding = new System.Windows.Forms.Padding(0, 10, 0, 0);
-            this.pnlRightBottom.Size = new System.Drawing.Size(1200, 274);
+            this.pnlRightBottom.Size = new System.Drawing.Size(1200, 348);
             this.pnlRightBottom.TabIndex = 1;
             // 
             // txtDetailDescription
@@ -499,7 +488,7 @@
             this.txtDetailDescription.PlaceholderText = "";
             this.txtDetailDescription.ReadOnly = true;
             this.txtDetailDescription.SelectedText = "";
-            this.txtDetailDescription.Size = new System.Drawing.Size(920, 236);
+            this.txtDetailDescription.Size = new System.Drawing.Size(920, 310);
             this.txtDetailDescription.TabIndex = 2;
             // 
             // pbPreview
@@ -510,7 +499,7 @@
             this.pbPreview.ImageRotate = 0F;
             this.pbPreview.Location = new System.Drawing.Point(0, 38);
             this.pbPreview.Name = "pbPreview";
-            this.pbPreview.Size = new System.Drawing.Size(280, 236);
+            this.pbPreview.Size = new System.Drawing.Size(280, 310);
             this.pbPreview.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pbPreview.TabIndex = 1;
             this.pbPreview.TabStop = false;
@@ -527,6 +516,17 @@
             this.label5.Size = new System.Drawing.Size(350, 28);
             this.label5.TabIndex = 0;
             this.label5.Text = "📌 Seçili Bildirim Detayı ve Ekran Görüntüsü";
+            // 
+            // lblTitle
+            // 
+            this.lblTitle.AutoSize = true;
+            this.lblTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold);
+            this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.lblTitle.Location = new System.Drawing.Point(18, 65);
+            this.lblTitle.Name = "lblTitle";
+            this.lblTitle.Size = new System.Drawing.Size(156, 23);
+            this.lblTitle.TabIndex = 3;
+            this.lblTitle.Text = "Geri Bildirim Başlığı";
             // 
             // FeedbacksForm
             // 
@@ -558,7 +558,6 @@
 
         private Guna.UI2.WinForms.Guna2Panel pnlLeft;
         private Guna.UI2.WinForms.Guna2TextBox txtTitle;
-        private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Label label1;
         private Guna.UI2.WinForms.Guna2ComboBox cmbType;
         private System.Windows.Forms.Label label3;
@@ -584,5 +583,6 @@
         private Guna.UI2.WinForms.Guna2TextBox txtSearch;
         private System.Windows.Forms.Label label7;
         private Guna.UI2.WinForms.Guna2ComboBox cmbStatus;
+        private System.Windows.Forms.Label lblTitle;
     }
 }
