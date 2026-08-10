@@ -867,9 +867,561 @@ namespace OnTrack
 
         #endregion
 
-        private void pnlLeft_Paint(object sender, PaintEventArgs e)
-        {
+        #region EXCEL VE PDF DIŞA AKTARMA İŞLEMLERİ
 
+        // --- EXCEL ANA BUTON VE YARDIMCI METOTLARI ---
+        private void btnExportExcel_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (dgvNotes == null || dgvNotes.Rows.Count == 0)
+                {
+                    MessageBox.Show("Dışa aktarılacak veri bulunamadı!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // Kullanıcıya Seçim Sorusu Soruluyor
+                DialogResult dialog = MessageBox.Show(
+                    "Excel Rapor Türünü Seçin:\n\n" +
+                    "• EVET: Tüm notlar listesini toplu Excel tablosu olarak aktarır.\n" +
+                    "• HAYIR: Sadece o an seçili olan notu Excel'e aktarır.",
+                    "Excel Dışa Aktarma Seçeneği",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Question
+                );
+
+                if (dialog == DialogResult.Cancel) return;
+
+                if (dialog == DialogResult.Yes)
+                {
+                    ExportAllNotesToExcel();
+                }
+                else if (dialog == DialogResult.No)
+                {
+                    ExportSingleNoteToExcel();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Excel işlemi sırasında bir hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
+
+        private void ExportAllNotesToExcel()
+        {
+            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "Excel Çalışma Kitabı|*.xlsx", FileName = "Notlar_Tüm_Rapor.xlsx" })
+            {
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    using (var workbook = new ClosedXML.Excel.XLWorkbook())
+                    {
+                        var worksheet = workbook.Worksheets.Add("Tüm Notlar");
+
+                        int colIndex = 1;
+                        foreach (DataGridViewColumn col in dgvNotes.Columns)
+                        {
+                            if (col.Visible)
+                            {
+                                var cell = worksheet.Cell(1, colIndex);
+                                cell.Value = col.HeaderText;
+                                cell.Style.Font.Bold = true;
+                                cell.Style.Fill.BackgroundColor = ClosedXML.Excel.XLColor.FromHtml("#2980B9");
+                                cell.Style.Font.FontColor = ClosedXML.Excel.XLColor.White;
+                                cell.Style.Alignment.Horizontal = ClosedXML.Excel.XLAlignmentHorizontalValues.Center;
+                                colIndex++;
+                            }
+                        }
+
+                        int rowIndex = 2;
+                        foreach (DataGridViewRow row in dgvNotes.Rows)
+                        {
+                            if (!row.IsNewRow)
+                            {
+                                colIndex = 1;
+                                foreach (DataGridViewColumn col in dgvNotes.Columns)
+                                {
+                                    if (col.Visible)
+                                    {
+                                        string cellValue = row.Cells[col.Index].Value?.ToString() ?? "";
+                                        worksheet.Cell(rowIndex, colIndex).Value = cellValue;
+                                        colIndex++;
+                                    }
+                                }
+                                rowIndex++;
+                            }
+                        }
+
+                        worksheet.Columns().AdjustToContents();
+
+                        if (rowIndex > 2 && colIndex > 1)
+                        {
+                            var range = worksheet.Range(1, 1, rowIndex - 1, colIndex - 1);
+                            range.Style.Border.OutsideBorder = ClosedXML.Excel.XLBorderStyleValues.Thin;
+                            range.Style.Border.InsideBorder = ClosedXML.Excel.XLBorderStyleValues.Thin;
+                        }
+
+                        workbook.SaveAs(sfd.FileName);
+                    }
+
+                    MessageBox.Show("Tüm notlar Excel olarak başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+        }
+
+        private void ExportSingleNoteToExcel()
+        {
+            if (dgvNotes.CurrentRow == null || dgvNotes.CurrentRow.IsNewRow)
+            {
+                MessageBox.Show("Lütfen önce tablodan bir not seçin!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            DataGridViewRow row = dgvNotes.CurrentRow;
+
+            int noteId = 0;
+            if (dgvNotes.Columns.Contains("NoteID") && row.Cells["NoteID"].Value != null)
+            {
+                int.TryParse(row.Cells["NoteID"].Value.ToString(), out noteId);
+            }
+
+            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "Excel Çalışma Kitabı|*.xlsx", FileName = $"Not_{noteId}.xlsx" })
+            {
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    using (var workbook = new ClosedXML.Excel.XLWorkbook())
+                    {
+                        var worksheet = workbook.Worksheets.Add("Not Detay");
+
+                        int colIndex = 1;
+                        foreach (DataGridViewColumn col in dgvNotes.Columns)
+                        {
+                            if (col.Visible)
+                            {
+                                var cell = worksheet.Cell(1, colIndex);
+                                cell.Value = col.HeaderText;
+                                cell.Style.Font.Bold = true;
+                                cell.Style.Fill.BackgroundColor = ClosedXML.Excel.XLColor.FromHtml("#27AE60");
+                                cell.Style.Font.FontColor = ClosedXML.Excel.XLColor.White;
+                                cell.Style.Alignment.Horizontal = ClosedXML.Excel.XLAlignmentHorizontalValues.Center;
+                                colIndex++;
+                            }
+                        }
+
+                        colIndex = 1;
+                        foreach (DataGridViewColumn col in dgvNotes.Columns)
+                        {
+                            if (col.Visible)
+                            {
+                                string cellValue = row.Cells[col.Index].Value?.ToString() ?? "";
+                                worksheet.Cell(2, colIndex).Value = cellValue;
+                                colIndex++;
+                            }
+                        }
+
+                        worksheet.Columns().AdjustToContents();
+
+                        if (colIndex > 1)
+                        {
+                            var range = worksheet.Range(1, 1, 2, colIndex - 1);
+                            range.Style.Border.OutsideBorder = ClosedXML.Excel.XLBorderStyleValues.Thin;
+                            range.Style.Border.InsideBorder = ClosedXML.Excel.XLBorderStyleValues.Thin;
+                        }
+
+                        workbook.SaveAs(sfd.FileName);
+                    }
+
+                    MessageBox.Show("Seçili not Excel olarak başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+        }
+
+        // --- PDF ANA BUTON VE YARDIMCI METOTLARI ---
+        private void btnExportPdf_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (dgvNotes == null || dgvNotes.Rows.Count == 0)
+                {
+                    MessageBox.Show("Dışa aktarılacak veri bulunamadı!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // Kullanıcıya Seçim Sor
+                DialogResult dialog = MessageBox.Show(
+                    "PDF Rapor Türünü Seçin:\n\n" +
+                    "• EVET: Tüm notlar listesini toplu tablo olarak aktarır.\n" +
+                    "• HAYIR: Seçili olan notun detaylı raporunu aktarır.",
+                    "PDF Dışa Aktarma Seçeneği",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Question
+                );
+
+                if (dialog == DialogResult.Cancel) return;
+
+                if (dialog == DialogResult.Yes)
+                {
+                    ExportAllNotesToPdf();
+                }
+                else if (dialog == DialogResult.No)
+                {
+                    ExportSingleNoteToPdf();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("PDF işlemi sırasında bir hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // TÜM LİSTEYİ TOPLU PDF YAPMA
+        private void ExportAllNotesToPdf()
+        {
+            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "PDF Dosyası|*.pdf", FileName = "Notlar_Tüm_Rapor.pdf" })
+            {
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    string fontPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "arial.ttf");
+                    iTextSharp.text.pdf.BaseFont bf = iTextSharp.text.pdf.BaseFont.CreateFont(fontPath, iTextSharp.text.pdf.BaseFont.IDENTITY_H, iTextSharp.text.pdf.BaseFont.EMBEDDED);
+
+                    iTextSharp.text.Font titleFont = new iTextSharp.text.Font(bf, 16, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.BLACK);
+                    iTextSharp.text.Font headerFont = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.WHITE);
+                    iTextSharp.text.Font cellFont = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.BLACK);
+                    iTextSharp.text.Font smallNoteFont = new iTextSharp.text.Font(bf, 7, iTextSharp.text.Font.ITALIC, iTextSharp.text.BaseColor.GRAY);
+
+                    // Yatay A4 (Landscape)
+                    iTextSharp.text.Document pdfDoc = new iTextSharp.text.Document(iTextSharp.text.PageSize.A4.Rotate(), 15f, 15f, 20f, 20f);
+
+                    using (FileStream stream = new FileStream(sfd.FileName, FileMode.Create))
+                    {
+                        iTextSharp.text.pdf.PdfWriter.GetInstance(pdfDoc, stream);
+                        pdfDoc.Open();
+
+                        iTextSharp.text.Paragraph title = new iTextSharp.text.Paragraph("Tüm Notlar Raporu\n\n", titleFont);
+                        title.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
+                        pdfDoc.Add(title);
+
+                        int visibleColumnCount = 0;
+                        foreach (DataGridViewColumn col in dgvNotes.Columns)
+                        {
+                            if (col.Visible) visibleColumnCount++;
+                        }
+
+                        iTextSharp.text.pdf.PdfPTable pdfTable = new iTextSharp.text.pdf.PdfPTable(visibleColumnCount + 1); // +1 Görseller Sütunu için
+                        pdfTable.WidthPercentage = 100;
+
+                        // Tablo Başlıkları
+                        foreach (DataGridViewColumn col in dgvNotes.Columns)
+                        {
+                            if (col.Visible)
+                            {
+                                iTextSharp.text.pdf.PdfPCell cell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(col.HeaderText, headerFont));
+                                cell.BackgroundColor = new iTextSharp.text.BaseColor(41, 128, 185);
+                                cell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
+                                cell.Padding = 6;
+                                pdfTable.AddCell(cell);
+                            }
+                        }
+
+                        iTextSharp.text.pdf.PdfPCell imgHeaderCell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase("Görseller", headerFont));
+                        imgHeaderCell.BackgroundColor = new iTextSharp.text.BaseColor(41, 128, 185);
+                        imgHeaderCell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
+                        imgHeaderCell.Padding = 6;
+                        pdfTable.AddCell(imgHeaderCell);
+
+                        foreach (DataGridViewRow row in dgvNotes.Rows)
+                        {
+                            if (!row.IsNewRow)
+                            {
+                                // Hücre Metinlerini Yaz
+                                foreach (DataGridViewColumn col in dgvNotes.Columns)
+                                {
+                                    if (col.Visible)
+                                    {
+                                        string cellValue = row.Cells[col.Index].Value != null ? row.Cells[col.Index].Value.ToString() : "";
+                                        iTextSharp.text.pdf.PdfPCell cell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(cellValue, cellFont));
+                                        cell.Padding = 5;
+                                        cell.VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE;
+                                        pdfTable.AddCell(cell);
+                                    }
+                                }
+
+                                // Not Görsellerini Al
+                                List<string> imagePaths = new List<string>();
+                                if (dgvNotes.Columns.Contains("ImagePath") && row.Cells["ImagePath"].Value != null)
+                                {
+                                    string rawPaths = row.Cells["ImagePath"].Value.ToString();
+                                    if (!string.IsNullOrWhiteSpace(rawPaths))
+                                    {
+                                        string[] splitPaths = rawPaths.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
+                                        foreach (string p in splitPaths)
+                                        {
+                                            string trimmed = p.Trim();
+                                            if (File.Exists(trimmed)) imagePaths.Add(trimmed);
+                                        }
+                                    }
+                                }
+
+                                // Max 6 Görsel Gösterimi (Taşmayı Önler)
+                                if (imagePaths.Count > 0)
+                                {
+                                    int maxAllowed = 6;
+                                    int totalCount = imagePaths.Count;
+
+                                    iTextSharp.text.pdf.PdfPTable imgSubTable = new iTextSharp.text.pdf.PdfPTable(3);
+                                    imgSubTable.WidthPercentage = 100;
+
+                                    for (int i = 0; i < Math.Min(totalCount, maxAllowed); i++)
+                                    {
+                                        try
+                                        {
+                                            iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(imagePaths[i]);
+                                            img.ScaleToFit(30f, 30f);
+
+                                            iTextSharp.text.pdf.PdfPCell singleImgCell = new iTextSharp.text.pdf.PdfPCell(img);
+                                            singleImgCell.Border = iTextSharp.text.Rectangle.NO_BORDER;
+                                            singleImgCell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
+                                            singleImgCell.Padding = 1;
+
+                                            imgSubTable.AddCell(singleImgCell);
+                                        }
+                                        catch { }
+                                    }
+
+                                    int addedInGrid = Math.Min(totalCount, maxAllowed);
+                                    int remainder = addedInGrid % 3;
+                                    if (remainder != 0)
+                                    {
+                                        for (int r = 0; r < (3 - remainder); r++)
+                                        {
+                                            iTextSharp.text.pdf.PdfPCell emptySubCell = new iTextSharp.text.pdf.PdfPCell();
+                                            emptySubCell.Border = iTextSharp.text.Rectangle.NO_BORDER;
+                                            imgSubTable.AddCell(emptySubCell);
+                                        }
+                                    }
+
+                                    iTextSharp.text.pdf.PdfPCell containerCell = new iTextSharp.text.pdf.PdfPCell();
+                                    containerCell.Padding = 3;
+                                    containerCell.VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE;
+                                    containerCell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
+                                    containerCell.AddElement(imgSubTable);
+
+                                    if (totalCount > maxAllowed)
+                                    {
+                                        iTextSharp.text.Paragraph moreText = new iTextSharp.text.Paragraph($"(+{totalCount - maxAllowed} görsel daha)", smallNoteFont);
+                                        moreText.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
+                                        containerCell.AddElement(moreText);
+                                    }
+
+                                    pdfTable.AddCell(containerCell);
+                                }
+                                else
+                                {
+                                    iTextSharp.text.pdf.PdfPCell emptyCell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase("Görsel Yok", cellFont));
+                                    emptyCell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
+                                    emptyCell.VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE;
+                                    pdfTable.AddCell(emptyCell);
+                                }
+                            }
+                        }
+
+                        pdfDoc.Add(pdfTable);
+                        pdfDoc.Close();
+                        stream.Close();
+                    }
+
+                    MessageBox.Show("Tüm notların raporu PDF olarak başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+        }
+
+        // SADECE SEÇİLİ TEK KAYDI PDF YAPMA
+        private void ExportSingleNoteToPdf()
+        {
+            if (dgvNotes.CurrentRow == null || dgvNotes.CurrentRow.IsNewRow)
+            {
+                MessageBox.Show("Lütfen önce tablodan bir not seçin!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            DataGridViewRow row = dgvNotes.CurrentRow;
+
+            // Sütun değerlerini güvenli alma fonksiyonu
+            string GetCellValue(string columnName)
+            {
+                if (dgvNotes.Columns.Contains(columnName) && row.Cells[columnName].Value != null)
+                    return row.Cells[columnName].Value.ToString();
+
+                return "-";
+            }
+
+            int noteId = 0;
+            int.TryParse(GetCellValue("NoteID"), out noteId);
+
+            string baslik = GetCellValue("Başlık");
+            string icerik = GetCellValue("İçerik");
+            string durum = GetCellValue("Durum");
+            string gonderen = GetCellValue("Gönderen");
+            string alici = GetCellValue("Alıcı");
+            string tarih = GetCellValue("Tarih");
+            string rawImagePaths = GetCellValue("ImagePath");
+
+            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "PDF Dosyası|*.pdf", FileName = $"Not_{noteId}.pdf" })
+            {
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    string fontPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "arial.ttf");
+                    iTextSharp.text.pdf.BaseFont bf = iTextSharp.text.pdf.BaseFont.CreateFont(fontPath, iTextSharp.text.pdf.BaseFont.IDENTITY_H, iTextSharp.text.pdf.BaseFont.EMBEDDED);
+
+                    // Renk Paleti (Modern Kurumsal)
+                    iTextSharp.text.BaseColor primaryColor = new iTextSharp.text.BaseColor(34, 49, 63);   // Koyu Lacivert/Gri
+                    iTextSharp.text.BaseColor accentColor = new iTextSharp.text.BaseColor(52, 152, 219);  // Mavi Accent
+                    iTextSharp.text.BaseColor bgColor = new iTextSharp.text.BaseColor(248, 249, 250);     // Açık Gri Arka Plan
+                    iTextSharp.text.BaseColor borderColor = new iTextSharp.text.BaseColor(226, 232, 240); // İnce Yumuşak Çizgi
+
+                    // Fontlar
+                    iTextSharp.text.Font titleFont = new iTextSharp.text.Font(bf, 18, iTextSharp.text.Font.BOLD, primaryColor);
+                    iTextSharp.text.Font subTitleFont = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.GRAY);
+                    iTextSharp.text.Font sectionFont = new iTextSharp.text.Font(bf, 11, iTextSharp.text.Font.BOLD, primaryColor);
+                    iTextSharp.text.Font labelFont = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.BOLD, new iTextSharp.text.BaseColor(100, 110, 120));
+                    iTextSharp.text.Font valueFont = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.BLACK);
+
+                    // Document Tanımı
+                    iTextSharp.text.Document pdfDoc = new iTextSharp.text.Document(iTextSharp.text.PageSize.A4, 36f, 36f, 36f, 36f);
+
+                    using (FileStream stream = new FileStream(sfd.FileName, FileMode.Create))
+                    {
+                        iTextSharp.text.pdf.PdfWriter.GetInstance(pdfDoc, stream);
+                        pdfDoc.Open();
+
+                        // 1. BAŞLIK BÖLÜMÜ
+                        iTextSharp.text.pdf.PdfPTable headerTable = new iTextSharp.text.pdf.PdfPTable(1);
+                        headerTable.WidthPercentage = 100;
+
+                        iTextSharp.text.pdf.PdfPCell headerCell = new iTextSharp.text.pdf.PdfPCell();
+                        headerCell.Border = iTextSharp.text.Rectangle.BOTTOM_BORDER;
+                        headerCell.BorderWidthBottom = 2f;
+                        headerCell.BorderColorBottom = accentColor;
+                        headerCell.PaddingBottom = 10f;
+
+                        headerCell.AddElement(new iTextSharp.text.Paragraph("NOT DETAY RAPORU", titleFont));
+                        headerCell.AddElement(new iTextSharp.text.Paragraph($"Rapor Oluşturulma Tarihi: {DateTime.Now:dd.MM.yyyy HH:mm}", subTitleFont));
+
+                        headerTable.AddCell(headerCell);
+                        pdfDoc.Add(headerTable);
+
+                        pdfDoc.Add(new iTextSharp.text.Paragraph("\n"));
+
+                        // 2. DETAY BİLGİLERİ TABLOSU
+                        iTextSharp.text.pdf.PdfPTable infoTable = new iTextSharp.text.pdf.PdfPTable(4);
+                        infoTable.WidthPercentage = 100;
+                        infoTable.SetWidths(new float[] { 20f, 30f, 20f, 30f });
+
+                        void AddInfoField(string label, string val)
+                        {
+                            iTextSharp.text.pdf.PdfPCell cLabel = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(label, labelFont));
+                            cLabel.BackgroundColor = bgColor;
+                            cLabel.Border = iTextSharp.text.Rectangle.BOX;
+                            cLabel.BorderColor = borderColor;
+                            cLabel.Padding = 6;
+
+                            iTextSharp.text.pdf.PdfPCell cVal = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(val, valueFont));
+                            cVal.Border = iTextSharp.text.Rectangle.BOX;
+                            cVal.BorderColor = borderColor;
+                            cVal.Padding = 6;
+
+                            infoTable.AddCell(cLabel);
+                            infoTable.AddCell(cVal);
+                        }
+
+                        AddInfoField("Not No:", $"#{noteId}");
+                        AddInfoField("Tarih:", tarih);
+                        AddInfoField("Gönderen:", gonderen);
+                        AddInfoField("Alıcı:", alici);
+                        AddInfoField("Durum:", durum);
+                        AddInfoField("Başlık:", baslik);
+
+                        pdfDoc.Add(infoTable);
+                        pdfDoc.Add(new iTextSharp.text.Paragraph("\n"));
+
+                        // 3. İÇERİK BÖLÜMÜ
+                        pdfDoc.Add(new iTextSharp.text.Paragraph("NOT İÇERİĞİ & DETAYLAR", sectionFont));
+                        pdfDoc.Add(new iTextSharp.text.Paragraph(" "));
+
+                        iTextSharp.text.pdf.PdfPTable descTable = new iTextSharp.text.pdf.PdfPTable(1);
+                        descTable.WidthPercentage = 100;
+
+                        iTextSharp.text.pdf.PdfPCell descCell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(string.IsNullOrWhiteSpace(icerik) ? "İçerik belirtilmemiş." : icerik, valueFont));
+                        descCell.Padding = 12;
+                        descCell.BackgroundColor = bgColor;
+                        descCell.Border = iTextSharp.text.Rectangle.BOX;
+                        descCell.BorderColor = borderColor;
+
+                        descTable.AddCell(descCell);
+                        pdfDoc.Add(descTable);
+                        pdfDoc.Add(new iTextSharp.text.Paragraph("\n"));
+
+                        // 4. RESİMLERİ HAZIRLAMA VE GALERİ
+                        List<string> imagePaths = new List<string>();
+                        if (!string.IsNullOrWhiteSpace(rawImagePaths))
+                        {
+                            string[] splitPaths = rawImagePaths.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
+                            foreach (string p in splitPaths)
+                            {
+                                string trimmed = p.Trim();
+                                if (File.Exists(trimmed)) imagePaths.Add(trimmed);
+                            }
+                        }
+
+                        if (imagePaths.Count > 0)
+                        {
+                            pdfDoc.Add(new iTextSharp.text.Paragraph($"EKLENEN GÖRSELLER ({imagePaths.Count} Adet)", sectionFont));
+                            pdfDoc.Add(new iTextSharp.text.Paragraph(" "));
+
+                            iTextSharp.text.pdf.PdfPTable imgGrid = new iTextSharp.text.pdf.PdfPTable(2);
+                            imgGrid.WidthPercentage = 100;
+
+                            foreach (string imgPath in imagePaths)
+                            {
+                                try
+                                {
+                                    iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(imgPath);
+
+                                    // En-Boy Oranını Koru
+                                    img.ScaleToFit(240f, 160f);
+                                    img.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
+
+                                    iTextSharp.text.pdf.PdfPCell singleCell = new iTextSharp.text.pdf.PdfPCell();
+                                    singleCell.AddElement(img);
+                                    singleCell.Border = iTextSharp.text.Rectangle.BOX;
+                                    singleCell.BorderColor = borderColor;
+                                    singleCell.BackgroundColor = bgColor;
+                                    singleCell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
+                                    singleCell.VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE;
+                                    singleCell.Padding = 8;
+
+                                    imgGrid.AddCell(singleCell);
+                                }
+                                catch { }
+                            }
+
+                            if (imagePaths.Count % 2 != 0)
+                            {
+                                iTextSharp.text.pdf.PdfPCell emptyCell = new iTextSharp.text.pdf.PdfPCell();
+                                emptyCell.Border = iTextSharp.text.Rectangle.NO_BORDER;
+                                imgGrid.AddCell(emptyCell);
+                            }
+
+                            pdfDoc.Add(imgGrid);
+                        }
+                        pdfDoc.Close();
+                        stream.Close();
+                    }
+
+                    MessageBox.Show("Seçili notun raporu PDF olarak kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+        }
+
+        #endregion
     }
 }

@@ -18,9 +18,9 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(NotesForm));
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle19 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle20 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle21 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
             this.pnlLeft = new Guna.UI2.WinForms.Guna2Panel();
             this.guna2CirclePictureBox1 = new Guna.UI2.WinForms.Guna2CirclePictureBox();
             this.label1 = new System.Windows.Forms.Label();
@@ -42,6 +42,9 @@
             this.pnlRightContainer = new Guna.UI2.WinForms.Guna2Panel();
             this.pnlRightTop = new Guna.UI2.WinForms.Guna2Panel();
             this.dgvNotes = new Guna.UI2.WinForms.Guna2DataGridView();
+            this.pnlSearchContainer = new Guna.UI2.WinForms.Guna2Panel();
+            this.btnExportPdf = new Guna.UI2.WinForms.Guna2Button();
+            this.btnExportExcel = new Guna.UI2.WinForms.Guna2Button();
             this.txtSearch = new Guna.UI2.WinForms.Guna2TextBox();
             this.pnlRightBottom = new Guna.UI2.WinForms.Guna2Panel();
             this.pnlGallery = new System.Windows.Forms.FlowLayoutPanel();
@@ -53,6 +56,7 @@
             this.pnlRightContainer.SuspendLayout();
             this.pnlRightTop.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvNotes)).BeginInit();
+            this.pnlSearchContainer.SuspendLayout();
             this.pnlRightBottom.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pbDetailMainPreview)).BeginInit();
             this.SuspendLayout();
@@ -83,7 +87,6 @@
             this.pnlLeft.Padding = new System.Windows.Forms.Padding(15);
             this.pnlLeft.Size = new System.Drawing.Size(460, 960);
             this.pnlLeft.TabIndex = 0;
-            this.pnlLeft.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlLeft_Paint);
             // 
             // guna2CirclePictureBox1
             // 
@@ -322,7 +325,7 @@
             // pnlRightTop
             // 
             this.pnlRightTop.Controls.Add(this.dgvNotes);
-            this.pnlRightTop.Controls.Add(this.txtSearch);
+            this.pnlRightTop.Controls.Add(this.pnlSearchContainer);
             this.pnlRightTop.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlRightTop.Location = new System.Drawing.Point(15, 15);
             this.pnlRightTop.Name = "pnlRightTop";
@@ -334,36 +337,36 @@
             this.dgvNotes.AllowUserToAddRows = false;
             this.dgvNotes.AllowUserToResizeColumns = false;
             this.dgvNotes.AllowUserToResizeRows = false;
-            dataGridViewCellStyle19.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
-            dataGridViewCellStyle19.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.dgvNotes.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle19;
-            dataGridViewCellStyle20.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle20.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(28)))), ((int)(((byte)(46)))));
-            dataGridViewCellStyle20.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            dataGridViewCellStyle20.ForeColor = System.Drawing.Color.White;
-            dataGridViewCellStyle20.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(28)))), ((int)(((byte)(46)))));
-            dataGridViewCellStyle20.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle20.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvNotes.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle20;
+            dataGridViewCellStyle7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
+            dataGridViewCellStyle7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.dgvNotes.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle7;
+            dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(28)))), ((int)(((byte)(46)))));
+            dataGridViewCellStyle8.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            dataGridViewCellStyle8.ForeColor = System.Drawing.Color.White;
+            dataGridViewCellStyle8.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(28)))), ((int)(((byte)(46)))));
+            dataGridViewCellStyle8.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle8.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvNotes.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle8;
             this.dgvNotes.ColumnHeadersHeight = 42;
             this.dgvNotes.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
-            dataGridViewCellStyle21.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle21.BackColor = System.Drawing.Color.White;
-            dataGridViewCellStyle21.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            dataGridViewCellStyle21.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(37)))), ((int)(((byte)(41)))));
-            dataGridViewCellStyle21.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(231)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle21.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            dataGridViewCellStyle21.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dgvNotes.DefaultCellStyle = dataGridViewCellStyle21;
+            dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle9.BackColor = System.Drawing.Color.White;
+            dataGridViewCellStyle9.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            dataGridViewCellStyle9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(37)))), ((int)(((byte)(41)))));
+            dataGridViewCellStyle9.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(231)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle9.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            dataGridViewCellStyle9.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dgvNotes.DefaultCellStyle = dataGridViewCellStyle9;
             this.dgvNotes.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvNotes.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
-            this.dgvNotes.Location = new System.Drawing.Point(0, 48);
+            this.dgvNotes.Location = new System.Drawing.Point(0, 58);
             this.dgvNotes.Name = "dgvNotes";
             this.dgvNotes.ReadOnly = true;
             this.dgvNotes.RowHeadersVisible = false;
             this.dgvNotes.RowHeadersWidth = 51;
             this.dgvNotes.RowTemplate.Height = 34;
-            this.dgvNotes.Size = new System.Drawing.Size(1200, 533);
+            this.dgvNotes.Size = new System.Drawing.Size(1200, 523);
             this.dgvNotes.TabIndex = 1;
             this.dgvNotes.ThemeStyle.AlternatingRowsStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
             this.dgvNotes.ThemeStyle.AlternatingRowsStyle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
@@ -378,22 +381,64 @@
             this.dgvNotes.ThemeStyle.RowsStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(231)))), ((int)(((byte)(255)))));
             this.dgvNotes.ThemeStyle.RowsStyle.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
             // 
+            // pnlSearchContainer
+            // 
+            this.pnlSearchContainer.Controls.Add(this.btnExportPdf);
+            this.pnlSearchContainer.Controls.Add(this.btnExportExcel);
+            this.pnlSearchContainer.Controls.Add(this.txtSearch);
+            this.pnlSearchContainer.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlSearchContainer.Location = new System.Drawing.Point(0, 0);
+            this.pnlSearchContainer.Name = "pnlSearchContainer";
+            this.pnlSearchContainer.Size = new System.Drawing.Size(1200, 58);
+            this.pnlSearchContainer.TabIndex = 0;
+            // 
+            // btnExportPdf
+            // 
+            this.btnExportPdf.BorderRadius = 8;
+            this.btnExportPdf.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnExportPdf.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(68)))), ((int)(((byte)(68)))));
+            this.btnExportPdf.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnExportPdf.ForeColor = System.Drawing.Color.White;
+            this.btnExportPdf.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(38)))), ((int)(((byte)(38)))));
+            this.btnExportPdf.Location = new System.Drawing.Point(1130, 3);
+            this.btnExportPdf.Name = "btnExportPdf";
+            this.btnExportPdf.Size = new System.Drawing.Size(190, 48);
+            this.btnExportPdf.TabIndex = 4;
+            this.btnExportPdf.Text = "📄 PDF\'e Aktar";
+            this.btnExportPdf.Click += new System.EventHandler(this.btnExportPdf_Click);
+            // 
+            // btnExportExcel
+            // 
+            this.btnExportExcel.BorderRadius = 8;
+            this.btnExportExcel.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnExportExcel.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(185)))), ((int)(((byte)(129)))));
+            this.btnExportExcel.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnExportExcel.ForeColor = System.Drawing.Color.White;
+            this.btnExportExcel.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.btnExportExcel.Location = new System.Drawing.Point(934, 3);
+            this.btnExportExcel.Name = "btnExportExcel";
+            this.btnExportExcel.Size = new System.Drawing.Size(190, 48);
+            this.btnExportExcel.TabIndex = 3;
+            this.btnExportExcel.Text = "📊 Excel\'e Aktar";
+            this.btnExportExcel.Click += new System.EventHandler(this.btnExportExcel_Click);
+            // 
             // txtSearch
             // 
+            this.txtSearch.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.txtSearch.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
             this.txtSearch.BorderRadius = 8;
             this.txtSearch.Cursor = System.Windows.Forms.Cursors.IBeam;
             this.txtSearch.DefaultText = "";
-            this.txtSearch.Dock = System.Windows.Forms.DockStyle.Top;
             this.txtSearch.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(99)))), ((int)(((byte)(102)))), ((int)(((byte)(241)))));
             this.txtSearch.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.txtSearch.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.txtSearch.Location = new System.Drawing.Point(0, 0);
+            this.txtSearch.Location = new System.Drawing.Point(0, 3);
             this.txtSearch.Margin = new System.Windows.Forms.Padding(3, 4, 3, 10);
             this.txtSearch.Name = "txtSearch";
             this.txtSearch.PlaceholderText = "🔍 Notlarda arama yapın (Başlık, İçerik, Durum veya Gönderen...)";
             this.txtSearch.SelectedText = "";
-            this.txtSearch.Size = new System.Drawing.Size(1200, 48);
+            this.txtSearch.Size = new System.Drawing.Size(802, 48);
             this.txtSearch.TabIndex = 0;
             // 
             // pnlRightBottom
@@ -484,6 +529,7 @@
             this.pnlRightContainer.ResumeLayout(false);
             this.pnlRightTop.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvNotes)).EndInit();
+            this.pnlSearchContainer.ResumeLayout(false);
             this.pnlRightBottom.ResumeLayout(false);
             this.pnlRightBottom.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pbDetailMainPreview)).EndInit();
@@ -512,6 +558,7 @@
         private Guna.UI2.WinForms.Guna2Button btnClear;
         private Guna.UI2.WinForms.Guna2Panel pnlRightContainer;
         private Guna.UI2.WinForms.Guna2Panel pnlRightTop;
+        private Guna.UI2.WinForms.Guna2Panel pnlSearchContainer;
         private Guna.UI2.WinForms.Guna2TextBox txtSearch;
         private Guna.UI2.WinForms.Guna2DataGridView dgvNotes;
         private Guna.UI2.WinForms.Guna2Panel pnlRightBottom;
@@ -520,5 +567,7 @@
         private Guna.UI2.WinForms.Guna2TextBox txtDetailDescription;
         private System.Windows.Forms.FlowLayoutPanel pnlGallery;
         private Guna.UI2.WinForms.Guna2CirclePictureBox guna2CirclePictureBox1;
+        private Guna.UI2.WinForms.Guna2Button btnExportPdf;
+        private Guna.UI2.WinForms.Guna2Button btnExportExcel;
     }
 }

@@ -70,7 +70,6 @@
             this.pnlLeft.Padding = new System.Windows.Forms.Padding(20, 18, 20, 18);
             this.pnlLeft.Size = new System.Drawing.Size(427, 960);
             this.pnlLeft.TabIndex = 0;
-            this.pnlLeft.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlLeft_Paint);
             // 
             // lblTitleHeader
             // 

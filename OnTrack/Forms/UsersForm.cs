@@ -172,28 +172,33 @@ namespace OnTrack.Forms
                 int selectedRoleId = Convert.ToInt32(cmbRoles.SelectedValue);
 
                 string query = @"UPDATE Users 
-                                SET FullName = @FullName, Username = @Username, Password = @Password, RoleId = @RoleId, IsActive = @IsActive 
-                                WHERE UserId = @UserId";
+                        SET FullName = @FullName, Username = @Username, Password = @Password, RoleId = @RoleId, IsActive = @IsActive 
+                        WHERE UserId = @UserId";
 
                 SqlParameter[] parameters = {
-                    new SqlParameter("@FullName", txtFullName.Text.Trim()),
-                    new SqlParameter("@Username", txtUsername.Text.Trim()),
-                    new SqlParameter("@Password", txtPassword.Text.Trim()),
-                    new SqlParameter("@RoleId", selectedRoleId),
-                    new SqlParameter("@IsActive", chkIsActive.Checked),
-                    new SqlParameter("@UserId", selectedUserId)
-                };
+            new SqlParameter("@FullName", txtFullName.Text.Trim()),
+            new SqlParameter("@Username", txtUsername.Text.Trim()),
+            new SqlParameter("@Password", txtPassword.Text.Trim()),
+            new SqlParameter("@RoleId", selectedRoleId),
+            new SqlParameter("@IsActive", chkIsActive.Checked),
+            new SqlParameter("@UserId", selectedUserId)
+        };
 
                 int rows = DbHelper.ExecuteNonQuery(query, parameters);
                 if (rows > 0)
                 {
-                    // Eğer kullanıcı Admin yapıldıysa (RoleId == 1), Bütün İzinlerini True Yap
+                    // 1. Eğer kullanıcı Admin yapıldıysa (RoleId == 1), Bütün İzinlerini True Yap
                     if (selectedRoleId == 1)
                     {
                         GrantAllPermissionsToUser(selectedUserId);
                     }
+                    // 2. Eğer kullanıcı Normal Kullanıcı yapıldıysa, Admin yetkilerini temizle ve standart yetkileri tanımla
+                    else
+                    {
+                        SetDefaultPermissionsForUser(selectedUserId);
+                    }
 
-                    MessageBox.Show("Kullanıcı bilgileri güncellendi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Kullanıcı bilgileri ve yetkileri başarıyla güncellendi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     LoadUsers();
                     ClearForm();
                 }
@@ -203,7 +208,6 @@ namespace OnTrack.Forms
                 MessageBox.Show("Güncelleme hatası: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
         private void GrantAllPermissionsToUser(int userId)
         {
             try
@@ -232,7 +236,44 @@ namespace OnTrack.Forms
                 MessageBox.Show("İzinler güncellenirken bir hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+        private void SetDefaultPermissionsForUser(int userId)
+        {
+            try
+            {
+                // 1. Kullanıcının eski izin kayıtlarını temizle
+                string deleteQuery = "DELETE FROM UserPermissions WHERE UserId = @UserId";
+                SqlParameter[] delParams = { new SqlParameter("@UserId", userId) };
+                DbHelper.ExecuteNonQuery(deleteQuery, delParams);
 
+                // 2. Standart Kullanıcı için varsayılan modül izinleri tanımı
+                // Admin modülleri (Kullanıcı Yönetimi, Rol Yönetimi) 'CanAccess = 0' yapılır.
+                var defaultPermissions = new (string ModuleName, int CanAccess)[]
+                {
+            ("Kullanıcı Yönetimi", 0),
+            ("Rol Yönetimi", 0),
+            ("Geri Bildirim Yönetimi", 1),
+            ("Notlar", 1),
+            ("Hatırlatmalar", 1)
+                };
+
+                foreach (var perm in defaultPermissions)
+                {
+                    string insertQuery = @"INSERT INTO UserPermissions (UserId, ModuleName, CanAccess, CanEdit, CanDelete) 
+                                   VALUES (@UserId, @ModuleName, @CanAccess, @CanAccess, @CanAccess)";
+
+                    SqlParameter[] insertParams = {
+                new SqlParameter("@UserId", userId),
+                new SqlParameter("@ModuleName", perm.ModuleName),
+                new SqlParameter("@CanAccess", perm.CanAccess)
+            };
+                    DbHelper.ExecuteNonQuery(insertQuery, insertParams);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Kullanıcı varsayılan izinleri güncellenirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (selectedUserId == 0)
@@ -308,9 +349,6 @@ namespace OnTrack.Forms
             if (cmbRoles.Items.Count > 0) cmbRoles.SelectedIndex = 0;
         }
 
-        private void pnlLeft_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
+       
     }
 }
