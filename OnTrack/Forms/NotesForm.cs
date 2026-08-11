@@ -4,9 +4,9 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
 using System.IO;
-using System.Runtime.InteropServices; // WinAPI entegrasyonu için eklendi
+using System.Runtime.InteropServices; 
 using System.Windows.Forms;
-using OnTrack.Helpers; // DbHelper ve UserSession için
+using OnTrack.Helpers; 
 
 namespace OnTrack
 {
@@ -68,11 +68,8 @@ namespace OnTrack
             LoadUsersToComboBox();
             LoadNotes();
             ClearDetailCard();
-        }
-
-        /// <summary>
+        }   
         /// Sol paneldeki dikey gri kaydırma çubuğunu gizler (Tekerlekle kaydırma aktif kalır).
-        /// </summary>
         private void HideLeftScrollbar()
         {
             if (flpMiniPreviews != null && flpMiniPreviews.IsHandleCreated)
@@ -230,10 +227,8 @@ namespace OnTrack
         #endregion
 
         #region YARDIMCI METODLAR VE DETAY KARTI HİZALAMA
-
-        /// <summary>
-        /// Sol taraftaki önizleme alanına (flpMiniPreviews) sağ üst köşesinde ÇARPI (✕) butonu olan resim ekler.
-        /// </summary>
+      
+        /// Sol taraftaki önizleme alanına (flpMiniPreviews) sağ üst köşesinde ÇARPI (✕) butonu olan resim ekler.       
         private void AddImageToSolPreview(string filePath)
         {
             if (!File.Exists(filePath)) return;

@@ -5,6 +5,10 @@ using System.Data.SqlClient;
 using System.Windows.Forms;
 using OnTrack.Helpers;
 using OnTrack.Models;
+using ClosedXML.Excel;
+using iTextSharp.text;
+using iTextSharp.text.pdf;
+using System.IO;
 
 namespace OnTrack.Forms
 {
@@ -25,7 +29,7 @@ namespace OnTrack.Forms
 
         private void RemindersForm_Load(object sender, EventArgs e)
         {
-            // Sol kutu: Sadece Tarih (dd.MM.yyyy)
+            // Sol kutu: Sadece Tarih 
             dtpReminderDate.Format = DateTimePickerFormat.Custom;
             dtpReminderDate.CustomFormat = "dd.MM.yyyy";
 
@@ -365,5 +369,221 @@ namespace OnTrack.Forms
         private void pnlLeft_Paint(object sender, PaintEventArgs e) { }
         private void pnlLeft_Paint_1(object sender, PaintEventArgs e) { }
         private void pnlLeft_Paint_2(object sender, PaintEventArgs e) { }
+
+        #region EXPORT (EXCEL & PDF) İŞLEMLERİ
+
+        #region EXPORT (EXCEL & PDF) İŞLEMLERİ
+
+        private void btnExportExcel_Click(object sender, EventArgs e)
+        {
+            ExportToExcel(dgvReminders, "Hatirlatmalar_Listesi");
+        }
+
+        private void btnExportPdf_Click(object sender, EventArgs e)
+        {
+            ExportToPdf(dgvReminders, "Hatirlatmalar_Listesi");
+        }
+
+        private void ExportToExcel(DataGridView dgv, string fileName)
+        {
+            if (dgv.Rows.Count == 0)
+            {
+                MessageBox.Show("Aktarılacak veri bulunamadı!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // --- SEÇİLİ Mİ TÜMÜ MÜ KONTROLÜ ---
+            bool onlySelected = false;
+            if (dgv.SelectedRows.Count > 0 && dgv.SelectedRows.Count < dgv.Rows.Count)
+            {
+                DialogResult result = MessageBox.Show(
+                    "Sadece seçili olan hatırlatmaları mı dışa aktarmak istersiniz?\n\n" +
+                    "• EVET: Sadece o an seçili olan hatırlatmayı/hatırlatmaları aktarır.\n" +
+                    "• HAYIR: Tüm hatırlatmalar listesini toplu tablo olarak aktarır.\n" +
+                    "• İPTAL: İşlemi durdurur.",
+                    "Excel Dışa Aktarma Seçeneği",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Question);
+
+                if (result == DialogResult.Cancel) return;
+                if (result == DialogResult.Yes) onlySelected = true; // EVET basılırsa SADECE SEÇİLİLERİ al
+            }
+
+            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "Excel Çalışma Kitabı|*.xlsx", FileName = fileName + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") })
+            {
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    try
+                    {
+                        using (XLWorkbook workbook = new XLWorkbook())
+                        {
+                            var worksheet = workbook.Worksheets.Add("Hatırlatmalar");
+
+                            // Başlıklar
+                            int colIndex = 1;
+                            for (int i = 0; i < dgv.Columns.Count; i++)
+                            {
+                                if (dgv.Columns[i].Visible)
+                                {
+                                    var cell = worksheet.Cell(1, colIndex);
+                                    cell.Value = dgv.Columns[i].HeaderText;
+                                    cell.Style.Font.Bold = true;
+                                    cell.Style.Fill.BackgroundColor = XLColor.FromHtml("#1E293B"); // Koyu Lacivert
+                                    cell.Style.Font.FontColor = XLColor.White;
+                                    colIndex++;
+                                }
+                            }
+
+                            // Aktarılacak Satırları Belirleme
+                            List<DataGridViewRow> rowsToExport = new List<DataGridViewRow>();
+                            if (onlySelected)
+                            {
+                                foreach (DataGridViewRow row in dgv.SelectedRows)
+                                    rowsToExport.Add(row);
+
+                                rowsToExport.Reverse(); // Seçilenlerin orijinal liste sırasını korur
+                            }
+                            else
+                            {
+                                foreach (DataGridViewRow row in dgv.Rows)
+                                    rowsToExport.Add(row);
+                            }
+
+                            // Verileri Yazma
+                            int rowIndex = 2;
+                            foreach (var row in rowsToExport)
+                            {
+                                colIndex = 1;
+                                for (int j = 0; j < dgv.Columns.Count; j++)
+                                {
+                                    if (dgv.Columns[j].Visible)
+                                    {
+                                        worksheet.Cell(rowIndex, colIndex).Value = row.Cells[j].Value?.ToString() ?? "";
+                                        colIndex++;
+                                    }
+                                }
+                                rowIndex++;
+                            }
+
+                            worksheet.Columns().AdjustToContents();
+                            workbook.SaveAs(sfd.FileName);
+                        }
+
+                        MessageBox.Show("Excel dosyası başarıyla oluşturuldu.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Excel'e aktarılırken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
+        }
+
+        private void ExportToPdf(DataGridView dgv, string fileName)
+        {
+            if (dgv.Rows.Count == 0)
+            {
+                MessageBox.Show("Aktarılacak veri bulunamadı!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // --- SEÇİLİ Mİ TÜMÜ MÜ KONTROLÜ ---
+            bool onlySelected = false;
+            if (dgv.SelectedRows.Count > 0 && dgv.SelectedRows.Count < dgv.Rows.Count)
+            {
+                DialogResult result = MessageBox.Show(
+                    "Sadece seçili olan hatırlatmaları mı dışa aktarmak istersiniz?\n\n" +
+                    "• EVET: Sadece o an seçili olan hatırlatmayı/hatırlatmaları aktarır.\n" +
+                    "• HAYIR: Tüm hatırlatmalar listesini toplu tablo olarak aktarır.\n" +
+                    "• İPTAL: İşlemi durdurur.",
+                    "PDF Dışa Aktarma Seçeneği",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Question);
+
+                if (result == DialogResult.Cancel) return;
+                if (result == DialogResult.Yes) onlySelected = true; // EVET basılırsa SADECE SEÇİLİLERİ al
+            }
+
+            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "PDF Dosyası|*.pdf", FileName = fileName + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") })
+            {
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    try
+                    {
+                        int visibleColumnCount = 0;
+                        foreach (DataGridViewColumn col in dgv.Columns)
+                            if (col.Visible) visibleColumnCount++;
+
+                        PdfPTable pdfTable = new PdfPTable(visibleColumnCount);
+                        pdfTable.WidthPercentage = 100;
+
+                        string fontPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "arial.ttf");
+                        BaseFont bf = BaseFont.CreateFont(fontPath, BaseFont.IDENTITY_H, BaseFont.EMBEDDED);
+                        iTextSharp.text.Font fontTitle = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.BOLD, BaseColor.WHITE);
+                        iTextSharp.text.Font fontData = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.NORMAL);
+
+                        // Başlıklar
+                        foreach (DataGridViewColumn column in dgv.Columns)
+                        {
+                            if (column.Visible)
+                            {
+                                PdfPCell cell = new PdfPCell(new Phrase(column.HeaderText, fontTitle));
+                                cell.BackgroundColor = new BaseColor(30, 41, 59);
+                                cell.Padding = 5;
+                                pdfTable.AddCell(cell);
+                            }
+                        }
+
+                        // Aktarılacak Satırları Belirleme
+                        List<DataGridViewRow> rowsToExport = new List<DataGridViewRow>();
+                        if (onlySelected)
+                        {
+                            foreach (DataGridViewRow row in dgv.SelectedRows)
+                                rowsToExport.Add(row);
+
+                            rowsToExport.Reverse();
+                        }
+                        else
+                        {
+                            foreach (DataGridViewRow row in dgv.Rows)
+                                rowsToExport.Add(row);
+                        }
+
+                        // Verileri Yazma
+                        foreach (var row in rowsToExport)
+                        {
+                            foreach (DataGridViewCell cell in row.Cells)
+                            {
+                                if (dgv.Columns[cell.ColumnIndex].Visible)
+                                {
+                                    PdfPCell dataCell = new PdfPCell(new Phrase(cell.Value?.ToString() ?? "", fontData));
+                                    dataCell.Padding = 4;
+                                    pdfTable.AddCell(dataCell);
+                                }
+                            }
+                        }
+
+                        using (FileStream stream = new FileStream(sfd.FileName, FileMode.Create))
+                        {
+                            Document pdfDoc = new Document(PageSize.A4.Rotate(), 10f, 10f, 10f, 0f);
+                            PdfWriter.GetInstance(pdfDoc, stream);
+                            pdfDoc.Open();
+                            pdfDoc.Add(pdfTable);
+                            pdfDoc.Close();
+                            stream.Close();
+                        }
+
+                        MessageBox.Show("PDF dosyası başarıyla oluşturuldu.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("PDF'e aktarılırken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
+        }
+        #endregion
+
+        #endregion
     }
 }

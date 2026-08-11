@@ -1,7 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.IO;
 using System.Windows.Forms;
+using ClosedXML.Excel;
+using iTextSharp.text;
+using iTextSharp.text.pdf;
 using OnTrack.Helpers;
 
 namespace OnTrack.Forms
@@ -176,13 +181,13 @@ namespace OnTrack.Forms
                         WHERE UserId = @UserId";
 
                 SqlParameter[] parameters = {
-            new SqlParameter("@FullName", txtFullName.Text.Trim()),
-            new SqlParameter("@Username", txtUsername.Text.Trim()),
-            new SqlParameter("@Password", txtPassword.Text.Trim()),
-            new SqlParameter("@RoleId", selectedRoleId),
-            new SqlParameter("@IsActive", chkIsActive.Checked),
-            new SqlParameter("@UserId", selectedUserId)
-        };
+                    new SqlParameter("@FullName", txtFullName.Text.Trim()),
+                    new SqlParameter("@Username", txtUsername.Text.Trim()),
+                    new SqlParameter("@Password", txtPassword.Text.Trim()),
+                    new SqlParameter("@RoleId", selectedRoleId),
+                    new SqlParameter("@IsActive", chkIsActive.Checked),
+                    new SqlParameter("@UserId", selectedUserId)
+                };
 
                 int rows = DbHelper.ExecuteNonQuery(query, parameters);
                 if (rows > 0)
@@ -208,6 +213,7 @@ namespace OnTrack.Forms
                 MessageBox.Show("Güncelleme hatası: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
         private void GrantAllPermissionsToUser(int userId)
         {
             try
@@ -236,6 +242,7 @@ namespace OnTrack.Forms
                 MessageBox.Show("İzinler güncellenirken bir hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
         private void SetDefaultPermissionsForUser(int userId)
         {
             try
@@ -249,11 +256,11 @@ namespace OnTrack.Forms
                 // Admin modülleri (Kullanıcı Yönetimi, Rol Yönetimi) 'CanAccess = 0' yapılır.
                 var defaultPermissions = new (string ModuleName, int CanAccess)[]
                 {
-            ("Kullanıcı Yönetimi", 0),
-            ("Rol Yönetimi", 0),
-            ("Geri Bildirim Yönetimi", 1),
-            ("Notlar", 1),
-            ("Hatırlatmalar", 1)
+                    ("Kullanıcı Yönetimi", 0),
+                    ("Rol Yönetimi", 0),
+                    ("Geri Bildirim Yönetimi", 1),
+                    ("Notlar", 1),
+                    ("Hatırlatmalar", 1)
                 };
 
                 foreach (var perm in defaultPermissions)
@@ -262,10 +269,10 @@ namespace OnTrack.Forms
                                    VALUES (@UserId, @ModuleName, @CanAccess, @CanAccess, @CanAccess)";
 
                     SqlParameter[] insertParams = {
-                new SqlParameter("@UserId", userId),
-                new SqlParameter("@ModuleName", perm.ModuleName),
-                new SqlParameter("@CanAccess", perm.CanAccess)
-            };
+                        new SqlParameter("@UserId", userId),
+                        new SqlParameter("@ModuleName", perm.ModuleName),
+                        new SqlParameter("@CanAccess", perm.CanAccess)
+                    };
                     DbHelper.ExecuteNonQuery(insertQuery, insertParams);
                 }
             }
@@ -274,6 +281,7 @@ namespace OnTrack.Forms
                 MessageBox.Show("Kullanıcı varsayılan izinleri güncellenirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (selectedUserId == 0)
@@ -349,6 +357,217 @@ namespace OnTrack.Forms
             if (cmbRoles.Items.Count > 0) cmbRoles.SelectedIndex = 0;
         }
 
-       
+        #region EXPORT (EXCEL & PDF) İŞLEMLERİ
+
+        private void btnExportExcel_Click(object sender, EventArgs e)
+        {
+            ExportToExcel(dgvUsers, "Kullanici_Listesi");
+        }
+
+        private void btnExportPdf_Click(object sender, EventArgs e)
+        {
+            ExportToPdf(dgvUsers, "Kullanici_Listesi");
+        }
+
+        private void ExportToExcel(DataGridView dgv, string fileName)
+        {
+            if (dgv.Rows.Count == 0)
+            {
+                MessageBox.Show("Aktarılacak kullanıcı bulunamadı!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // --- SEÇİLİ Mİ TÜMÜ MÜ KONTROLÜ ---
+            bool onlySelected = false;
+            if (dgv.SelectedRows.Count > 0 && dgv.SelectedRows.Count < dgv.Rows.Count)
+            {
+                DialogResult result = MessageBox.Show(
+                    "Sadece seçili olan kullanıcıları mı dışa aktarmak istersiniz?\n\n" +
+                    "• EVET: Sadece o an seçili olan kullanıcıyı/kullanıcıları aktarır.\n" +
+                    "• HAYIR: Tüm kullanıcı listesini toplu tablo olarak aktarır.\n" +
+                    "• İPTAL: İşlemi durdurur.",
+                    "Excel Dışa Aktarma Seçeneği",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Question);
+
+                if (result == DialogResult.Cancel) return;
+                if (result == DialogResult.Yes) onlySelected = true;
+            }
+
+            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "Excel Çalışma Kitabı|*.xlsx", FileName = fileName + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") })
+            {
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    try
+                    {
+                        using (XLWorkbook workbook = new XLWorkbook())
+                        {
+                            var worksheet = workbook.Worksheets.Add("Kullanıcılar");
+
+                            // Başlıklar
+                            int colIndex = 1;
+                            for (int i = 0; i < dgv.Columns.Count; i++)
+                            {
+                                if (dgv.Columns[i].Visible)
+                                {
+                                    var cell = worksheet.Cell(1, colIndex);
+                                    cell.Value = dgv.Columns[i].HeaderText;
+                                    cell.Style.Font.Bold = true;
+                                    cell.Style.Fill.BackgroundColor = XLColor.FromHtml("#1E293B"); // Koyu Lacivert
+                                    cell.Style.Font.FontColor = XLColor.White;
+                                    colIndex++;
+                                }
+                            }
+
+                            // Aktarılacak Satırları Belirleme
+                            List<DataGridViewRow> rowsToExport = new List<DataGridViewRow>();
+                            if (onlySelected)
+                            {
+                                foreach (DataGridViewRow row in dgv.SelectedRows)
+                                    rowsToExport.Add(row);
+
+                                rowsToExport.Reverse(); // Seçilenlerin orijinal liste sırasını korur
+                            }
+                            else
+                            {
+                                foreach (DataGridViewRow row in dgv.Rows)
+                                    rowsToExport.Add(row);
+                            }
+
+                            // Verileri Yazma
+                            int rowIndex = 2;
+                            foreach (var row in rowsToExport)
+                            {
+                                colIndex = 1;
+                                for (int j = 0; j < dgv.Columns.Count; j++)
+                                {
+                                    if (dgv.Columns[j].Visible)
+                                    {
+                                        worksheet.Cell(rowIndex, colIndex).Value = row.Cells[j].Value?.ToString() ?? "";
+                                        colIndex++;
+                                    }
+                                }
+                                rowIndex++;
+                            }
+
+                            worksheet.Columns().AdjustToContents();
+                            workbook.SaveAs(sfd.FileName);
+                        }
+
+                        MessageBox.Show("Kullanıcı listesi Excel dosyası olarak başarıyla oluşturuldu.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Excel'e aktarılırken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
+        }
+
+        private void ExportToPdf(DataGridView dgv, string fileName)
+        {
+            if (dgv.Rows.Count == 0)
+            {
+                MessageBox.Show("Aktarılacak kullanıcı bulunamadı!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // --- SEÇİLİ Mİ TÜMÜ MÜ KONTROLÜ ---
+            bool onlySelected = false;
+            if (dgv.SelectedRows.Count > 0 && dgv.SelectedRows.Count < dgv.Rows.Count)
+            {
+                DialogResult result = MessageBox.Show(
+                    "Sadece seçili olan kullanıcıları mı dışa aktarmak istersiniz?\n\n" +
+                    "• EVET: Sadece o an seçili olan kullanıcıyı/kullanıcıları aktarır.\n" +
+                    "• HAYIR: Tüm kullanıcı listesini toplu tablo olarak aktarır.\n" +
+                    "• İPTAL: İşlemi durdurur.",
+                    "PDF Dışa Aktarma Seçeneği",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Question);
+
+                if (result == DialogResult.Cancel) return;
+                if (result == DialogResult.Yes) onlySelected = true;
+            }
+
+            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "PDF Dosyası|*.pdf", FileName = fileName + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") })
+            {
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    try
+                    {
+                        int visibleColumnCount = 0;
+                        foreach (DataGridViewColumn col in dgv.Columns)
+                            if (col.Visible) visibleColumnCount++;
+
+                        PdfPTable pdfTable = new PdfPTable(visibleColumnCount);
+                        pdfTable.WidthPercentage = 100;
+
+                        string fontPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "arial.ttf");
+                        BaseFont bf = BaseFont.CreateFont(fontPath, BaseFont.IDENTITY_H, BaseFont.EMBEDDED);
+                        iTextSharp.text.Font fontTitle = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.BOLD, BaseColor.WHITE);
+                        iTextSharp.text.Font fontData = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.NORMAL);
+
+                        // Başlıklar
+                        foreach (DataGridViewColumn column in dgv.Columns)
+                        {
+                            if (column.Visible)
+                            {
+                                PdfPCell cell = new PdfPCell(new Phrase(column.HeaderText, fontTitle));
+                                cell.BackgroundColor = new BaseColor(30, 41, 59);
+                                cell.Padding = 5;
+                                pdfTable.AddCell(cell);
+                            }
+                        }
+
+                        // Aktarılacak Satırları Belirleme
+                        List<DataGridViewRow> rowsToExport = new List<DataGridViewRow>();
+                        if (onlySelected)
+                        {
+                            foreach (DataGridViewRow row in dgv.SelectedRows)
+                                rowsToExport.Add(row);
+
+                            rowsToExport.Reverse();
+                        }
+                        else
+                        {
+                            foreach (DataGridViewRow row in dgv.Rows)
+                                rowsToExport.Add(row);
+                        }
+
+                        // Verileri Yazma
+                        foreach (var row in rowsToExport)
+                        {
+                            foreach (DataGridViewCell cell in row.Cells)
+                            {
+                                if (dgv.Columns[cell.ColumnIndex].Visible)
+                                {
+                                    PdfPCell dataCell = new PdfPCell(new Phrase(cell.Value?.ToString() ?? "", fontData));
+                                    dataCell.Padding = 4;
+                                    pdfTable.AddCell(dataCell);
+                                }
+                            }
+                        }
+
+                        using (FileStream stream = new FileStream(sfd.FileName, FileMode.Create))
+                        {
+                            Document pdfDoc = new Document(PageSize.A4.Rotate(), 10f, 10f, 10f, 0f);
+                            PdfWriter.GetInstance(pdfDoc, stream);
+                            pdfDoc.Open();
+                            pdfDoc.Add(pdfTable);
+                            pdfDoc.Close();
+                            stream.Close();
+                        }
+
+                        MessageBox.Show("Kullanıcı listesi PDF dosyası olarak başarıyla oluşturuldu.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("PDF'e aktarılırken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
+        }
+
+        #endregion
     }
 }
