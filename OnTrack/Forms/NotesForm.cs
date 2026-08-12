@@ -4,9 +4,9 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
 using System.IO;
-using System.Runtime.InteropServices; 
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
-using OnTrack.Helpers; 
+using OnTrack.Helpers;
 
 namespace OnTrack
 {
@@ -68,7 +68,7 @@ namespace OnTrack
             LoadUsersToComboBox();
             LoadNotes();
             ClearDetailCard();
-        }   
+        }
         /// Sol paneldeki dikey gri kaydırma çubuğunu gizler (Tekerlekle kaydırma aktif kalır).
         private void HideLeftScrollbar()
         {
@@ -227,7 +227,7 @@ namespace OnTrack
         #endregion
 
         #region YARDIMCI METODLAR VE DETAY KARTI HİZALAMA
-      
+
         /// Sol taraftaki önizleme alanına (flpMiniPreviews) sağ üst köşesinde ÇARPI (✕) butonu olan resim ekler.       
         private void AddImageToSolPreview(string filePath)
         {
@@ -720,6 +720,10 @@ namespace OnTrack
                     cmd.Parameters.AddWithValue("@imagePath", string.IsNullOrEmpty(joinedPaths) ? (object)DBNull.Value : joinedPaths);
 
                     cmd.ExecuteNonQuery();
+
+                    // 🟢 LOG EKLENDİ: Not Ekleme
+                    Logger.WriteLog(UserSession.CurrentUserID, "Not Ekleme", $"'{txtTitle.Text.Trim()}' başlıklı yeni bir not eklendi.");
+
                     MessageBox.Show("Not başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                     btnClear_Click(null, null);
@@ -768,6 +772,11 @@ namespace OnTrack
                     cmd.Parameters.AddWithValue("@noteID", selectedNoteID);
 
                     cmd.ExecuteNonQuery();
+
+                    // 🟢 LOG EKLENDİ: Not Güncelleme
+                    string noteTitle = txtTitle != null ? txtTitle.Text.Trim() : "";
+                    Logger.WriteLog(UserSession.CurrentUserID, "Not Güncelleme", $"'{noteTitle}' başlıklı not güncellendi. (ID: {selectedNoteID})");
+
                     MessageBox.Show("Not başarıyla güncellendi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                     btnClear_Click(null, null);
@@ -796,11 +805,17 @@ namespace OnTrack
                     {
                         if (conn.State == ConnectionState.Closed) conn.Open();
 
+                        string deletedNoteTitle = txtTitle != null ? txtTitle.Text.Trim() : "Bilinmeyen Not";
+
                         string query = "DELETE FROM Notes WHERE NoteID = @noteID";
                         SqlCommand cmd = new SqlCommand(query, conn);
                         cmd.Parameters.AddWithValue("@noteID", selectedNoteID);
 
                         cmd.ExecuteNonQuery();
+
+                        // 🟢 LOG EKLENDİ: Not Silme
+                        Logger.WriteLog(UserSession.CurrentUserID, "Not Silme", $"'{deletedNoteTitle}' başlıklı not silindi. (ID: {selectedNoteID})");
+
                         MessageBox.Show("Not silindi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                         btnClear_Click(null, null);

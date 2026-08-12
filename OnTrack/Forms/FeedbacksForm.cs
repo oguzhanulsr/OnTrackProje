@@ -4,59 +4,54 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
 using System.IO;
-using System.Runtime.InteropServices; // WinAPI Scrollbar gizleme için
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using ClosedXML.Excel;
 using OnTrack;
+using OnTrack.Helpers;
 
 namespace OnTrackDB
 {
     public partial class FeedbacksForm : Form
     {
-        // WINAPI - Sol Galeri Gri Scrollbar'ını Gizleme Tanımlamaları
+        #region --- WINAPI & DEĞİŞKENLER ---
+
         [DllImport("user32.dll")]
         private static extern bool ShowScrollBar(IntPtr hWnd, int wBar, bool bShow);
         private const int SB_VERT = 1;
 
-        // Veritabanı Bağlantı 
         private string connectionString = @"Server=DESKTOP-4E1PEIC\SQLEXPRESS;Database=OnTrackDB;Trusted_Connection=True;";
-
-        // Seçilen resim yollarını hafızada tutacak liste
         private List<string> selectedImagePaths = new List<string>();
-
-        // Seçili kaydın ID'sini tutacak değişken
         private int selectedFeedbackID = 0;
 
-        // Sağ alt galeri ve Sol önizleme için dinamik paneller
         private FlowLayoutPanel flpThumbnails;
         private FlowLayoutPanel flpMiniPreviews;
 
+        #endregion
+
+        // FeedbacksForm bileşenlerini ilklendirir.
         public FeedbacksForm()
         {
             InitializeComponent();
         }
 
-        // Form Yüklendiğinde
+        // Form yüklendiğinde panelleri bağlar, olay dinleyicilerini atar ve verileri listeler.
         private void FeedbacksForm_Load(object sender, EventArgs e)
         {
-            // Sol önizleme panelini otomatik bağla
             InitMiniPreviewPanel();
 
-            // Tıklama olaylarını garantiye alıyoruz
             if (dgvFeedbacks != null)
             {
                 dgvFeedbacks.CellClick -= dgvFeedbacks_CellClick;
                 dgvFeedbacks.CellClick += dgvFeedbacks_CellClick;
             }
 
-            // Arama kutusu olayı
             if (txtSearch != null)
             {
                 txtSearch.TextChanged -= txtSearch_TextChanged;
                 txtSearch.TextChanged += txtSearch_TextChanged;
             }
 
-            // Görsellere Tıklama Olayları (Resmi Büyütmek İçin)
             if (pbPreview != null)
             {
                 pbPreview.Click -= PictureBox_Click;
@@ -71,14 +66,15 @@ namespace OnTrackDB
                 pbMiniPreview.Cursor = Cursors.Hand;
             }
 
-            InitThumbnailPanel(); // Sağ alttaki resim galerisi panelini hazırla
-            SetCurrentUserInfo(); // Oturum açan kullanıcının Ad Soyad bilgisini getir
-            ListFeedbacks();      // Listeyi doldur
-            ClearForm();          // Formu varsayılan duruma getir
+            InitThumbnailPanel();
+            SetCurrentUserInfo();
+            ListFeedbacks();
+            ClearForm();
         }
 
-        /// Resim 2'deki (Notes) tasarımı yakalamak için sol paneldeki tekli resmi gizler 
-        /// ve yerine ızgara yapılı FlowLayoutPanel'i yerleştirir.        
+        #region --- PANEL İLKLENDİRME METOTLARI ---
+
+        // Sol paneldeki tekli PictureBox'ı gizleyip yerine dinamik görsel galerisi panelini kurar.
         private void InitMiniPreviewPanel()
         {
             if (flpMiniPreviews == null)
@@ -98,7 +94,6 @@ namespace OnTrackDB
                         BackColor = Color.Transparent
                     };
 
-                    // Sol paneldeki büyük PictureBox'ı bulalım ki yerini onunla değiştirelim
                     PictureBox leftPb = null;
                     if (pnlLeft != null)
                     {
@@ -106,7 +101,6 @@ namespace OnTrackDB
                         else if (pbMiniPreview != null && pbMiniPreview.Parent == pnlLeft) leftPb = pbMiniPreview;
                     }
 
-                    // Fallback (Bulamazsa konumuna göre sol taraftakini seçer)
                     if (leftPb == null)
                     {
                         if (pbPreview != null && pbPreview.Location.X < this.Width / 2) leftPb = pbPreview;
@@ -115,7 +109,6 @@ namespace OnTrackDB
 
                     if (leftPb != null)
                     {
-                        // FlowLayoutPanel'i tam olarak sol resmin (leftPb) boyutlarına ve yerine ayarlıyoruz
                         flpMiniPreviews.Location = leftPb.Location;
                         flpMiniPreviews.Size = leftPb.Size;
                         flpMiniPreviews.Anchor = leftPb.Anchor;
@@ -130,13 +123,10 @@ namespace OnTrackDB
                         }
 
                         flpMiniPreviews.BringToFront();
-
-                        // İstemediğimiz tekli büyük resmi gizliyoruz ki yerine ızgaramız gelsin
                         leftPb.Visible = false;
                     }
                     else if (pnlLeft != null)
                     {
-                        // Resim alanı bulunamazsa manuel boyutlandırıp sol panele ekle
                         flpMiniPreviews.Location = new Point(10, 350);
                         flpMiniPreviews.Size = new Size(pnlLeft.Width - 20, 220);
                         flpMiniPreviews.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
@@ -146,7 +136,6 @@ namespace OnTrackDB
                 }
             }
 
-            // Scrollbar Gizleme Dinleyicileri
             if (flpMiniPreviews != null)
             {
                 flpMiniPreviews.ControlAdded += (s, ev) => HideLeftScrollbar();
@@ -155,7 +144,7 @@ namespace OnTrackDB
             }
         }
 
-        /// Sol paneldeki dikey gri kaydırma çubuğunu gizler.
+        // Sol resim panelinde oluşan dikey kaydırma çubuğunu WinAPI ile gizler.
         private void HideLeftScrollbar()
         {
             if (flpMiniPreviews != null && flpMiniPreviews.IsHandleCreated)
@@ -164,7 +153,7 @@ namespace OnTrackDB
             }
         }
 
-        // Sağ alttaki detay alanına çoklu resim galerisi (FlowLayoutPanel) ekler
+        // Sağ alt detay alanına çoklu resim galerisi akış panelini ekler.
         private void InitThumbnailPanel()
         {
             if (pnlRightBottom != null && flpThumbnails == null)
@@ -182,7 +171,9 @@ namespace OnTrackDB
             }
         }
 
-        #region KARE POP-UP RESİM BÜYÜTME VE MOUSE WHEEL ZOOM METODLARI
+        #endregion
+
+        #region --- GÖRSEL POP-UP & ZOOM MANTIGI ---
 
         private void PictureBox_Click(object sender, EventArgs e)
         {
@@ -192,6 +183,7 @@ namespace OnTrackDB
             }
         }
 
+        // Seçilen görseli yakınlaştırma ve sürükleme imkanı tanıyan detay penceresinde açar.
         private void ShowMaximizedImage(PictureBox pb)
         {
             if (pb == null || pb.Image == null) return;
@@ -340,15 +332,16 @@ namespace OnTrackDB
 
         #endregion
 
-        #region DİNAMİK SOL GALERİ VE HOVER ✕ ÇARPI MANTIĞI
-        /// Sol önizleme alanına resimleri 80x80 şık kareler halinde ekler.
+        #region --- DİNAMİK SOL GALERİ VE HOVER SILME BUTONU ---
+
+        // Yüklenen resmi sol panele, üzerine gelince silme butonu çıkan 80x80 kutucuk olarak ekler.
         private void AddImageToSolPreview(string filePath)
         {
             if (!File.Exists(filePath)) return;
 
             Panel itemPanel = new Panel
             {
-                Size = new Size(80, 80), // Notes modülündeki gibi boyutlandırıldı
+                Size = new Size(80, 80),
                 Margin = new Padding(4),
                 Tag = filePath,
                 BackColor = Color.FromArgb(40, 40, 40)
@@ -372,12 +365,11 @@ namespace OnTrackDB
             }
             catch { return; }
 
-            // Yuvarlak Minimalist Çarpı Butonu
             Button btnRemove = new Button
             {
                 Text = "✕",
                 Size = new Size(20, 20),
-                Location = new Point(58, 2), // Köşeye şık bir şekilde oturtuldu
+                Location = new Point(58, 2),
                 BackColor = Color.FromArgb(220, 53, 69),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
@@ -391,7 +383,6 @@ namespace OnTrackDB
             gp.AddEllipse(0, 0, btnRemove.Width, btnRemove.Height);
             btnRemove.Region = new Region(gp);
 
-            // HOVER MANTIĞI
             void ShowRemoveButton(object s, EventArgs e) => btnRemove.Visible = true;
             void HideRemoveButton(object s, EventArgs e)
             {
@@ -410,10 +401,7 @@ namespace OnTrackDB
             pbMini.MouseLeave += HideRemoveButton;
             btnRemove.MouseLeave += HideRemoveButton;
 
-            pbMini.Click += (s, e) =>
-            {
-                ShowMaximizedImage(pbMini);
-            };
+            pbMini.Click += (s, e) => ShowMaximizedImage(pbMini);
 
             btnRemove.Click += (s, e) =>
             {
@@ -449,6 +437,9 @@ namespace OnTrackDB
 
         #endregion
 
+        #region --- VERİTABANI & CRUD İŞLEMLERİ ---
+
+        // Aktif oturum açan kullanıcının tam adını veritabanından çekip alana yazar.
         private void SetCurrentUserInfo()
         {
             if (txtCreatedBy == null) return;
@@ -491,7 +482,7 @@ namespace OnTrackDB
             txtCreatedBy.ReadOnly = true;
         }
 
-        // 1. GERİ BİLDİRİMLERİ LİSTELEME
+        // Veritabanındaki geri bildirim verilerini arama filtresine göre tabloya yükler.
         private void ListFeedbacks(string searchKey = "")
         {
             using (SqlConnection conn = new SqlConnection(connectionString))
@@ -544,7 +535,7 @@ namespace OnTrackDB
             }
         }
 
-        // 2. KAYDET BUTONU
+        // Yeni geri bildirim kaydını ve seçilen görselleri veritabanına ekler.
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtTitle.Text) || cmbType.SelectedIndex == -1)
@@ -580,6 +571,8 @@ namespace OnTrackDB
 
                     SaveImagesToDatabase(newFeedbackID, selectedImagePaths, conn);
 
+                    Logger.WriteLog(UserSession.CurrentUserID, "Geri Bildirim Ekleme", $"'{txtTitle.Text.Trim()}' başlıklı yeni geri bildirim oluşturuldu. (ID: {newFeedbackID})");
+
                     MessageBox.Show("Yeni geri bildirim ve görseller başarıyla eklendi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                     ListFeedbacks();
@@ -592,7 +585,7 @@ namespace OnTrackDB
             }
         }
 
-        // 3. GÜNCELLE BUTONU
+        // Seçilen geri bildirimin metin verilerini ve bağlı görsellerini günceller.
         private void btnUpdate_Click(object sender, EventArgs e)
         {
             if (selectedFeedbackID == 0)
@@ -635,6 +628,8 @@ namespace OnTrackDB
 
                     SaveImagesToDatabase(selectedFeedbackID, selectedImagePaths, conn);
 
+                    Logger.WriteLog(UserSession.CurrentUserID, "Geri Bildirim Güncelleme", $"ID'si {selectedFeedbackID} olan geri bildirim güncellendi. Başlık: '{txtTitle.Text.Trim()}'");
+
                     MessageBox.Show("Seçili kayıt ve görseller başarıyla güncellendi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                     ListFeedbacks();
@@ -647,7 +642,7 @@ namespace OnTrackDB
             }
         }
 
-        // 4. SİL BUTONU
+        // Seçilen geri bildirimi ve veritabanındaki ona bağlı tüm görselleri siler.
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (selectedFeedbackID == 0)
@@ -675,6 +670,9 @@ namespace OnTrackDB
                         cmd.Parameters.AddWithValue("@ID", selectedFeedbackID);
 
                         cmd.ExecuteNonQuery();
+
+                        Logger.WriteLog(UserSession.CurrentUserID, "Geri Bildirim Silme", $"ID'si {selectedFeedbackID} olan geri bildirim ve bağlı tüm görseller silindi.");
+
                         MessageBox.Show("Kayıt veritabanından silindi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                         ListFeedbacks();
@@ -688,13 +686,9 @@ namespace OnTrackDB
             }
         }
 
-        // 5. TEMİZLE BUTONU
-        private void btnClear_Click(object sender, EventArgs e)
-        {
-            ClearForm();
-        }
+        private void btnClear_Click(object sender, EventArgs e) => ClearForm();
 
-        // 6. GÖRSEL SEÇ BUTONU
+        // Kullanıcının bilgisayardan tekli veya çoklu resim seçmesine olanak tanır.
         private void btnSelectImage_Click(object sender, EventArgs e)
         {
             using (OpenFileDialog ofd = new OpenFileDialog())
@@ -728,7 +722,7 @@ namespace OnTrackDB
             }
         }
 
-        // 7. TABLODAN SATIR SEÇİLDİĞİNDE
+        // Tablodan bir satıra tıklandığında kaydın detaylarını ve görsellerini ekrana yükler.
         private void dgvFeedbacks_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0 && e.RowIndex < dgvFeedbacks.Rows.Count)
@@ -790,6 +784,7 @@ namespace OnTrackDB
             }
         }
 
+        // Seçilen geri bildirime ait tüm resim yollarını veritabanından çekip galeriye doldurur.
         private void LoadFeedbackImages(int feedbackID)
         {
             ClearImagePreviews();
@@ -838,7 +833,6 @@ namespace OnTrackDB
                             AddImageToSolPreview(imgPath);
                         }
 
-                        // Önizleme sadece sağdaki panele gönderiliyor, sol paneldeki büyük resmi kapattık!
                         LoadImageToPictureBox(pbPreview, selectedImagePaths[0]);
                         LoadImageToPictureBox(pbMiniPreview, selectedImagePaths[0]);
 
@@ -888,6 +882,7 @@ namespace OnTrackDB
             }
         }
 
+        // Dosya kilitlenmesini önlemek için resmi bellek akışı üzerinden PictureBox'a yükler.
         private void LoadImageToPictureBox(PictureBox pb, string path)
         {
             if (pb == null || !File.Exists(path)) return;
@@ -905,6 +900,7 @@ namespace OnTrackDB
             }
         }
 
+        // Seçilen görsellerin dosya yollarını veritabanındaki resim tablosuna kaydeder.
         private void SaveImagesToDatabase(int feedbackID, List<string> imagePaths, SqlConnection conn)
         {
             foreach (string path in imagePaths)
@@ -919,15 +915,13 @@ namespace OnTrackDB
             }
         }
 
-        // 8. ANLIK ARAMA YAPMA
-        private void txtSearch_TextChanged(object sender, EventArgs e)
-        {
-            ListFeedbacks(txtSearch.Text.Trim());
-        }
+        private void txtSearch_TextChanged(object sender, EventArgs e) => ListFeedbacks(txtSearch.Text.Trim());
 
-        #region DIŞA AKTAR (EXCEL & PDF) METOTLARI
+        #endregion
 
-        // --- EXCEL ANA BUTON VE YARDIMCI METOTLARI ---
+        #region --- EXCEL DIŞA AKTARIM İŞLEMLERİ ---
+
+        // Kullanıcı tercihine göre tüm verileri veya sadece seçili kaydı Excel'e aktarır.
         private void btnExportExcel_Click(object sender, EventArgs e)
         {
             try
@@ -938,7 +932,6 @@ namespace OnTrackDB
                     return;
                 }
 
-                // Kullanıcıya PDF ile aynı Seçim Sorusu Soruluyor
                 DialogResult dialog = MessageBox.Show(
                     "Excel Rapor Türünü Seçin:\n\n" +
                     "• EVET: Tüm geri bildirim listesini toplu Excel tablosu olarak aktarır.\n" +
@@ -965,6 +958,7 @@ namespace OnTrackDB
             }
         }
 
+        // Tablodaki tüm geri bildirim listesini biçimlendirilmiş Excel dosyası olarak kaydeder.
         private void ExportAllFeedbacksToExcel()
         {
             using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "Excel Çalışma Kitabı|*.xlsx", FileName = "Geri_Bildirimler_Tüm_Rapor.xlsx" })
@@ -1026,6 +1020,7 @@ namespace OnTrackDB
             }
         }
 
+        // Sadece seçili olan tek geri bildirimi Excel dosyası olarak kaydeder.
         private void ExportSingleFeedbackToExcel()
         {
             if (dgvFeedbacks.CurrentRow == null || dgvFeedbacks.CurrentRow.IsNewRow)
@@ -1093,7 +1088,11 @@ namespace OnTrackDB
             }
         }
 
-        // --- PDF ANA BUTON VE YARDIMCI METOTLARI ---
+        #endregion
+
+        #region --- PDF DIŞA AKTARIM İŞLEMLERİ ---
+
+        // Kullanıcı tercihine göre toplu veya tekli PDF raporlama sürecini başlatır.
         private void btnExportPdf_Click(object sender, EventArgs e)
         {
             try
@@ -1104,7 +1103,6 @@ namespace OnTrackDB
                     return;
                 }
 
-                // 1. Kullanıcıya Seçim Sor
                 DialogResult dialog = MessageBox.Show(
                     "PDF Rapor Türünü Seçin:\n\n" +
                     "• EVET: Tüm geri bildirim listesini toplu tablo olarak aktarır.\n" +
@@ -1116,12 +1114,10 @@ namespace OnTrackDB
 
                 if (dialog == DialogResult.Cancel) return;
 
-                // --- SEÇENEK 1: TÜM LİSTEYİ DIŞA AKTAR (EVET) ---
                 if (dialog == DialogResult.Yes)
                 {
                     ExportAllFeedbacksToPdf();
                 }
-                // --- SEÇENEK 2: SADECE SEÇİLİ KAYDI DIŞA AKTAR (HAYIR) ---
                 else if (dialog == DialogResult.No)
                 {
                     ExportSingleFeedbackToPdf();
@@ -1133,7 +1129,7 @@ namespace OnTrackDB
             }
         }
 
-        // TÜM LİSTEYİ TOPLU PDF YAPMA
+        // Tüm geri bildirim listesini ve görsellerini yatay A4 PDF formatında kaydeder.
         private void ExportAllFeedbacksToPdf()
         {
             using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "PDF Dosyası|*.pdf", FileName = "Geri_Bildirimler_Tüm_Rapor.pdf" })
@@ -1148,7 +1144,6 @@ namespace OnTrackDB
                     iTextSharp.text.Font cellFont = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.BLACK);
                     iTextSharp.text.Font smallNoteFont = new iTextSharp.text.Font(bf, 7, iTextSharp.text.Font.ITALIC, iTextSharp.text.BaseColor.GRAY);
 
-                    // Yatay A4 (Landscape)
                     iTextSharp.text.Document pdfDoc = new iTextSharp.text.Document(iTextSharp.text.PageSize.A4.Rotate(), 15f, 15f, 20f, 20f);
 
                     using (FileStream stream = new FileStream(sfd.FileName, FileMode.Create))
@@ -1169,11 +1164,9 @@ namespace OnTrackDB
                         iTextSharp.text.pdf.PdfPTable pdfTable = new iTextSharp.text.pdf.PdfPTable(visibleColumnCount + 1);
                         pdfTable.WidthPercentage = 100;
 
-                        // Sütun Oranları (Başlık, Tür, Durum, Açıklama, Ekleyen, Tarih, Görseller)
                         float[] widths = new float[] { 14f, 7f, 8f, 32f, 12f, 12f, 15f };
                         pdfTable.SetWidths(widths);
 
-                        // Tablo Başlıkları
                         foreach (DataGridViewColumn col in dgvFeedbacks.Columns)
                         {
                             if (col.Visible)
@@ -1231,7 +1224,6 @@ namespace OnTrackDB
                                         }
                                     }
 
-                                    // Max 6 Görsel Gösterimi (Taşmayı Önler)
                                     if (imagePaths.Count > 0)
                                     {
                                         int maxAllowed = 6;
@@ -1305,7 +1297,7 @@ namespace OnTrackDB
             }
         }
 
-        // SADECE SEÇİLİ TEK KAYDI PDF YAPMA
+        // Seçili tek geri bildirimin detaylarını ve ekran görüntülerini PDF raporuna dönüştürür.
         private void ExportSingleFeedbackToPdf()
         {
             if (dgvFeedbacks.CurrentRow == null || dgvFeedbacks.CurrentRow.IsNewRow)
@@ -1316,7 +1308,6 @@ namespace OnTrackDB
 
             DataGridViewRow row = dgvFeedbacks.CurrentRow;
 
-            // Sütun değerlerini güvenli alma fonksiyonu (Sıra kaymasını önler)
             string GetCellValue(string columnName, int fallbackIndex)
             {
                 if (dgvFeedbacks.Columns.Contains(columnName) && row.Cells[columnName].Value != null)
@@ -1345,20 +1336,17 @@ namespace OnTrackDB
                     string fontPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "arial.ttf");
                     iTextSharp.text.pdf.BaseFont bf = iTextSharp.text.pdf.BaseFont.CreateFont(fontPath, iTextSharp.text.pdf.BaseFont.IDENTITY_H, iTextSharp.text.pdf.BaseFont.EMBEDDED);
 
-                    // Renk Paleti (Modern Kurumsal)
-                    iTextSharp.text.BaseColor primaryColor = new iTextSharp.text.BaseColor(34, 49, 63);   // Koyu Lacivert/Gri
-                    iTextSharp.text.BaseColor accentColor = new iTextSharp.text.BaseColor(52, 152, 219);  // Mavi Accent
-                    iTextSharp.text.BaseColor bgColor = new iTextSharp.text.BaseColor(248, 249, 250);     // Açık Gri Arka Plan
-                    iTextSharp.text.BaseColor borderColor = new iTextSharp.text.BaseColor(226, 232, 240); // İnce Yumuşak Çizgi
+                    iTextSharp.text.BaseColor primaryColor = new iTextSharp.text.BaseColor(34, 49, 63);
+                    iTextSharp.text.BaseColor accentColor = new iTextSharp.text.BaseColor(52, 152, 219);
+                    iTextSharp.text.BaseColor bgColor = new iTextSharp.text.BaseColor(248, 249, 250);
+                    iTextSharp.text.BaseColor borderColor = new iTextSharp.text.BaseColor(226, 232, 240);
 
-                    // Fontlar
                     iTextSharp.text.Font titleFont = new iTextSharp.text.Font(bf, 18, iTextSharp.text.Font.BOLD, primaryColor);
                     iTextSharp.text.Font subTitleFont = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.GRAY);
                     iTextSharp.text.Font sectionFont = new iTextSharp.text.Font(bf, 11, iTextSharp.text.Font.BOLD, primaryColor);
                     iTextSharp.text.Font labelFont = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.BOLD, new iTextSharp.text.BaseColor(100, 110, 120));
                     iTextSharp.text.Font valueFont = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.BLACK);
 
-                    // Document Tanımı (Sayfa Kenar Boşlukları Derli Toplu)
                     iTextSharp.text.Document pdfDoc = new iTextSharp.text.Document(iTextSharp.text.PageSize.A4, 36f, 36f, 36f, 36f);
 
                     using (FileStream stream = new FileStream(sfd.FileName, FileMode.Create))
@@ -1366,7 +1354,6 @@ namespace OnTrackDB
                         iTextSharp.text.pdf.PdfWriter.GetInstance(pdfDoc, stream);
                         pdfDoc.Open();
 
-                        // 1. BAŞLIK BÖLÜMÜ (Modern Başlık Şeridi)
                         iTextSharp.text.pdf.PdfPTable headerTable = new iTextSharp.text.pdf.PdfPTable(1);
                         headerTable.WidthPercentage = 100;
 
@@ -1384,8 +1371,7 @@ namespace OnTrackDB
 
                         pdfDoc.Add(new iTextSharp.text.Paragraph("\n"));
 
-                        // 2. DETAY BİLGİLERİ TABLOSU (Çerçevesiz, Temiz Kart Düzeni)
-                        iTextSharp.text.pdf.PdfPTable infoTable = new iTextSharp.text.pdf.PdfPTable(4); // 4 Sütunlu Yan Yan Düzen
+                        iTextSharp.text.pdf.PdfPTable infoTable = new iTextSharp.text.pdf.PdfPTable(4);
                         infoTable.WidthPercentage = 100;
                         infoTable.SetWidths(new float[] { 20f, 30f, 20f, 30f });
 
@@ -1416,7 +1402,6 @@ namespace OnTrackDB
                         pdfDoc.Add(infoTable);
                         pdfDoc.Add(new iTextSharp.text.Paragraph("\n"));
 
-                        // 3. AÇIKLAMA BÖLÜMÜ (Modern Kart Yapısı)
                         pdfDoc.Add(new iTextSharp.text.Paragraph("AÇIKLAMA & DETAYLAR", sectionFont));
                         pdfDoc.Add(new iTextSharp.text.Paragraph(" "));
 
@@ -1433,7 +1418,6 @@ namespace OnTrackDB
                         pdfDoc.Add(descTable);
                         pdfDoc.Add(new iTextSharp.text.Paragraph("\n"));
 
-                        // 4. RESİMLERİ ÇEKME VE GÖRSEL GALERİ
                         List<string> imagePaths = new List<string>();
                         if (feedbackId > 0)
                         {
@@ -1469,8 +1453,6 @@ namespace OnTrackDB
                                 try
                                 {
                                     iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(imgPath);
-
-                                    // En-Boy Oranını (Aspect Ratio) Koru
                                     img.ScaleToFit(240f, 160f);
                                     img.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
 
@@ -1508,7 +1490,9 @@ namespace OnTrackDB
 
         #endregion
 
-        // FORMU SIFIRLAMA YARDIMCI METODU
+        #region --- TEMİZLEME YARDIMCI METOTLARI ---
+
+        // Formdaki tüm metin kutularını, seçili ID'yi ve resim önizlemelerini sıfırlar.
         private void ClearForm()
         {
             selectedFeedbackID = 0;
@@ -1527,6 +1511,7 @@ namespace OnTrackDB
             if (txtDetailDescription != null) txtDetailDescription.Clear();
         }
 
+        // Önizleme panellerindeki resim nesnelerini hafızadan temizleyerek serbest bırakır.
         private void ClearImagePreviews()
         {
             if (pbPreview != null && pbPreview.Image != null)
@@ -1553,6 +1538,11 @@ namespace OnTrackDB
                 flpMiniPreviews.Controls.Clear();
             }
         }
+
+        #endregion
+
+        #region --- BOŞ OLUŞTURULAN EVENT HANDLER'LAR ---
+
         private void dgvFeedbacks_CellContentClick(object sender, DataGridViewCellEventArgs e) { }
         private void txtCreatedBy_TextChanged(object sender, EventArgs e) { }
         private void guna2Panel2_Paint(object sender, PaintEventArgs e) { }
@@ -1560,5 +1550,7 @@ namespace OnTrackDB
         private void pnlLeft_Paint(object sender, PaintEventArgs e) { }
         private void pnlLeft_Paint_1(object sender, PaintEventArgs e) { }
         private void pnlLeft_Paint_2(object sender, PaintEventArgs e) { }
+
+        #endregion
     }
 }

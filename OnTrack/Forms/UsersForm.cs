@@ -147,6 +147,9 @@ namespace OnTrack.Forms
                         GrantAllPermissionsToUser(newUserId);
                     }
 
+                    // 🟢 LOG EKLENDİ: Kullanıcı Ekleme
+                    Logger.WriteLog(UserSession.CurrentUserID, "Kullanıcı Ekleme", $"'{txtUsername.Text.Trim()}' kullanıcı adlı yeni hesap oluşturuldu. (ID: {newUserId})");
+
                     MessageBox.Show("Kullanıcı başarıyla oluşturuldu.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     LoadUsers();
                     ClearForm();
@@ -202,6 +205,9 @@ namespace OnTrack.Forms
                     {
                         SetDefaultPermissionsForUser(selectedUserId);
                     }
+
+                    // 🟢 LOG EKLENDİ: Kullanıcı Güncelleme
+                    Logger.WriteLog(UserSession.CurrentUserID, "Kullanıcı Güncelleme", $"ID'si {selectedUserId} olan kullanıcı bilgileri ve yetkileri güncellendi. (Kullanıcı Adı: {txtUsername.Text.Trim()})");
 
                     MessageBox.Show("Kullanıcı bilgileri ve yetkileri başarıyla güncellendi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     LoadUsers();
@@ -303,6 +309,10 @@ namespace OnTrack.Forms
                     SqlParameter[] parameters = { new SqlParameter("@UserId", selectedUserId) };
 
                     DbHelper.ExecuteNonQuery(query, parameters);
+
+                    // 🟢 LOG EKLENDİ: Kullanıcı Silme
+                    Logger.WriteLog(UserSession.CurrentUserID, "Kullanıcı Silme", $"ID'si {selectedUserId} olan kullanıcı ve tüm bağlı izin kayıtları silindi.");
+
                     MessageBox.Show("Kullanıcı silindi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     LoadUsers();
                     ClearForm();
@@ -377,21 +387,20 @@ namespace OnTrack.Forms
                 return;
             }
 
-            // --- SEÇİLİ Mİ TÜMÜ MÜ KONTROLÜ ---
+            //  EVET = Tüm Liste, HAYIR = Seçili Kayıt
             bool onlySelected = false;
             if (dgv.SelectedRows.Count > 0 && dgv.SelectedRows.Count < dgv.Rows.Count)
             {
                 DialogResult result = MessageBox.Show(
-                    "Sadece seçili olan kullanıcıları mı dışa aktarmak istersiniz?\n\n" +
-                    "• EVET: Sadece o an seçili olan kullanıcıyı/kullanıcıları aktarır.\n" +
-                    "• HAYIR: Tüm kullanıcı listesini toplu tablo olarak aktarır.\n" +
-                    "• İPTAL: İşlemi durdurur.",
+                    "Excel Rapor Türünü Seçin:\n\n" +
+                    "• EVET: Tüm kullanıcı listesini toplu tablo olarak aktarır.\n" +
+                    "• HAYIR: Seçili olan kullanıcının detaylı raporunu aktarır.\n",
                     "Excel Dışa Aktarma Seçeneği",
                     MessageBoxButtons.YesNoCancel,
                     MessageBoxIcon.Question);
 
                 if (result == DialogResult.Cancel) return;
-                if (result == DialogResult.Yes) onlySelected = true;
+                if (result == DialogResult.No) onlySelected = true; // HAYIR seçilirse sadece seçiliyi aktar
             }
 
             using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "Excel Çalışma Kitabı|*.xlsx", FileName = fileName + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") })
@@ -426,7 +435,7 @@ namespace OnTrack.Forms
                                 foreach (DataGridViewRow row in dgv.SelectedRows)
                                     rowsToExport.Add(row);
 
-                                rowsToExport.Reverse(); // Seçilenlerin orijinal liste sırasını korur
+                                rowsToExport.Reverse(); // Seçim sırasını düzeltme
                             }
                             else
                             {
@@ -472,21 +481,20 @@ namespace OnTrack.Forms
                 return;
             }
 
-            // --- SEÇİLİ Mİ TÜMÜ MÜ KONTROLÜ ---
+            // EVET = Tüm Liste, HAYIR = Seçili Kayıt
             bool onlySelected = false;
             if (dgv.SelectedRows.Count > 0 && dgv.SelectedRows.Count < dgv.Rows.Count)
             {
                 DialogResult result = MessageBox.Show(
-                    "Sadece seçili olan kullanıcıları mı dışa aktarmak istersiniz?\n\n" +
-                    "• EVET: Sadece o an seçili olan kullanıcıyı/kullanıcıları aktarır.\n" +
-                    "• HAYIR: Tüm kullanıcı listesini toplu tablo olarak aktarır.\n" +
-                    "• İPTAL: İşlemi durdurur.",
+                    "PDF Rapor Türünü Seçin:\n\n" +
+                    "• EVET: Tüm kullanıcı listesini toplu tablo olarak aktarır.\n" +
+                    "• HAYIR: Seçili olan kullanıcının detaylı raporunu aktarır.\n",
                     "PDF Dışa Aktarma Seçeneği",
                     MessageBoxButtons.YesNoCancel,
                     MessageBoxIcon.Question);
 
                 if (result == DialogResult.Cancel) return;
-                if (result == DialogResult.Yes) onlySelected = true;
+                if (result == DialogResult.No) onlySelected = true; // HAYIR seçilirse sadece seçiliyi aktar
             }
 
             using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "PDF Dosyası|*.pdf", FileName = fileName + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") })

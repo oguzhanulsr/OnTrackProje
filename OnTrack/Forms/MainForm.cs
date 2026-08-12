@@ -9,60 +9,72 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using OnTrack.Helpers; // DbHelper ve UserSession erişimi için
+using OnTrack.Helpers;
 
 namespace OnTrack.Forms
 {
     public partial class MainForm : Form
     {
         private string connectionString = @"Server=DESKTOP-4E1PEIC\SQLEXPRESS;Database=OnTrackDB;Trusted_Connection=True;";
-
-        // Global Hatırlatıcı Timer'ı
         private System.Windows.Forms.Timer reminderTimer;
 
+        /// <summary>
+        /// Main form bileşenlerini ilklendirir, pencere kapatma butonunu ekler ve hatırlatıcı sistemini başlatır.
+        /// </summary>
         public MainForm()
         {
             InitializeComponent();
 
             btnDashboard.Checked = true;
 
-            // Kapatma butonunu oluşturup ekliyoruz
-            Guna.UI2.WinForms.Guna2ControlBox btnClose = new Guna.UI2.WinForms.Guna2ControlBox();
-            btnClose.ControlBoxType = Guna.UI2.WinForms.Enums.ControlBoxType.CloseBox;
-            btnClose.Dock = DockStyle.Right;
+            Guna.UI2.WinForms.Guna2ControlBox btnClose = new Guna.UI2.WinForms.Guna2ControlBox
+            {
+                ControlBoxType = Guna.UI2.WinForms.Enums.ControlBoxType.CloseBox,
+                Dock = DockStyle.Right
+            };
 
             guna2Panel2.Controls.Add(btnClose);
 
             this.WindowState = FormWindowState.Maximized;
 
-            // Arka planda çalışacak Hatırlatıcı Servisini Başlat
             InitReminderSystem();
         }
 
+        /// <summary>
+        /// Form ilk yüklendiğinde kullanıcı yetkilerini kontrol eder ve varsayılan olarak Dashboard sayfasını açar.
+        /// </summary>
         private void MainForm_Load(object sender, EventArgs e)
         {
-            // 1. Giriş yapan kullanıcının dinamik yetkilerini veritabanından çek ve menüyü ayarla
             ApplyUserPermissions();
-
-            // 2. İlk açılışta Dashboard'ı yükle
             LoadFormIntoPanel(new DashboardForm());
         }
 
         #region --- GLOBAL HATIRLATICI SİSTEMİ ---
 
+        /// <summary>
+        /// Arka planda periyodik kontrol yapacak zamanlayıcıyı (Timer) başlatır.
+        /// </summary>
         private void InitReminderSystem()
         {
-            reminderTimer = new System.Windows.Forms.Timer();
-            reminderTimer.Interval = 10000; // 10 saniyede bir kontrol et
+            reminderTimer = new System.Windows.Forms.Timer
+            {
+                Interval = 10000 // 10 saniye
+            };
             reminderTimer.Tick += ReminderTimer_Tick;
             reminderTimer.Start();
         }
 
+        /// <summary>
+        /// Timer her tetiklendiğinde bekleyen hatırlatmaları denetler.
+        /// </summary>
         private void ReminderTimer_Tick(object sender, EventArgs e)
         {
             CheckPendingReminders();
         }
 
+        /// <summary>
+        /// Veritabanından zamanı geçmiş ve tamamlanmamış hatırlatmaları çekerek kullanıcıya bildirir.
+        /// </summary>
         private void CheckPendingReminders()
         {
             if (UserSession.CurrentUserID <= 0) return;
@@ -74,7 +86,6 @@ namespace OnTrack.Forms
                     if (conn.State == ConnectionState.Closed)
                         conn.Open();
 
-                    // Hatırlatma tarihi geçmiş/gelmiş ve henüz tamamlanmamış kayıtları çek
                     string query = @"
                         SELECT ReminderID, Title, Note 
                         FROM Reminders 
@@ -94,10 +105,7 @@ namespace OnTrack.Forms
                                 string title = reader["Title"]?.ToString() ?? "Hatırlatma";
                                 string note = reader["Note"]?.ToString() ?? "";
 
-                                // 1. Bildirimi ekranda göster (Kullanıcı 'Tamam' butonuna basana kadar alt satıra geçmez)
                                 ShowNotification(title, note);
-
-                                // 2. Kullanıcı 'Tamam'a bastıktan hemen sonra veritabanında Tamamlandı (IsCompleted = 1) yap
                                 MarkAsCompleted(reminderId);
                             }
                         }
@@ -106,10 +114,13 @@ namespace OnTrack.Forms
             }
             catch
             {
-                // Arka plan işleminin uygulamayı kilitlemesini önlemek için
+                // Arka plan işlemi çökmesini önlemek için hata yutulur.
             }
         }
 
+        /// <summary>
+        /// Hatırlatıcı bildirimini kullanıcıya mesaj kutusu olarak gösterir.
+        /// </summary>
         private void ShowNotification(string title, string note)
         {
             MessageBox.Show(
@@ -120,6 +131,9 @@ namespace OnTrack.Forms
             );
         }
 
+        /// <summary>
+        /// Gösterilen hatırlatmanın veritabanındaki durumunu 'Tamamlandı' olarak günceller.
+        /// </summary>
         private void MarkAsCompleted(int reminderId)
         {
             try
@@ -129,7 +143,6 @@ namespace OnTrack.Forms
                     if (conn.State == ConnectionState.Closed)
                         conn.Open();
 
-                    // Tamamlandı durumunu 1 yapıyoruz
                     string updateQuery = "UPDATE Reminders SET IsCompleted = 1, IsNotified = 1 WHERE ReminderID = @id";
                     using (SqlCommand cmd = new SqlCommand(updateQuery, conn))
                     {
@@ -144,16 +157,16 @@ namespace OnTrack.Forms
         #endregion
 
         /// <summary>
-        /// Giriş yapan kullanıcının veritabanındaki izinlerine (UserPermissions) göre 
-        /// sol menü butonlarını gösterir/gizler ve hizalar.
+        /// Oturum açan kullanıcının yetki durumuna göre sol menüdeki butonların görünürlüğünü ayarlar.
         /// </summary>
         private void ApplyUserPermissions()
         {
-            // 1. Admin Kontrolü (UserId == 1 VEYA RoleID == 1 ise BÜTÜN MENÜLER AÇIK)
+            // 1. Admin yetkisi
             if (UserSession.CurrentUserID == 1 || UserSession.CurrentRoleID == 1)
             {
                 btnUsers.Visible = true;
                 btnPermissions.Visible = true;
+                btnLogs.Visible = true;
                 btnFeedbacks.Visible = true;
                 btnNotes.Visible = true;
                 btnReminders.Visible = true;
@@ -161,14 +174,15 @@ namespace OnTrack.Forms
                 return;
             }
 
-            // 2. Normal Kullanıcılar İçin Varsayılan Görünürlük Ayarları
+            // 2. Varsayılan menü durumları
             btnFeedbacks.Visible = true;
             btnNotes.Visible = true;
             btnReminders.Visible = true;
             btnUsers.Visible = false;
             btnPermissions.Visible = false;
+            btnLogs.Visible = false;
 
-            // 3. Veritabanından İzin Kayıtlarını Oku
+            // 3. Veritabanı izin kontrolü
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
                 try
@@ -189,6 +203,8 @@ namespace OnTrack.Forms
                                 btnUsers.Visible = canAccess;
                             else if (moduleName.Contains("Rol") || moduleName.Contains("Yetki"))
                                 btnPermissions.Visible = canAccess;
+                            else if (moduleName.Contains("Log") || moduleName.Contains("Sistem"))
+                                btnLogs.Visible = canAccess;
                             else if (moduleName.Contains("Geri Bildirim"))
                                 btnFeedbacks.Visible = canAccess;
                             else if (moduleName.Contains("Not"))
@@ -204,32 +220,44 @@ namespace OnTrack.Forms
                 }
             }
 
-            // 4. Düzeni Hizala
+            // 4. Menü butonlarını dikeyde sırala
             AdjustMenuLayout();
         }
 
+        /// <summary>
+        /// Sadece görünür durumdaki menü butonlarını dikey eksende hizalar.
+        /// </summary>
         private void AdjustMenuLayout()
         {
-            int startY = 120; // Butonların başlangıç yüksekliği
-            int spacing = 10; // Butonlar arası boşluk (px)
+            int startY = 120;
+            int spacing = 10;
 
             Guna.UI2.WinForms.Guna2Button[] buttons = {
-        btnDashboard, btnFeedbacks, btnNotes, btnReminders,
-        btnUsers, btnPermissions, btnChangePassword
-    };
+                btnDashboard,
+                btnFeedbacks,
+                btnNotes,
+                btnReminders,
+                btnUsers,
+                btnPermissions,
+                btnLogs,
+                btnChangePassword
+            };
 
             foreach (var btn in buttons)
             {
-                if (btn.Visible)
+                if (btn != null && btn.Visible)
                 {
                     btn.Location = new System.Drawing.Point(15, startY);
                     startY += btn.Height + spacing;
                 }
             }
 
-            // Çıkış butonunu her zaman ekranın en altına hizala
             btnLogOut.Location = new System.Drawing.Point(15, guna2Panel1.Height - btnLogOut.Height - 25);
         }
+
+        /// <summary>
+        /// Form kapatılırken kullanıcı onayını alır ve Timer gibi arka plan kaynaklarını serbest bırakır.
+        /// </summary>
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             DialogResult result = MessageBox.Show(
@@ -256,12 +284,14 @@ namespace OnTrack.Forms
             this.WindowState = FormWindowState.Maximized;
         }
 
-        // Sağ taraftaki panele (guna2Panel3) dinamik olarak Form yükleyen metod
+        /// <summary>
+        /// Belirtilen alt formu temizleyerek orta panel içerisine yükler.
+        /// </summary>
+        /// <param name="childForm">Panelde açılacak alt form</param>
         private void LoadFormIntoPanel(Form childForm)
         {
             try
             {
-                // 1. Önceki formları temizle ve bellekten düşür
                 if (guna2Panel3.Controls.Count > 0)
                 {
                     foreach (Control c in guna2Panel3.Controls)
@@ -275,12 +305,10 @@ namespace OnTrack.Forms
                     guna2Panel3.Controls.Clear();
                 }
 
-                // 2. Yeni formu panele girmeye hazırla
                 childForm.TopLevel = false;
                 childForm.FormBorderStyle = FormBorderStyle.None;
                 childForm.Dock = DockStyle.Fill;
 
-                // 3. Panele ekle ve ön plana çıkar
                 guna2Panel3.Controls.Add(childForm);
                 guna2Panel3.Tag = childForm;
 
@@ -294,43 +322,45 @@ namespace OnTrack.Forms
             }
         }
 
-        // --- MENÜ BUTON TIKLAMA OLAYLARI ---
+        #region --- MENÜ BUTON OLAYLARI ---
 
         private void btnDashboard_Click(object sender, EventArgs e)
-        {
-            LoadFormIntoPanel(new DashboardForm());
+        { 
+            LoadFormIntoPanel(new DashboardForm()); 
         }
-
         private void btnFeedbacks_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new FeedbacksForm());
-        }
-
+        }   
+           
         private void btnNotes_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new NotesForm());
         }
-
         private void btnReminders_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new RemindersForm());
         }
-
         private void btnUsers_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new UsersForm());
         }
-
         private void btnPermissions_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new PermissionsForm());
         }
-
+        private void btnLogs_Click(object sender, EventArgs e)
+        {
+            LoadFormIntoPanel(new LogsForm());
+        }
         private void btnChangePassword_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new ChangePasswordForm());
         }
 
+       
+        //Oturumu kapatır, kullanıcı verilerini temizler ve giriş ekranını açar.
+        
         private void btnLogOut_Click(object sender, EventArgs e)
         {
             DialogResult result = MessageBox.Show(
@@ -342,10 +372,7 @@ namespace OnTrack.Forms
 
             if (result == DialogResult.Yes)
             {
-                if (reminderTimer != null)
-                {
-                    reminderTimer.Stop();
-                }
+                reminderTimer?.Stop();
 
                 UserSession.CurrentUserID = 0;
                 UserSession.CurrentUsername = null;
@@ -358,8 +385,6 @@ namespace OnTrack.Forms
             }
         }
 
-        private void guna2Panel2_Paint(object sender, PaintEventArgs e)
-        {
-        }
+        #endregion
     }
 }

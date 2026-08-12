@@ -11,6 +11,7 @@ namespace OnTrack.Forms
 {
     public partial class LoginForm : Form
     {
+        // Form başlatıldığında bileşenleri yükler ve özelleştirilmiş kapatma butonunu ekler.
         public LoginForm()
         {
             InitializeComponent();
@@ -31,9 +32,9 @@ namespace OnTrack.Forms
             btnClose.BringToFront();
         }
 
+        // Form ilk açıldığında çalışır; eğer önceden "Beni Hatırla" seçildiyse kayıtlı bilgileri çözer ve kutulara doldurur.
         private void LoginForm_Load(object sender, EventArgs e)
         {
-            // Kayıtlı "Beni Hatırla" ayarı var mı kontrol et
             if (Properties.Settings.Default.RememberMe)
             {
                 txtUsername.Text = Properties.Settings.Default.UserName;
@@ -42,78 +43,80 @@ namespace OnTrack.Forms
             }
         }
 
+        // Giriş butonuna tıklandığında çalışır; kullanıcıyı doğrular, oturum açar ve duruma göre Info/Warning/Error log kaydı oluşturur.
         private void btnLogin_Click(object sender, EventArgs e)
         {
             string username = txtUsername.Text.Trim();
             string password = txtPassword.Text.Trim();
 
-            // Boş alan kontrolü
+            // Giriş alanlarının boş olup olmadığını kontrol eder.
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {
                 MessageBox.Show("Lütfen kullanıcı adı ve şifrenizi giriniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            // SQL Sorgusu
-            string query = "SELECT * FROM Users WHERE Username = @User AND Password = @Pass AND IsActive = 1";
-
-            SqlParameter[] parameters = new SqlParameter[]
+            try
             {
-                new SqlParameter("@User", username),
-                new SqlParameter("@Pass", password)
-            };
+                // 1️⃣ Önce kullanıcı adını sorgula (UserId var mı görelim)
+                string userQuery = "SELECT UserId, Password, FullName, RoleId, IsActive FROM Users WHERE Username = @User";
+                DataTable dtUser = DbHelper.ExecuteQuery(userQuery, new SqlParameter[] { new SqlParameter("@User", username) });
 
-            DataTable dt = DbHelper.ExecuteQuery(query, parameters);
+                bool userExists = (dtUser != null && dtUser.Rows.Count > 0);
 
-            if (dt != null && dt.Rows.Count > 0)
-            {
-                // --- BENİ HATIRLA MANTIĞI ---
-                if (chkRememberMe.Checked)
+                if (userExists)
                 {
-                    Properties.Settings.Default.UserName = username;
-                    Properties.Settings.Default.Password = ProtectData(password);
-                    Properties.Settings.Default.RememberMe = true;
+                    DataRow row = dtUser.Rows[0];
+                    bool isActive = Convert.ToBoolean(row["IsActive"]);
+                    string dbPassword = row["Password"].ToString();
+                    int userId = Convert.ToInt32(row["UserId"]);
+                    string fullName = row["FullName"]?.ToString() ?? username;
+
+                    // Şifre ve hesabın aktiflik durumunu kontrol eder.
+                    if (isActive && dbPassword == password)
+                    {
+                        //  BAŞARILI GİRİŞ: Oturum bilgilerini saklar, Info seviyesinde log atar ve ana forma geçer.
+                        UserSession.CurrentUserID = userId;
+                        UserSession.CurrentUsername = username;
+                        UserSession.CurrentRoleID = row["RoleId"] != DBNull.Value ? Convert.ToInt32(row["RoleId"]) : 0;
+                        UserSession.CurrentRoleName = (UserSession.CurrentRoleID == 1) ? "Admin" : "Kullanıcı";
+
+                        // Log: INFO
+                        Logger.WriteLog(userId, "Giriş Yapıldı", $"{fullName} kullanıcı adıyla sisteme başarıyla giriş yaptı.");
+
+                        MessageBox.Show($"Hoş geldiniz, {fullName}!", "Giriş Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                        MainForm main = new MainForm();
+                        main.Show();
+                        this.Hide();
+                        return;
+                    }
+                    else
+                    {
+                        //  KULLANICI VAR AMA ŞİFRE YANLIŞ: Kullanıcının gerçek ID'si ile Warning log atar.
+                        Logger.WriteLog(userId, "Hatalı Giriş", $"'{username}' kullanıcısı için yanlış şifre girildi.");
+                    }
                 }
                 else
                 {
-                    Properties.Settings.Default.UserName = "";
-                    Properties.Settings.Default.Password = "";
-                    Properties.Settings.Default.RememberMe = false;
+                    //  KULLANICI ADI SİSTEMDE HİÇ YOK: FK hatası almamak için Varsayılan Sistem/Admin ID (1) ile Warning log atar.
+                    Logger.WriteLog(1, "Hatalı Giriş", $"Sistemde bulunamayan '{username}' kullanıcı adıyla hatalı giriş denemesi yapıldı.");
                 }
 
-                Properties.Settings.Default.Save();
-
-                // --- GİRİŞ BAŞARILI ---
-                DataRow userRow = dt.Rows[0];
-
-                int userId = userRow.Table.Columns.Contains("UserId") ? Convert.ToInt32(userRow["UserId"]) : Convert.ToInt32(userRow["ID"]);
-                string fullName = userRow.Table.Columns.Contains("FullName") ? userRow["FullName"].ToString() : username;
-
-                int roleId = 0;
-                if (userRow.Table.Columns.Contains("RoleId") && userRow["RoleId"] != DBNull.Value)
-                    roleId = Convert.ToInt32(userRow["RoleId"]);
-                else if (userRow.Table.Columns.Contains("RoleID") && userRow["RoleID"] != DBNull.Value)
-                    roleId = Convert.ToInt32(userRow["RoleID"]);
-
-                UserSession.CurrentUserID = userId;
-                UserSession.CurrentUsername = username;
-                UserSession.CurrentRoleID = roleId;
-                UserSession.CurrentRoleName = (roleId == 1) ? "Admin" : "Kullanıcı";
-
-                MessageBox.Show(string.Format("Hoş geldiniz, {0}!", fullName), "Giriş Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                MainForm main = new MainForm();
-                main.Show();
-                this.Hide();
-            }
-            else
-            {
+                // Hatalı giriş uyarısı
                 MessageBox.Show("Hatalı kullanıcı adı veya şifre!", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch (Exception ex)
+            {
+                //  SİSTEM HATASI: Veritabanı veya kod düzeyindeki çökmeleri Error seviyesinde loglar.
+                Logger.WriteLog(1, "Sistem Hatası", "Giriş ekranında hata oluştu: " + ex.Message);
+                MessageBox.Show("Giriş sırasında sistemsel bir hata oluştu: " + ex.Message, "Sistem Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         #region Güvenli Şifreleme (DPAPI) Metotları
 
+        // "Beni Hatırla" seçildiğinde şifreyi Windows DPAPI mimarisiyle güvenli bir şekilde şifreler.
         private string ProtectData(string clearText)
         {
             if (string.IsNullOrEmpty(clearText)) return "";
@@ -129,6 +132,7 @@ namespace OnTrack.Forms
             }
         }
 
+        // Şifrelenmiş "Beni Hatırla" şifre verisini çözerek metin haline getirir.
         private string UnprotectData(string encryptedText)
         {
             if (string.IsNullOrEmpty(encryptedText)) return "";

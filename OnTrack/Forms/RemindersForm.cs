@@ -372,41 +372,38 @@ namespace OnTrack.Forms
 
         #region EXPORT (EXCEL & PDF) İŞLEMLERİ
 
-        #region EXPORT (EXCEL & PDF) İŞLEMLERİ
-
         private void btnExportExcel_Click(object sender, EventArgs e)
         {
-            ExportToExcel(dgvReminders, "Hatirlatmalar_Listesi");
+            ExportToExcel(dgvReminders, "Hatirlatmalari_Listesi");
         }
 
         private void btnExportPdf_Click(object sender, EventArgs e)
         {
-            ExportToPdf(dgvReminders, "Hatirlatmalar_Listesi");
+            ExportToPdf(dgvReminders, "Hatirlatmalari_Listesi");
         }
 
         private void ExportToExcel(DataGridView dgv, string fileName)
         {
             if (dgv.Rows.Count == 0)
             {
-                MessageBox.Show("Aktarılacak veri bulunamadı!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Aktarılacak hatırlatma bulunamadı!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            // --- SEÇİLİ Mİ TÜMÜ MÜ KONTROLÜ ---
+            //  EVET = Tüm Liste, HAYIR = Seçili Kayıt
             bool onlySelected = false;
             if (dgv.SelectedRows.Count > 0 && dgv.SelectedRows.Count < dgv.Rows.Count)
             {
                 DialogResult result = MessageBox.Show(
-                    "Sadece seçili olan hatırlatmaları mı dışa aktarmak istersiniz?\n\n" +
-                    "• EVET: Sadece o an seçili olan hatırlatmayı/hatırlatmaları aktarır.\n" +
-                    "• HAYIR: Tüm hatırlatmalar listesini toplu tablo olarak aktarır.\n" +
-                    "• İPTAL: İşlemi durdurur.",
-                    "Excel Dışa Aktarma Seçeneği",
+                    "Excel Rapor Türünü Seçin:\n\n" +
+                    "• EVET: Tüm hatırlatmalar listesini toplu tablo olarak aktarır.\n" +
+                    "• HAYIR: Seçili olan hatırlatmanın detaylı raporunu aktarır.\n",
+                    "• Excel Dışa Aktarma Seçeneği",
                     MessageBoxButtons.YesNoCancel,
                     MessageBoxIcon.Question);
 
                 if (result == DialogResult.Cancel) return;
-                if (result == DialogResult.Yes) onlySelected = true; // EVET basılırsa SADECE SEÇİLİLERİ al
+                if (result == DialogResult.No) onlySelected = true; // HAYIR seçilirse sadece seçiliyi aktar
             }
 
             using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "Excel Çalışma Kitabı|*.xlsx", FileName = fileName + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") })
@@ -441,7 +438,7 @@ namespace OnTrack.Forms
                                 foreach (DataGridViewRow row in dgv.SelectedRows)
                                     rowsToExport.Add(row);
 
-                                rowsToExport.Reverse(); // Seçilenlerin orijinal liste sırasını korur
+                                rowsToExport.Reverse();
                             }
                             else
                             {
@@ -469,7 +466,7 @@ namespace OnTrack.Forms
                             workbook.SaveAs(sfd.FileName);
                         }
 
-                        MessageBox.Show("Excel dosyası başarıyla oluşturuldu.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show("Hatırlatmalar listesi Excel dosyası olarak başarıyla oluşturuldu.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     catch (Exception ex)
                     {
@@ -483,25 +480,24 @@ namespace OnTrack.Forms
         {
             if (dgv.Rows.Count == 0)
             {
-                MessageBox.Show("Aktarılacak veri bulunamadı!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Aktarılacak hatırlatma bulunamadı!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            // --- SEÇİLİ Mİ TÜMÜ MÜ KONTROLÜ ---
+            // EVET = Tüm Liste, HAYIR = Seçili Kayıt
             bool onlySelected = false;
             if (dgv.SelectedRows.Count > 0 && dgv.SelectedRows.Count < dgv.Rows.Count)
             {
                 DialogResult result = MessageBox.Show(
-                    "Sadece seçili olan hatırlatmaları mı dışa aktarmak istersiniz?\n\n" +
-                    "• EVET: Sadece o an seçili olan hatırlatmayı/hatırlatmaları aktarır.\n" +
-                    "• HAYIR: Tüm hatırlatmalar listesini toplu tablo olarak aktarır.\n" +
-                    "• İPTAL: İşlemi durdurur.",
+                    "PDF Rapor Türünü Seçin:\n\n" +
+                    "• EVET: Tüm hatırlatmalar listesini toplu tablo olarak aktarır.\n" +
+                    "• HAYIR: Seçili olan hatırlatmanın detaylı raporunu aktarır.\n",
                     "PDF Dışa Aktarma Seçeneği",
                     MessageBoxButtons.YesNoCancel,
                     MessageBoxIcon.Question);
 
                 if (result == DialogResult.Cancel) return;
-                if (result == DialogResult.Yes) onlySelected = true; // EVET basılırsa SADECE SEÇİLİLERİ al
+                if (result == DialogResult.No) onlySelected = true; // HAYIR seçilirse sadece seçiliyi aktar
             }
 
             using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "PDF Dosyası|*.pdf", FileName = fileName + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") })
@@ -573,7 +569,7 @@ namespace OnTrack.Forms
                             stream.Close();
                         }
 
-                        MessageBox.Show("PDF dosyası başarıyla oluşturuldu.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show("Hatırlatmalar listesi PDF dosyası olarak başarıyla oluşturuldu.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     catch (Exception ex)
                     {
@@ -582,7 +578,6 @@ namespace OnTrack.Forms
                 }
             }
         }
-        #endregion
 
         #endregion
     }

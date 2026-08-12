@@ -88,6 +88,9 @@ namespace OnTrack.Forms
 
                         if (rowsAffected > 0)
                         {
+                            // 🟢 LOG EKLENDİ: Şifre Değiştirme
+                            Logger.WriteLog(UserSession.CurrentUserID, "Şifre Değiştirme", "Kullanıcı hesabının şifresini başarıyla değiştirdi.");
+
                             MessageBox.Show("Şifreniz başarıyla değiştirildi! Güvenlik nedeniyle oturumunuz kapatılıyor. Lütfen yeni şifrenizle tekrar giriş yapınız.",
                                             "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
@@ -120,6 +123,9 @@ namespace OnTrack.Forms
             }
         }
 
-       
+        private void ChangePasswordForm_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

@@ -3,7 +3,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
 using System.Windows.Forms;
-using System.Windows.Forms.DataVisualization.Charting; // Chart kütüphanesi
+using System.Windows.Forms.DataVisualization.Charting; 
 using DevExpress.XtraEditors;
 using OnTrack.Helpers;
 
@@ -11,11 +11,13 @@ namespace OnTrack.Forms
 {
     public partial class DashboardForm : Form
     {
+        // Dashboard formunun bileşenlerini ilklendirir.
         public DashboardForm()
         {
             InitializeComponent();
         }
 
+        // Form yüklendiğinde tablo stillerini uygular, sayaçları doldurur ve grafiklerin yüklenmesini tetikler.
         private void DashboardForm_Load(object sender, EventArgs e)
         {
             // Modern tablo stilini uygula
@@ -27,15 +29,13 @@ namespace OnTrack.Forms
             // Dashboard Sayaçlarını ve Tabloyu Yükle
             LoadDashboardData();
 
-            // Tüm 3 Grafiği Doldur
+           
             LoadMonthlyTrendChart();  // Sol Grafik (Günlük/Aylık Trend)
             LoadWorkloadChart();      // Orta Grafik (İş Yükü Dağılımı)
             LoadCategoryPieChart();   // Sağ Grafik (Kategori/Tür Dağılımı)
         }
 
-        /// <summary>
-        /// DataGridView modern görsel stilini tanımlar
-        /// </summary>
+        // DataGridView tablosunun font, renk ve başlık gibi modern görsel stillerini tanımlar.
         private void InitTableStyle()
         {
             if (dgvRecentTasks == null) return;
@@ -46,7 +46,7 @@ namespace OnTrack.Forms
             dgvRecentTasks.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
             dgvRecentTasks.GridColor = Color.FromArgb(240, 242, 245);
 
-            // Header (Başlık) Tasarımı - Koyu Modern Lacivert
+            // Header Tasarımı - Koyu Modern Lacivert
             dgvRecentTasks.EnableHeadersVisualStyles = false;
             dgvRecentTasks.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(21, 25, 39);
             dgvRecentTasks.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
@@ -62,6 +62,7 @@ namespace OnTrack.Forms
             dgvRecentTasks.RowTemplate.Height = 35;
         }
 
+        // Veritabanından bildirim, not ve kullanıcı sayılarını çeker; kart sayaçlarını, ilerleme barlarını ve son görevler tablosunu doldurur.
         private void LoadDashboardData()
         {
             try
@@ -196,9 +197,7 @@ namespace OnTrack.Forms
             }
         }
 
-        /// <summary>
-        /// SOL GRAFİK: Gün Gün Bildirim Trendi (CreatedAt Kolonu Kullanılarak)
-        /// </summary>
+        // Gün bazlı geri bildirim sayılarını veritabanından çekerek sol taraftaki kıvrımlı alan (SplineArea) trend grafiğini oluşturur.
         private void LoadMonthlyTrendChart()
         {
             try
@@ -273,9 +272,8 @@ namespace OnTrack.Forms
                 MessageBox.Show("Sol Grafik Yüklenirken Hata Oluştu:\n" + ex.Message, "Grafik Hatası", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
-        /// <summary>
-        /// ORTA GRAFİK: Ekip İş Yükü Dağılımı (Bar Chart)
-        /// </summary>
+
+        // Kullanıcılara atanan not/görev sayılarını çekerek ortadaki yatay çubuk (Bar Chart) grafiğini doldurur.
         private void LoadWorkloadChart()
         {
             try
@@ -341,9 +339,7 @@ namespace OnTrack.Forms
             }
         }
 
-        /// <summary>
-        /// SAĞ GRAFİK: Kategori Dağılımı (Doughnut Chart)
-        /// </summary>
+        // Geri bildirim türlerini (Bug, Geliştirme vb.) gruplayarak sağ taraftaki halka (Doughnut Chart) grafiğini render eder.
         private void LoadCategoryPieChart()
         {
             try
@@ -392,9 +388,7 @@ namespace OnTrack.Forms
             }
         }
 
-        /// <summary>
-        /// Sağ Panel: Henüz tamamlanmamış acil / öncelikli görevleri çeker
-        /// </summary>
+        // Sağ panelde yer alan, henüz tamamlanmamış en son 4 acil/öncelikli görevi liste halinde ekrana basar.
         private void LoadPriorityTasks(SqlConnection conn)
         {
             if (lblUpcomingList == null) return;
@@ -420,9 +414,7 @@ namespace OnTrack.Forms
             lblUpcomingList.Text = string.IsNullOrEmpty(resultText) ? "Öncelikli görev bulunmuyor." : resultText.TrimEnd();
         }
 
-        /// <summary>
-        /// Sağ Panel: Sistemdeki son hareketleri çeker
-        /// </summary>
+        // Sağ panelde yer alan, sistemde gerçekleştirilen son 4 aktiviteyi ve ileten kişileri çekerek listeler.
         private void LoadRecentActivities(SqlConnection conn)
         {
             if (lblActivityList == null) return;
@@ -449,6 +441,7 @@ namespace OnTrack.Forms
             lblActivityList.Text = string.IsNullOrEmpty(resultText) ? "Son aktivite yok." : resultText.TrimEnd();
         }
 
+        // DataGridView hücreleri çizilirken 'Durum' ve 'Kaynak' sütunlarındaki değerlere göre özel arka plan ve metin renkleri atar.
         private void DgvRecentTasks_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (dgvRecentTasks.Columns[e.ColumnIndex].Name == "Durum" && e.Value != null)
@@ -487,10 +480,5 @@ namespace OnTrack.Forms
                     e.CellStyle.ForeColor = Color.FromArgb(52, 152, 219);
             }
         }
-
-        private void guna2PictureBox1_Click(object sender, EventArgs e)
-        {
-
-        }
     }
-}   
+}
