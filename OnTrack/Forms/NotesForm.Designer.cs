@@ -17,319 +17,460 @@
 
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(NotesForm));
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
+            this.tlpMainLayout = new System.Windows.Forms.TableLayoutPanel();
             this.pnlLeft = new Guna.UI2.WinForms.Guna2Panel();
-            this.guna2CirclePictureBox1 = new Guna.UI2.WinForms.Guna2CirclePictureBox();
+            this.tlpLeftContent = new System.Windows.Forms.TableLayoutPanel();
+            this.panel1 = new System.Windows.Forms.Panel();
             this.label1 = new System.Windows.Forms.Label();
+            this.guna2CirclePictureBox1 = new Guna.UI2.WinForms.Guna2CirclePictureBox();
             this.lblTitle = new System.Windows.Forms.Label();
             this.txtTitle = new Guna.UI2.WinForms.Guna2TextBox();
+            this.tlpComboGrid = new System.Windows.Forms.TableLayoutPanel();
+            this.lblStatus = new System.Windows.Forms.Label();
+            this.lblReceiver = new System.Windows.Forms.Label();
+            this.cmbStatus = new Guna.UI2.WinForms.Guna2ComboBox();
+            this.cmbReceiverUser = new Guna.UI2.WinForms.Guna2ComboBox();
             this.lblContent = new System.Windows.Forms.Label();
             this.txtContent = new Guna.UI2.WinForms.Guna2TextBox();
-            this.lblStatus = new System.Windows.Forms.Label();
-            this.cmbStatus = new Guna.UI2.WinForms.Guna2ComboBox();
-            this.lblReceiver = new System.Windows.Forms.Label();
-            this.cmbReceiverUser = new Guna.UI2.WinForms.Guna2ComboBox();
+            this.tlpImageSelect = new System.Windows.Forms.TableLayoutPanel();
             this.btnSelectImage = new Guna.UI2.WinForms.Guna2Button();
             this.lblImagePath = new System.Windows.Forms.Label();
             this.flpMiniPreviews = new System.Windows.Forms.FlowLayoutPanel();
+            this.tlpActionButtons = new System.Windows.Forms.TableLayoutPanel();
             this.btnSave = new Guna.UI2.WinForms.Guna2Button();
             this.btnUpdate = new Guna.UI2.WinForms.Guna2Button();
             this.btnDelete = new Guna.UI2.WinForms.Guna2Button();
             this.btnClear = new Guna.UI2.WinForms.Guna2Button();
-            this.pnlRightContainer = new Guna.UI2.WinForms.Guna2Panel();
+            this.tlpRightLayout = new System.Windows.Forms.TableLayoutPanel();
             this.pnlRightTop = new Guna.UI2.WinForms.Guna2Panel();
             this.dgvNotes = new Guna.UI2.WinForms.Guna2DataGridView();
             this.pnlSearchContainer = new Guna.UI2.WinForms.Guna2Panel();
-            this.btnExportPdf = new Guna.UI2.WinForms.Guna2Button();
-            this.btnExportExcel = new Guna.UI2.WinForms.Guna2Button();
+            this.tlpSearch = new System.Windows.Forms.TableLayoutPanel();
             this.txtSearch = new Guna.UI2.WinForms.Guna2TextBox();
+            this.btnExportExcel = new Guna.UI2.WinForms.Guna2Button();
+            this.btnExportPdf = new Guna.UI2.WinForms.Guna2Button();
             this.pnlRightBottom = new Guna.UI2.WinForms.Guna2Panel();
-            this.pnlGallery = new System.Windows.Forms.FlowLayoutPanel();
-            this.txtDetailDescription = new Guna.UI2.WinForms.Guna2TextBox();
+            this.tlpBottomDetails = new System.Windows.Forms.TableLayoutPanel();
             this.pbDetailMainPreview = new Guna.UI2.WinForms.Guna2PictureBox();
+            this.tlpRightTextAndGallery = new System.Windows.Forms.TableLayoutPanel();
+            this.txtDetailDescription = new Guna.UI2.WinForms.Guna2TextBox();
+            this.pnlGallery = new System.Windows.Forms.FlowLayoutPanel();
             this.label5 = new System.Windows.Forms.Label();
+            this.tlpMainLayout.SuspendLayout();
             this.pnlLeft.SuspendLayout();
+            this.tlpLeftContent.SuspendLayout();
+            this.panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.guna2CirclePictureBox1)).BeginInit();
-            this.pnlRightContainer.SuspendLayout();
+            this.tlpComboGrid.SuspendLayout();
+            this.tlpImageSelect.SuspendLayout();
+            this.tlpActionButtons.SuspendLayout();
+            this.tlpRightLayout.SuspendLayout();
             this.pnlRightTop.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvNotes)).BeginInit();
             this.pnlSearchContainer.SuspendLayout();
+            this.tlpSearch.SuspendLayout();
             this.pnlRightBottom.SuspendLayout();
+            this.tlpBottomDetails.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pbDetailMainPreview)).BeginInit();
+            this.tlpRightTextAndGallery.SuspendLayout();
             this.SuspendLayout();
+            // 
+            // tlpMainLayout
+            // 
+            this.tlpMainLayout.ColumnCount = 2;
+            this.tlpMainLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 310F));
+            this.tlpMainLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpMainLayout.Controls.Add(this.pnlLeft, 0, 0);
+            this.tlpMainLayout.Controls.Add(this.tlpRightLayout, 1, 0);
+            this.tlpMainLayout.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpMainLayout.Location = new System.Drawing.Point(0, 0);
+            this.tlpMainLayout.Margin = new System.Windows.Forms.Padding(0);
+            this.tlpMainLayout.Name = "tlpMainLayout";
+            this.tlpMainLayout.RowCount = 1;
+            this.tlpMainLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpMainLayout.Size = new System.Drawing.Size(1690, 960);
+            this.tlpMainLayout.TabIndex = 0;
             // 
             // pnlLeft
             // 
-            this.pnlLeft.BackColor = System.Drawing.Color.White;
-            this.pnlLeft.Controls.Add(this.guna2CirclePictureBox1);
-            this.pnlLeft.Controls.Add(this.label1);
-            this.pnlLeft.Controls.Add(this.lblTitle);
-            this.pnlLeft.Controls.Add(this.txtTitle);
-            this.pnlLeft.Controls.Add(this.lblContent);
-            this.pnlLeft.Controls.Add(this.txtContent);
-            this.pnlLeft.Controls.Add(this.lblStatus);
-            this.pnlLeft.Controls.Add(this.cmbStatus);
-            this.pnlLeft.Controls.Add(this.lblReceiver);
-            this.pnlLeft.Controls.Add(this.cmbReceiverUser);
-            this.pnlLeft.Controls.Add(this.btnSelectImage);
-            this.pnlLeft.Controls.Add(this.lblImagePath);
-            this.pnlLeft.Controls.Add(this.flpMiniPreviews);
-            this.pnlLeft.Controls.Add(this.btnSave);
-            this.pnlLeft.Controls.Add(this.btnUpdate);
-            this.pnlLeft.Controls.Add(this.btnDelete);
-            this.pnlLeft.Controls.Add(this.btnClear);
-            this.pnlLeft.Dock = System.Windows.Forms.DockStyle.Left;
+            this.pnlLeft.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(249)))), ((int)(((byte)(250)))));
+            this.pnlLeft.Controls.Add(this.tlpLeftContent);
+            this.pnlLeft.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlLeft.Location = new System.Drawing.Point(0, 0);
+            this.pnlLeft.Margin = new System.Windows.Forms.Padding(0);
             this.pnlLeft.Name = "pnlLeft";
-            this.pnlLeft.Padding = new System.Windows.Forms.Padding(15);
-            this.pnlLeft.Size = new System.Drawing.Size(460, 960);
+            this.pnlLeft.Padding = new System.Windows.Forms.Padding(10);
+            this.pnlLeft.Size = new System.Drawing.Size(310, 960);
             this.pnlLeft.TabIndex = 0;
             // 
-            // guna2CirclePictureBox1
+            // tlpLeftContent
             // 
-            this.guna2CirclePictureBox1.Image = ((System.Drawing.Image)(resources.GetObject("guna2CirclePictureBox1.Image")));
-            this.guna2CirclePictureBox1.ImageRotate = 0F;
-            this.guna2CirclePictureBox1.Location = new System.Drawing.Point(19, 12);
-            this.guna2CirclePictureBox1.Name = "guna2CirclePictureBox1";
-            this.guna2CirclePictureBox1.ShadowDecoration.Mode = Guna.UI2.WinForms.Enums.ShadowMode.Circle;
-            this.guna2CirclePictureBox1.Size = new System.Drawing.Size(42, 42);
-            this.guna2CirclePictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.guna2CirclePictureBox1.TabIndex = 21;
-            this.guna2CirclePictureBox1.TabStop = false;
+            this.tlpLeftContent.ColumnCount = 1;
+            this.tlpLeftContent.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpLeftContent.Controls.Add(this.panel1, 0, 0);
+            this.tlpLeftContent.Controls.Add(this.lblTitle, 0, 1);
+            this.tlpLeftContent.Controls.Add(this.txtTitle, 0, 2);
+            this.tlpLeftContent.Controls.Add(this.tlpComboGrid, 0, 3);
+            this.tlpLeftContent.Controls.Add(this.lblContent, 0, 4);
+            this.tlpLeftContent.Controls.Add(this.txtContent, 0, 5);
+            this.tlpLeftContent.Controls.Add(this.tlpImageSelect, 0, 6);
+            this.tlpLeftContent.Controls.Add(this.flpMiniPreviews, 0, 7);
+            this.tlpLeftContent.Controls.Add(this.tlpActionButtons, 0, 8);
+            this.tlpLeftContent.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpLeftContent.Location = new System.Drawing.Point(10, 10);
+            this.tlpLeftContent.Name = "tlpLeftContent";
+            this.tlpLeftContent.RowCount = 9;
+            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40F));
+            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 22F));
+            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 38F));
+            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 68F));
+            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 22F));
+            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 38F));
+            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 86F));
+            this.tlpLeftContent.Size = new System.Drawing.Size(290, 940);
+            this.tlpLeftContent.TabIndex = 0;
+            // 
+            // panel1
+            // 
+            this.panel1.Controls.Add(this.label1);
+            this.panel1.Controls.Add(this.guna2CirclePictureBox1);
+            this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel1.Location = new System.Drawing.Point(0, 0);
+            this.panel1.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
+            this.panel1.Name = "panel1";
+            this.panel1.Size = new System.Drawing.Size(290, 36);
+            this.panel1.TabIndex = 0;
             // 
             // label1
             // 
-            this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
-            this.label1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.label1.Location = new System.Drawing.Point(70, 18);
+            this.label1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.label1.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
+            this.label1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(24)))), ((int)(((byte)(38)))));
+            this.label1.Location = new System.Drawing.Point(36, 0);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(267, 30);
-            this.label1.TabIndex = 0;
-            this.label1.Text = "NOT YÖNETİM MODÜLÜ";
+            this.label1.Padding = new System.Windows.Forms.Padding(6, 0, 0, 0);
+            this.label1.Size = new System.Drawing.Size(254, 36);
+            this.label1.TabIndex = 1;
+            this.label1.Text = "📌 NOT YÖNETİMİ";
+            this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // guna2CirclePictureBox1
+            // 
+            this.guna2CirclePictureBox1.Dock = System.Windows.Forms.DockStyle.Left;
+            this.guna2CirclePictureBox1.ImageRotate = 0F;
+            this.guna2CirclePictureBox1.Location = new System.Drawing.Point(0, 0);
+            this.guna2CirclePictureBox1.Name = "guna2CirclePictureBox1";
+            this.guna2CirclePictureBox1.ShadowDecoration.Mode = Guna.UI2.WinForms.Enums.ShadowMode.Circle;
+            this.guna2CirclePictureBox1.Size = new System.Drawing.Size(36, 36);
+            this.guna2CirclePictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.guna2CirclePictureBox1.TabIndex = 0;
+            this.guna2CirclePictureBox1.TabStop = false;
             // 
             // lblTitle
             // 
             this.lblTitle.AutoSize = true;
-            this.lblTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
-            this.lblTitle.Location = new System.Drawing.Point(15, 80);
+            this.lblTitle.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
+            this.lblTitle.Location = new System.Drawing.Point(0, 40);
+            this.lblTitle.Margin = new System.Windows.Forms.Padding(0);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(92, 23);
-            this.lblTitle.TabIndex = 2;
-            this.lblTitle.Text = "Not Başlığı";
+            this.lblTitle.Size = new System.Drawing.Size(290, 22);
+            this.lblTitle.TabIndex = 1;
+            this.lblTitle.Text = "Not Başlığı:";
+            this.lblTitle.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
             // 
             // txtTitle
             // 
-            this.txtTitle.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
-            this.txtTitle.BorderRadius = 8;
+            this.txtTitle.BorderRadius = 5;
             this.txtTitle.Cursor = System.Windows.Forms.Cursors.IBeam;
             this.txtTitle.DefaultText = "";
-            this.txtTitle.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(99)))), ((int)(((byte)(102)))), ((int)(((byte)(241)))));
-            this.txtTitle.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.txtTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.txtTitle.Location = new System.Drawing.Point(15, 106);
-            this.txtTitle.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.txtTitle.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtTitle.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.txtTitle.Location = new System.Drawing.Point(0, 64);
+            this.txtTitle.Margin = new System.Windows.Forms.Padding(0, 2, 0, 4);
             this.txtTitle.Name = "txtTitle";
             this.txtTitle.PlaceholderText = "Başlık Giriniz...";
             this.txtTitle.SelectedText = "";
-            this.txtTitle.Size = new System.Drawing.Size(430, 42);
-            this.txtTitle.TabIndex = 3;
+            this.txtTitle.Size = new System.Drawing.Size(290, 32);
+            this.txtTitle.TabIndex = 2;
             // 
-            // lblContent
+            // tlpComboGrid
             // 
-            this.lblContent.AutoSize = true;
-            this.lblContent.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lblContent.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
-            this.lblContent.Location = new System.Drawing.Point(15, 160);
-            this.lblContent.Name = "lblContent";
-            this.lblContent.Size = new System.Drawing.Size(90, 23);
-            this.lblContent.TabIndex = 4;
-            this.lblContent.Text = "Not İçeriği";
-            // 
-            // txtContent
-            // 
-            this.txtContent.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
-            this.txtContent.BorderRadius = 8;
-            this.txtContent.Cursor = System.Windows.Forms.Cursors.IBeam;
-            this.txtContent.DefaultText = "";
-            this.txtContent.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(99)))), ((int)(((byte)(102)))), ((int)(((byte)(241)))));
-            this.txtContent.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.txtContent.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.txtContent.Location = new System.Drawing.Point(15, 186);
-            this.txtContent.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            this.txtContent.Multiline = true;
-            this.txtContent.Name = "txtContent";
-            this.txtContent.PlaceholderText = "Açıklama detaylarını buraya giriniz...";
-            this.txtContent.SelectedText = "";
-            this.txtContent.Size = new System.Drawing.Size(430, 110);
-            this.txtContent.TabIndex = 5;
+            this.tlpComboGrid.ColumnCount = 2;
+            this.tlpComboGrid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tlpComboGrid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tlpComboGrid.Controls.Add(this.lblStatus, 0, 0);
+            this.tlpComboGrid.Controls.Add(this.lblReceiver, 1, 0);
+            this.tlpComboGrid.Controls.Add(this.cmbStatus, 0, 1);
+            this.tlpComboGrid.Controls.Add(this.cmbReceiverUser, 1, 1);
+            this.tlpComboGrid.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpComboGrid.Location = new System.Drawing.Point(0, 100);
+            this.tlpComboGrid.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
+            this.tlpComboGrid.Name = "tlpComboGrid";
+            this.tlpComboGrid.RowCount = 2;
+            this.tlpComboGrid.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
+            this.tlpComboGrid.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpComboGrid.Size = new System.Drawing.Size(290, 64);
+            this.tlpComboGrid.TabIndex = 3;
             // 
             // lblStatus
             // 
             this.lblStatus.AutoSize = true;
-            this.lblStatus.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lblStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
-            this.lblStatus.Location = new System.Drawing.Point(15, 310);
+            this.lblStatus.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblStatus.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
+            this.lblStatus.Location = new System.Drawing.Point(0, 0);
+            this.lblStatus.Margin = new System.Windows.Forms.Padding(0);
             this.lblStatus.Name = "lblStatus";
-            this.lblStatus.Size = new System.Drawing.Size(124, 23);
-            this.lblStatus.TabIndex = 6;
+            this.lblStatus.Size = new System.Drawing.Size(145, 20);
+            this.lblStatus.TabIndex = 0;
             this.lblStatus.Text = "Durumunu Seç";
-            // 
-            // cmbStatus
-            // 
-            this.cmbStatus.BackColor = System.Drawing.Color.Transparent;
-            this.cmbStatus.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
-            this.cmbStatus.BorderRadius = 8;
-            this.cmbStatus.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
-            this.cmbStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbStatus.FocusedColor = System.Drawing.Color.FromArgb(((int)(((byte)(99)))), ((int)(((byte)(102)))), ((int)(((byte)(241)))));
-            this.cmbStatus.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(99)))), ((int)(((byte)(102)))), ((int)(((byte)(241)))));
-            this.cmbStatus.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.cmbStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.cmbStatus.ItemHeight = 36;
-            this.cmbStatus.Location = new System.Drawing.Point(15, 336);
-            this.cmbStatus.Name = "cmbStatus";
-            this.cmbStatus.Size = new System.Drawing.Size(430, 42);
-            this.cmbStatus.TabIndex = 7;
+            this.lblStatus.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
             // 
             // lblReceiver
             // 
             this.lblReceiver.AutoSize = true;
-            this.lblReceiver.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lblReceiver.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
-            this.lblReceiver.Location = new System.Drawing.Point(15, 395);
+            this.lblReceiver.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblReceiver.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblReceiver.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
+            this.lblReceiver.Location = new System.Drawing.Point(145, 0);
+            this.lblReceiver.Margin = new System.Windows.Forms.Padding(0);
             this.lblReceiver.Name = "lblReceiver";
-            this.lblReceiver.Size = new System.Drawing.Size(109, 23);
-            this.lblReceiver.TabIndex = 8;
+            this.lblReceiver.Size = new System.Drawing.Size(145, 20);
+            this.lblReceiver.TabIndex = 1;
             this.lblReceiver.Text = "Alıcı Kullanıcı";
+            this.lblReceiver.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
+            // 
+            // cmbStatus
+            // 
+            this.cmbStatus.BackColor = System.Drawing.Color.Transparent;
+            this.cmbStatus.BorderRadius = 5;
+            this.cmbStatus.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.cmbStatus.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            this.cmbStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbStatus.FocusedColor = System.Drawing.Color.Empty;
+            this.cmbStatus.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.cmbStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
+            this.cmbStatus.ItemHeight = 28;
+            this.cmbStatus.Location = new System.Drawing.Point(0, 22);
+            this.cmbStatus.Margin = new System.Windows.Forms.Padding(0, 2, 3, 2);
+            this.cmbStatus.Name = "cmbStatus";
+            this.cmbStatus.Size = new System.Drawing.Size(142, 34);
+            this.cmbStatus.TabIndex = 2;
             // 
             // cmbReceiverUser
             // 
             this.cmbReceiverUser.BackColor = System.Drawing.Color.Transparent;
-            this.cmbReceiverUser.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
-            this.cmbReceiverUser.BorderRadius = 8;
+            this.cmbReceiverUser.BorderRadius = 5;
+            this.cmbReceiverUser.Dock = System.Windows.Forms.DockStyle.Fill;
             this.cmbReceiverUser.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
             this.cmbReceiverUser.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbReceiverUser.FocusedColor = System.Drawing.Color.FromArgb(((int)(((byte)(99)))), ((int)(((byte)(102)))), ((int)(((byte)(241)))));
-            this.cmbReceiverUser.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(99)))), ((int)(((byte)(102)))), ((int)(((byte)(241)))));
-            this.cmbReceiverUser.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.cmbReceiverUser.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.cmbReceiverUser.ItemHeight = 36;
-            this.cmbReceiverUser.Location = new System.Drawing.Point(15, 421);
+            this.cmbReceiverUser.FocusedColor = System.Drawing.Color.Empty;
+            this.cmbReceiverUser.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.cmbReceiverUser.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
+            this.cmbReceiverUser.ItemHeight = 28;
+            this.cmbReceiverUser.Location = new System.Drawing.Point(148, 22);
+            this.cmbReceiverUser.Margin = new System.Windows.Forms.Padding(3, 2, 0, 2);
             this.cmbReceiverUser.Name = "cmbReceiverUser";
-            this.cmbReceiverUser.Size = new System.Drawing.Size(430, 42);
-            this.cmbReceiverUser.TabIndex = 9;
+            this.cmbReceiverUser.Size = new System.Drawing.Size(142, 34);
+            this.cmbReceiverUser.TabIndex = 3;
+            // 
+            // lblContent
+            // 
+            this.lblContent.AutoSize = true;
+            this.lblContent.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblContent.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblContent.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
+            this.lblContent.Location = new System.Drawing.Point(0, 168);
+            this.lblContent.Margin = new System.Windows.Forms.Padding(0);
+            this.lblContent.Name = "lblContent";
+            this.lblContent.Size = new System.Drawing.Size(290, 22);
+            this.lblContent.TabIndex = 4;
+            this.lblContent.Text = "Not İçeriği:";
+            this.lblContent.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
+            // 
+            // txtContent
+            // 
+            this.txtContent.BorderRadius = 5;
+            this.txtContent.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtContent.DefaultText = "";
+            this.txtContent.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtContent.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.txtContent.Location = new System.Drawing.Point(0, 192);
+            this.txtContent.Margin = new System.Windows.Forms.Padding(0, 2, 0, 4);
+            this.txtContent.Multiline = true;
+            this.txtContent.Name = "txtContent";
+            this.txtContent.PlaceholderText = "Açıklama detaylarını buraya giriniz...";
+            this.txtContent.SelectedText = "";
+            this.txtContent.Size = new System.Drawing.Size(290, 307);
+            this.txtContent.TabIndex = 5;
+            // 
+            // tlpImageSelect
+            // 
+            this.tlpImageSelect.ColumnCount = 2;
+            this.tlpImageSelect.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 100F));
+            this.tlpImageSelect.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpImageSelect.Controls.Add(this.btnSelectImage, 0, 0);
+            this.tlpImageSelect.Controls.Add(this.lblImagePath, 1, 0);
+            this.tlpImageSelect.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpImageSelect.Location = new System.Drawing.Point(0, 503);
+            this.tlpImageSelect.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
+            this.tlpImageSelect.Name = "tlpImageSelect";
+            this.tlpImageSelect.RowCount = 1;
+            this.tlpImageSelect.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpImageSelect.Size = new System.Drawing.Size(290, 34);
+            this.tlpImageSelect.TabIndex = 6;
             // 
             // btnSelectImage
             // 
-            this.btnSelectImage.BorderRadius = 8;
+            this.btnSelectImage.BorderRadius = 5;
             this.btnSelectImage.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnSelectImage.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnSelectImage.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(59)))), ((int)(((byte)(130)))), ((int)(((byte)(246)))));
-            this.btnSelectImage.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnSelectImage.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
             this.btnSelectImage.ForeColor = System.Drawing.Color.White;
-            this.btnSelectImage.Location = new System.Drawing.Point(15, 485);
+            this.btnSelectImage.Location = new System.Drawing.Point(0, 1);
+            this.btnSelectImage.Margin = new System.Windows.Forms.Padding(0, 1, 4, 1);
             this.btnSelectImage.Name = "btnSelectImage";
-            this.btnSelectImage.Size = new System.Drawing.Size(180, 42);
-            this.btnSelectImage.TabIndex = 10;
-            this.btnSelectImage.Text = "📁 Görsel Yükle";
+            this.btnSelectImage.Size = new System.Drawing.Size(96, 32);
+            this.btnSelectImage.TabIndex = 0;
+            this.btnSelectImage.Text = "📁 Görsel";
             // 
             // lblImagePath
             // 
             this.lblImagePath.AutoSize = true;
-            this.lblImagePath.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.lblImagePath.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblImagePath.Location = new System.Drawing.Point(205, 496);
+            this.lblImagePath.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblImagePath.Font = new System.Drawing.Font("Segoe UI", 8F);
+            this.lblImagePath.ForeColor = System.Drawing.Color.Gray;
+            this.lblImagePath.Location = new System.Drawing.Point(103, 0);
             this.lblImagePath.Name = "lblImagePath";
-            this.lblImagePath.Size = new System.Drawing.Size(153, 20);
-            this.lblImagePath.TabIndex = 11;
-            this.lblImagePath.Text = "Seçilen Görsel: 0 Adet";
+            this.lblImagePath.Size = new System.Drawing.Size(184, 34);
+            this.lblImagePath.TabIndex = 1;
+            this.lblImagePath.Text = "Dosya Seçilmedi";
+            this.lblImagePath.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // flpMiniPreviews
             // 
             this.flpMiniPreviews.AutoScroll = true;
             this.flpMiniPreviews.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
             this.flpMiniPreviews.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.flpMiniPreviews.Location = new System.Drawing.Point(15, 573);
+            this.flpMiniPreviews.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.flpMiniPreviews.Location = new System.Drawing.Point(0, 543);
+            this.flpMiniPreviews.Margin = new System.Windows.Forms.Padding(0, 2, 0, 4);
             this.flpMiniPreviews.Name = "flpMiniPreviews";
-            this.flpMiniPreviews.Size = new System.Drawing.Size(384, 210);
-            this.flpMiniPreviews.TabIndex = 12;
+            this.flpMiniPreviews.Size = new System.Drawing.Size(290, 307);
+            this.flpMiniPreviews.TabIndex = 7;
+            // 
+            // tlpActionButtons
+            // 
+            this.tlpActionButtons.ColumnCount = 2;
+            this.tlpActionButtons.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tlpActionButtons.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tlpActionButtons.Controls.Add(this.btnSave, 0, 0);
+            this.tlpActionButtons.Controls.Add(this.btnUpdate, 1, 0);
+            this.tlpActionButtons.Controls.Add(this.btnDelete, 0, 1);
+            this.tlpActionButtons.Controls.Add(this.btnClear, 1, 1);
+            this.tlpActionButtons.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpActionButtons.Location = new System.Drawing.Point(0, 854);
+            this.tlpActionButtons.Margin = new System.Windows.Forms.Padding(0);
+            this.tlpActionButtons.Name = "tlpActionButtons";
+            this.tlpActionButtons.RowCount = 2;
+            this.tlpActionButtons.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tlpActionButtons.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tlpActionButtons.Size = new System.Drawing.Size(290, 86);
+            this.tlpActionButtons.TabIndex = 8;
             // 
             // btnSave
             // 
-            this.btnSave.BorderRadius = 8;
+            this.btnSave.BorderRadius = 5;
             this.btnSave.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnSave.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnSave.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(185)))), ((int)(((byte)(129)))));
-            this.btnSave.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnSave.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             this.btnSave.ForeColor = System.Drawing.Color.White;
-            this.btnSave.Location = new System.Drawing.Point(15, 884);
+            this.btnSave.Location = new System.Drawing.Point(0, 2);
+            this.btnSave.Margin = new System.Windows.Forms.Padding(0, 2, 3, 3);
             this.btnSave.Name = "btnSave";
-            this.btnSave.Size = new System.Drawing.Size(210, 48);
-            this.btnSave.TabIndex = 13;
+            this.btnSave.Size = new System.Drawing.Size(142, 38);
+            this.btnSave.TabIndex = 0;
             this.btnSave.Text = "+ Kaydet";
             // 
             // btnUpdate
             // 
-            this.btnUpdate.BorderRadius = 8;
+            this.btnUpdate.BorderRadius = 5;
             this.btnUpdate.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnUpdate.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnUpdate.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(99)))), ((int)(((byte)(102)))), ((int)(((byte)(241)))));
-            this.btnUpdate.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnUpdate.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             this.btnUpdate.ForeColor = System.Drawing.Color.White;
-            this.btnUpdate.Location = new System.Drawing.Point(235, 884);
+            this.btnUpdate.Location = new System.Drawing.Point(148, 2);
+            this.btnUpdate.Margin = new System.Windows.Forms.Padding(3, 2, 0, 3);
             this.btnUpdate.Name = "btnUpdate";
-            this.btnUpdate.Size = new System.Drawing.Size(210, 48);
-            this.btnUpdate.TabIndex = 14;
+            this.btnUpdate.Size = new System.Drawing.Size(142, 38);
+            this.btnUpdate.TabIndex = 1;
             this.btnUpdate.Text = "✏️ Güncelle";
             // 
             // btnDelete
             // 
-            this.btnDelete.BorderRadius = 8;
+            this.btnDelete.BorderRadius = 5;
             this.btnDelete.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnDelete.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnDelete.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(68)))), ((int)(((byte)(68)))));
-            this.btnDelete.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnDelete.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             this.btnDelete.ForeColor = System.Drawing.Color.White;
-            this.btnDelete.Location = new System.Drawing.Point(15, 944);
+            this.btnDelete.Location = new System.Drawing.Point(0, 46);
+            this.btnDelete.Margin = new System.Windows.Forms.Padding(0, 3, 3, 2);
             this.btnDelete.Name = "btnDelete";
-            this.btnDelete.Size = new System.Drawing.Size(210, 48);
-            this.btnDelete.TabIndex = 15;
-            this.btnDelete.Text = "🗑 Sil";
+            this.btnDelete.Size = new System.Drawing.Size(142, 38);
+            this.btnDelete.TabIndex = 2;
+            this.btnDelete.Text = "🗑️ Sil";
             // 
             // btnClear
             // 
-            this.btnClear.BorderRadius = 8;
+            this.btnClear.BorderRadius = 5;
             this.btnClear.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnClear.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnClear.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.btnClear.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnClear.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             this.btnClear.ForeColor = System.Drawing.Color.White;
-            this.btnClear.Location = new System.Drawing.Point(235, 944);
+            this.btnClear.Location = new System.Drawing.Point(148, 46);
+            this.btnClear.Margin = new System.Windows.Forms.Padding(3, 3, 0, 2);
             this.btnClear.Name = "btnClear";
-            this.btnClear.Size = new System.Drawing.Size(210, 48);
-            this.btnClear.TabIndex = 16;
+            this.btnClear.Size = new System.Drawing.Size(142, 38);
+            this.btnClear.TabIndex = 3;
             this.btnClear.Text = "🧹 Temizle";
             // 
-            // pnlRightContainer
+            // tlpRightLayout
             // 
-            this.pnlRightContainer.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
-            this.pnlRightContainer.Controls.Add(this.pnlRightTop);
-            this.pnlRightContainer.Controls.Add(this.pnlRightBottom);
-            this.pnlRightContainer.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlRightContainer.Location = new System.Drawing.Point(460, 0);
-            this.pnlRightContainer.Name = "pnlRightContainer";
-            this.pnlRightContainer.Padding = new System.Windows.Forms.Padding(15);
-            this.pnlRightContainer.Size = new System.Drawing.Size(1230, 960);
-            this.pnlRightContainer.TabIndex = 1;
+            this.tlpRightLayout.ColumnCount = 1;
+            this.tlpRightLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpRightLayout.Controls.Add(this.pnlRightTop, 0, 0);
+            this.tlpRightLayout.Controls.Add(this.pnlRightBottom, 0, 1);
+            this.tlpRightLayout.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpRightLayout.Location = new System.Drawing.Point(310, 0);
+            this.tlpRightLayout.Margin = new System.Windows.Forms.Padding(0);
+            this.tlpRightLayout.Name = "tlpRightLayout";
+            this.tlpRightLayout.RowCount = 2;
+            this.tlpRightLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 60F));
+            this.tlpRightLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 40F));
+            this.tlpRightLayout.Size = new System.Drawing.Size(1380, 960);
+            this.tlpRightLayout.TabIndex = 1;
             // 
             // pnlRightTop
             // 
             this.pnlRightTop.Controls.Add(this.dgvNotes);
             this.pnlRightTop.Controls.Add(this.pnlSearchContainer);
             this.pnlRightTop.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlRightTop.Location = new System.Drawing.Point(15, 15);
+            this.pnlRightTop.Location = new System.Drawing.Point(8, 8);
+            this.pnlRightTop.Margin = new System.Windows.Forms.Padding(8, 8, 8, 4);
             this.pnlRightTop.Name = "pnlRightTop";
-            this.pnlRightTop.Size = new System.Drawing.Size(1200, 581);
+            this.pnlRightTop.Size = new System.Drawing.Size(1364, 564);
             this.pnlRightTop.TabIndex = 0;
             // 
             // dgvNotes
@@ -337,177 +478,219 @@
             this.dgvNotes.AllowUserToAddRows = false;
             this.dgvNotes.AllowUserToResizeColumns = false;
             this.dgvNotes.AllowUserToResizeRows = false;
-            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
-            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.dgvNotes.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
-            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(28)))), ((int)(((byte)(46)))));
-            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.White;
-            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(28)))), ((int)(((byte)(46)))));
-            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvNotes.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
-            this.dgvNotes.ColumnHeadersHeight = 42;
+            dataGridViewCellStyle7.BackColor = System.Drawing.Color.White;
+            this.dgvNotes.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle7;
+            dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(24)))), ((int)(((byte)(38)))));
+            dataGridViewCellStyle8.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            dataGridViewCellStyle8.ForeColor = System.Drawing.Color.White;
+            dataGridViewCellStyle8.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(24)))), ((int)(((byte)(38)))));
+            dataGridViewCellStyle8.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle8.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvNotes.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle8;
+            this.dgvNotes.ColumnHeadersHeight = 32;
             this.dgvNotes.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
-            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle3.BackColor = System.Drawing.Color.White;
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(37)))), ((int)(((byte)(41)))));
-            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(231)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dgvNotes.DefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(252)))));
+            dataGridViewCellStyle9.Font = new System.Drawing.Font("Segoe UI", 8F);
+            dataGridViewCellStyle9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(40)))));
+            dataGridViewCellStyle9.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle9.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle9.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dgvNotes.DefaultCellStyle = dataGridViewCellStyle9;
             this.dgvNotes.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvNotes.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
-            this.dgvNotes.Location = new System.Drawing.Point(0, 58);
+            this.dgvNotes.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(240)))), ((int)(((byte)(245)))));
+            this.dgvNotes.Location = new System.Drawing.Point(0, 42);
             this.dgvNotes.Name = "dgvNotes";
             this.dgvNotes.ReadOnly = true;
             this.dgvNotes.RowHeadersVisible = false;
             this.dgvNotes.RowHeadersWidth = 51;
-            this.dgvNotes.RowTemplate.Height = 34;
-            this.dgvNotes.Size = new System.Drawing.Size(1200, 523);
+            this.dgvNotes.RowTemplate.Height = 28;
+            this.dgvNotes.Size = new System.Drawing.Size(1364, 522);
             this.dgvNotes.TabIndex = 1;
-            this.dgvNotes.ThemeStyle.AlternatingRowsStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
-            this.dgvNotes.ThemeStyle.AlternatingRowsStyle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.dgvNotes.ThemeStyle.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
-            this.dgvNotes.ThemeStyle.HeaderStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(28)))), ((int)(((byte)(46)))));
-            this.dgvNotes.ThemeStyle.HeaderStyle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.dgvNotes.ThemeStyle.HeaderStyle.Height = 42;
+            this.dgvNotes.ThemeStyle.AlternatingRowsStyle.BackColor = System.Drawing.Color.White;
+            this.dgvNotes.ThemeStyle.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(240)))), ((int)(((byte)(245)))));
+            this.dgvNotes.ThemeStyle.HeaderStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(24)))), ((int)(((byte)(38)))));
+            this.dgvNotes.ThemeStyle.HeaderStyle.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.dgvNotes.ThemeStyle.HeaderStyle.Height = 32;
             this.dgvNotes.ThemeStyle.ReadOnly = true;
-            this.dgvNotes.ThemeStyle.RowsStyle.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.dgvNotes.ThemeStyle.RowsStyle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(37)))), ((int)(((byte)(41)))));
-            this.dgvNotes.ThemeStyle.RowsStyle.Height = 34;
-            this.dgvNotes.ThemeStyle.RowsStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(231)))), ((int)(((byte)(255)))));
-            this.dgvNotes.ThemeStyle.RowsStyle.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.dgvNotes.ThemeStyle.RowsStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(252)))));
+            this.dgvNotes.ThemeStyle.RowsStyle.Font = new System.Drawing.Font("Segoe UI", 8F);
+            this.dgvNotes.ThemeStyle.RowsStyle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(40)))));
+            this.dgvNotes.ThemeStyle.RowsStyle.Height = 28;
+            this.dgvNotes.ThemeStyle.RowsStyle.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            this.dgvNotes.ThemeStyle.RowsStyle.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
             // 
             // pnlSearchContainer
             // 
-            this.pnlSearchContainer.Controls.Add(this.btnExportPdf);
-            this.pnlSearchContainer.Controls.Add(this.btnExportExcel);
-            this.pnlSearchContainer.Controls.Add(this.txtSearch);
+            this.pnlSearchContainer.Controls.Add(this.tlpSearch);
             this.pnlSearchContainer.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlSearchContainer.Location = new System.Drawing.Point(0, 0);
             this.pnlSearchContainer.Name = "pnlSearchContainer";
-            this.pnlSearchContainer.Size = new System.Drawing.Size(1200, 58);
+            this.pnlSearchContainer.Size = new System.Drawing.Size(1364, 42);
             this.pnlSearchContainer.TabIndex = 0;
             // 
-            // btnExportPdf
+            // tlpSearch
             // 
-            this.btnExportPdf.BorderRadius = 8;
-            this.btnExportPdf.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnExportPdf.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(68)))), ((int)(((byte)(68)))));
-            this.btnExportPdf.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnExportPdf.ForeColor = System.Drawing.Color.White;
-            this.btnExportPdf.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(38)))), ((int)(((byte)(38)))));
-            this.btnExportPdf.Location = new System.Drawing.Point(1130, 3);
-            this.btnExportPdf.Name = "btnExportPdf";
-            this.btnExportPdf.Size = new System.Drawing.Size(190, 48);
-            this.btnExportPdf.TabIndex = 4;
-            this.btnExportPdf.Text = "📄 PDF\'e Aktar";
-            this.btnExportPdf.Click += new System.EventHandler(this.btnExportPdf_Click);
-            // 
-            // btnExportExcel
-            // 
-            this.btnExportExcel.BorderRadius = 8;
-            this.btnExportExcel.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnExportExcel.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(185)))), ((int)(((byte)(129)))));
-            this.btnExportExcel.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnExportExcel.ForeColor = System.Drawing.Color.White;
-            this.btnExportExcel.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
-            this.btnExportExcel.Location = new System.Drawing.Point(934, 3);
-            this.btnExportExcel.Name = "btnExportExcel";
-            this.btnExportExcel.Size = new System.Drawing.Size(190, 48);
-            this.btnExportExcel.TabIndex = 3;
-            this.btnExportExcel.Text = "📊 Excel\'e Aktar";
-            this.btnExportExcel.Click += new System.EventHandler(this.btnExportExcel_Click);
+            this.tlpSearch.ColumnCount = 3;
+            this.tlpSearch.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpSearch.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 170F));
+            this.tlpSearch.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 170F));
+            this.tlpSearch.Controls.Add(this.txtSearch, 0, 0);
+            this.tlpSearch.Controls.Add(this.btnExportExcel, 1, 0);
+            this.tlpSearch.Controls.Add(this.btnExportPdf, 2, 0);
+            this.tlpSearch.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpSearch.Location = new System.Drawing.Point(0, 0);
+            this.tlpSearch.Margin = new System.Windows.Forms.Padding(0);
+            this.tlpSearch.Name = "tlpSearch";
+            this.tlpSearch.RowCount = 1;
+            this.tlpSearch.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpSearch.Size = new System.Drawing.Size(1364, 42);
+            this.tlpSearch.TabIndex = 0;
             // 
             // txtSearch
             // 
-            this.txtSearch.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtSearch.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
-            this.txtSearch.BorderRadius = 8;
+            this.txtSearch.BorderRadius = 5;
             this.txtSearch.Cursor = System.Windows.Forms.Cursors.IBeam;
             this.txtSearch.DefaultText = "";
-            this.txtSearch.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(99)))), ((int)(((byte)(102)))), ((int)(((byte)(241)))));
-            this.txtSearch.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.txtSearch.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.txtSearch.Location = new System.Drawing.Point(0, 3);
-            this.txtSearch.Margin = new System.Windows.Forms.Padding(3, 4, 3, 10);
+            this.txtSearch.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtSearch.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.txtSearch.Location = new System.Drawing.Point(0, 2);
+            this.txtSearch.Margin = new System.Windows.Forms.Padding(0, 2, 6, 2);
             this.txtSearch.Name = "txtSearch";
-            this.txtSearch.PlaceholderText = "🔍 Notlarda arama yapın (Başlık, İçerik, Durum veya Gönderen...)";
+            this.txtSearch.PlaceholderText = "🔍 Notlarda arama yapın...";
             this.txtSearch.SelectedText = "";
-            this.txtSearch.Size = new System.Drawing.Size(802, 48);
+            this.txtSearch.Size = new System.Drawing.Size(1018, 38);
             this.txtSearch.TabIndex = 0;
+            // 
+            // btnExportExcel
+            // 
+            this.btnExportExcel.BorderRadius = 5;
+            this.btnExportExcel.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnExportExcel.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnExportExcel.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(185)))), ((int)(((byte)(129)))));
+            this.btnExportExcel.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.btnExportExcel.ForeColor = System.Drawing.Color.White;
+            this.btnExportExcel.Location = new System.Drawing.Point(1027, 2);
+            this.btnExportExcel.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnExportExcel.Name = "btnExportExcel";
+            this.btnExportExcel.Size = new System.Drawing.Size(164, 38);
+            this.btnExportExcel.TabIndex = 1;
+            this.btnExportExcel.Text = "📊 Excel\'e Aktar";
+            this.btnExportExcel.Click += new System.EventHandler(this.btnExportExcel_Click);
+            // 
+            // btnExportPdf
+            // 
+            this.btnExportPdf.BorderRadius = 5;
+            this.btnExportPdf.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnExportPdf.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnExportPdf.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(68)))), ((int)(((byte)(68)))));
+            this.btnExportPdf.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.btnExportPdf.ForeColor = System.Drawing.Color.White;
+            this.btnExportPdf.Location = new System.Drawing.Point(1197, 2);
+            this.btnExportPdf.Margin = new System.Windows.Forms.Padding(3, 2, 0, 2);
+            this.btnExportPdf.Name = "btnExportPdf";
+            this.btnExportPdf.Size = new System.Drawing.Size(167, 38);
+            this.btnExportPdf.TabIndex = 2;
+            this.btnExportPdf.Text = "📄 PDF\'e Aktar";
+            this.btnExportPdf.Click += new System.EventHandler(this.btnExportPdf_Click);
             // 
             // pnlRightBottom
             // 
-            this.pnlRightBottom.Controls.Add(this.pnlGallery);
-            this.pnlRightBottom.Controls.Add(this.txtDetailDescription);
-            this.pnlRightBottom.Controls.Add(this.pbDetailMainPreview);
+            this.pnlRightBottom.Controls.Add(this.tlpBottomDetails);
             this.pnlRightBottom.Controls.Add(this.label5);
-            this.pnlRightBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlRightBottom.Location = new System.Drawing.Point(15, 596);
+            this.pnlRightBottom.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlRightBottom.Location = new System.Drawing.Point(8, 580);
+            this.pnlRightBottom.Margin = new System.Windows.Forms.Padding(8, 4, 8, 8);
             this.pnlRightBottom.Name = "pnlRightBottom";
-            this.pnlRightBottom.Padding = new System.Windows.Forms.Padding(0, 10, 0, 0);
-            this.pnlRightBottom.Size = new System.Drawing.Size(1200, 349);
+            this.pnlRightBottom.Size = new System.Drawing.Size(1364, 372);
             this.pnlRightBottom.TabIndex = 1;
             // 
-            // pnlGallery
+            // tlpBottomDetails
             // 
-            this.pnlGallery.AutoScroll = true;
-            this.pnlGallery.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
-            this.pnlGallery.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlGallery.Location = new System.Drawing.Point(280, 249);
-            this.pnlGallery.Name = "pnlGallery";
-            this.pnlGallery.Padding = new System.Windows.Forms.Padding(5);
-            this.pnlGallery.Size = new System.Drawing.Size(920, 100);
-            this.pnlGallery.TabIndex = 3;
+            this.tlpBottomDetails.ColumnCount = 2;
+            this.tlpBottomDetails.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 40F));
+            this.tlpBottomDetails.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 60F));
+            this.tlpBottomDetails.Controls.Add(this.pbDetailMainPreview, 0, 0);
+            this.tlpBottomDetails.Controls.Add(this.tlpRightTextAndGallery, 1, 0);
+            this.tlpBottomDetails.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpBottomDetails.Location = new System.Drawing.Point(0, 23);
+            this.tlpBottomDetails.Margin = new System.Windows.Forms.Padding(0);
+            this.tlpBottomDetails.Name = "tlpBottomDetails";
+            this.tlpBottomDetails.RowCount = 1;
+            this.tlpBottomDetails.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpBottomDetails.Size = new System.Drawing.Size(1364, 349);
+            this.tlpBottomDetails.TabIndex = 1;
+            // 
+            // pbDetailMainPreview
+            // 
+            this.pbDetailMainPreview.BorderRadius = 5;
+            this.pbDetailMainPreview.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pbDetailMainPreview.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pbDetailMainPreview.ImageRotate = 0F;
+            this.pbDetailMainPreview.Location = new System.Drawing.Point(0, 0);
+            this.pbDetailMainPreview.Margin = new System.Windows.Forms.Padding(0, 0, 6, 0);
+            this.pbDetailMainPreview.Name = "pbDetailMainPreview";
+            this.pbDetailMainPreview.Size = new System.Drawing.Size(539, 349);
+            this.pbDetailMainPreview.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pbDetailMainPreview.TabIndex = 0;
+            this.pbDetailMainPreview.TabStop = false;
+            // 
+            // tlpRightTextAndGallery
+            // 
+            this.tlpRightTextAndGallery.ColumnCount = 1;
+            this.tlpRightTextAndGallery.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpRightTextAndGallery.Controls.Add(this.txtDetailDescription, 0, 0);
+            this.tlpRightTextAndGallery.Controls.Add(this.pnlGallery, 0, 1);
+            this.tlpRightTextAndGallery.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpRightTextAndGallery.Location = new System.Drawing.Point(545, 0);
+            this.tlpRightTextAndGallery.Margin = new System.Windows.Forms.Padding(0);
+            this.tlpRightTextAndGallery.Name = "tlpRightTextAndGallery";
+            this.tlpRightTextAndGallery.RowCount = 2;
+            this.tlpRightTextAndGallery.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpRightTextAndGallery.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 70F));
+            this.tlpRightTextAndGallery.Size = new System.Drawing.Size(819, 349);
+            this.tlpRightTextAndGallery.TabIndex = 1;
             // 
             // txtDetailDescription
             // 
-            this.txtDetailDescription.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
-            this.txtDetailDescription.BorderRadius = 8;
+            this.txtDetailDescription.BorderRadius = 5;
             this.txtDetailDescription.Cursor = System.Windows.Forms.Cursors.IBeam;
             this.txtDetailDescription.DefaultText = "";
             this.txtDetailDescription.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtDetailDescription.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(99)))), ((int)(((byte)(102)))), ((int)(((byte)(241)))));
-            this.txtDetailDescription.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.txtDetailDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.txtDetailDescription.Location = new System.Drawing.Point(280, 38);
-            this.txtDetailDescription.Margin = new System.Windows.Forms.Padding(10, 4, 3, 4);
+            this.txtDetailDescription.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtDetailDescription.Location = new System.Drawing.Point(0, 0);
+            this.txtDetailDescription.Margin = new System.Windows.Forms.Padding(0, 0, 0, 3);
             this.txtDetailDescription.Multiline = true;
             this.txtDetailDescription.Name = "txtDetailDescription";
             this.txtDetailDescription.PlaceholderText = "";
             this.txtDetailDescription.ReadOnly = true;
             this.txtDetailDescription.SelectedText = "";
-            this.txtDetailDescription.Size = new System.Drawing.Size(920, 311);
-            this.txtDetailDescription.TabIndex = 2;
+            this.txtDetailDescription.Size = new System.Drawing.Size(819, 276);
+            this.txtDetailDescription.TabIndex = 0;
             // 
-            // pbDetailMainPreview
+            // pnlGallery
             // 
-            this.pbDetailMainPreview.BorderRadius = 8;
-            this.pbDetailMainPreview.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pbDetailMainPreview.Dock = System.Windows.Forms.DockStyle.Left;
-            this.pbDetailMainPreview.ImageRotate = 0F;
-            this.pbDetailMainPreview.Location = new System.Drawing.Point(0, 38);
-            this.pbDetailMainPreview.Name = "pbDetailMainPreview";
-            this.pbDetailMainPreview.Size = new System.Drawing.Size(280, 311);
-            this.pbDetailMainPreview.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.pbDetailMainPreview.TabIndex = 1;
-            this.pbDetailMainPreview.TabStop = false;
+            this.pnlGallery.AutoScroll = true;
+            this.pnlGallery.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(252)))));
+            this.pnlGallery.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlGallery.Location = new System.Drawing.Point(0, 281);
+            this.pnlGallery.Margin = new System.Windows.Forms.Padding(0, 2, 0, 0);
+            this.pnlGallery.Name = "pnlGallery";
+            this.pnlGallery.Padding = new System.Windows.Forms.Padding(2);
+            this.pnlGallery.Size = new System.Drawing.Size(819, 68);
+            this.pnlGallery.TabIndex = 1;
             // 
             // label5
             // 
             this.label5.AutoSize = true;
             this.label5.Dock = System.Windows.Forms.DockStyle.Top;
-            this.label5.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
-            this.label5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.label5.Location = new System.Drawing.Point(0, 10);
+            this.label5.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.label5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(24)))), ((int)(((byte)(38)))));
+            this.label5.Location = new System.Drawing.Point(0, 0);
             this.label5.Name = "label5";
-            this.label5.Padding = new System.Windows.Forms.Padding(0, 0, 0, 5);
-            this.label5.Size = new System.Drawing.Size(264, 28);
+            this.label5.Padding = new System.Windows.Forms.Padding(0, 0, 0, 3);
+            this.label5.Size = new System.Drawing.Size(241, 23);
             this.label5.TabIndex = 0;
             this.label5.Text = "📌 Seçili Not Detayı ve Görselleri";
             // 
@@ -515,59 +698,77 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
+            this.BackColor = System.Drawing.Color.White;
             this.ClientSize = new System.Drawing.Size(1690, 960);
-            this.Controls.Add(this.pnlRightContainer);
-            this.Controls.Add(this.pnlLeft);
+            this.Controls.Add(this.tlpMainLayout);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Name = "NotesForm";
-            this.Text = "NotesForm";
-            this.Load += new System.EventHandler(this.NotesForm_Load);
+            this.Text = "Not Yönetimi";
+            this.tlpMainLayout.ResumeLayout(false);
             this.pnlLeft.ResumeLayout(false);
-            this.pnlLeft.PerformLayout();
+            this.tlpLeftContent.ResumeLayout(false);
+            this.tlpLeftContent.PerformLayout();
+            this.panel1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.guna2CirclePictureBox1)).EndInit();
-            this.pnlRightContainer.ResumeLayout(false);
+            this.tlpComboGrid.ResumeLayout(false);
+            this.tlpComboGrid.PerformLayout();
+            this.tlpImageSelect.ResumeLayout(false);
+            this.tlpImageSelect.PerformLayout();
+            this.tlpActionButtons.ResumeLayout(false);
+            this.tlpRightLayout.ResumeLayout(false);
             this.pnlRightTop.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvNotes)).EndInit();
             this.pnlSearchContainer.ResumeLayout(false);
+            this.tlpSearch.ResumeLayout(false);
             this.pnlRightBottom.ResumeLayout(false);
             this.pnlRightBottom.PerformLayout();
+            this.tlpBottomDetails.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.pbDetailMainPreview)).EndInit();
+            this.tlpRightTextAndGallery.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }
 
         #endregion
 
+        private System.Windows.Forms.TableLayoutPanel tlpMainLayout;
         private Guna.UI2.WinForms.Guna2Panel pnlLeft;
+        private System.Windows.Forms.TableLayoutPanel tlpLeftContent;
+        private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.Label label1;
+        private Guna.UI2.WinForms.Guna2CirclePictureBox guna2CirclePictureBox1;
         private System.Windows.Forms.Label lblTitle;
         private Guna.UI2.WinForms.Guna2TextBox txtTitle;
+        private System.Windows.Forms.TableLayoutPanel tlpComboGrid;
+        private System.Windows.Forms.Label lblStatus;
+        private System.Windows.Forms.Label lblReceiver;
+        private Guna.UI2.WinForms.Guna2ComboBox cmbStatus;
+        private Guna.UI2.WinForms.Guna2ComboBox cmbReceiverUser;
         private System.Windows.Forms.Label lblContent;
         private Guna.UI2.WinForms.Guna2TextBox txtContent;
-        private System.Windows.Forms.Label lblStatus;
-        private Guna.UI2.WinForms.Guna2ComboBox cmbStatus;
-        private System.Windows.Forms.Label lblReceiver;
-        private Guna.UI2.WinForms.Guna2ComboBox cmbReceiverUser;
+        private System.Windows.Forms.TableLayoutPanel tlpImageSelect;
         private Guna.UI2.WinForms.Guna2Button btnSelectImage;
         private System.Windows.Forms.Label lblImagePath;
         private System.Windows.Forms.FlowLayoutPanel flpMiniPreviews;
+        private System.Windows.Forms.TableLayoutPanel tlpActionButtons;
         private Guna.UI2.WinForms.Guna2Button btnSave;
         private Guna.UI2.WinForms.Guna2Button btnUpdate;
         private Guna.UI2.WinForms.Guna2Button btnDelete;
         private Guna.UI2.WinForms.Guna2Button btnClear;
-        private Guna.UI2.WinForms.Guna2Panel pnlRightContainer;
+        private System.Windows.Forms.TableLayoutPanel tlpRightLayout;
         private Guna.UI2.WinForms.Guna2Panel pnlRightTop;
         private Guna.UI2.WinForms.Guna2Panel pnlSearchContainer;
+        private System.Windows.Forms.TableLayoutPanel tlpSearch;
         private Guna.UI2.WinForms.Guna2TextBox txtSearch;
+        private Guna.UI2.WinForms.Guna2Button btnExportExcel;
+        private Guna.UI2.WinForms.Guna2Button btnExportPdf;
         private Guna.UI2.WinForms.Guna2DataGridView dgvNotes;
         private Guna.UI2.WinForms.Guna2Panel pnlRightBottom;
         private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.TableLayoutPanel tlpBottomDetails;
         private Guna.UI2.WinForms.Guna2PictureBox pbDetailMainPreview;
+        private System.Windows.Forms.TableLayoutPanel tlpRightTextAndGallery;
         private Guna.UI2.WinForms.Guna2TextBox txtDetailDescription;
         private System.Windows.Forms.FlowLayoutPanel pnlGallery;
-        private Guna.UI2.WinForms.Guna2CirclePictureBox guna2CirclePictureBox1;
-        private Guna.UI2.WinForms.Guna2Button btnExportPdf;
-        private Guna.UI2.WinForms.Guna2Button btnExportExcel;
     }
 }

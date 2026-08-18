@@ -48,7 +48,6 @@ namespace OnTrack.Forms
         {
             string username = txtUsername.Text.Trim();
             string password = txtPassword.Text.Trim();
-
             // Giriş alanlarının boş olup olmadığını kontrol eder.
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {

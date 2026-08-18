@@ -2,15 +2,8 @@
 {
     partial class PermissionsForm
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             this.pnlMain = new System.Windows.Forms.Panel();
@@ -54,6 +43,7 @@
             // 
             // pnlMain
             // 
+            this.pnlMain.AutoScroll = true;
             this.pnlMain.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
             this.pnlMain.Controls.Add(this.pnlContent);
             this.pnlMain.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -65,6 +55,9 @@
             // 
             // pnlContent
             // 
+            this.pnlContent.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+            | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlContent.BackColor = System.Drawing.Color.White;
             this.pnlContent.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlContent.Controls.Add(this.lblTitle);
@@ -74,9 +67,9 @@
             this.pnlContent.Controls.Add(this.pnlPermissionsBox);
             this.pnlContent.Controls.Add(this.btnSavePermissions);
             this.pnlContent.Controls.Add(this.btnClear);
-            this.pnlContent.Location = new System.Drawing.Point(81, 54);
+            this.pnlContent.Location = new System.Drawing.Point(30, 30);
             this.pnlContent.Name = "pnlContent";
-            this.pnlContent.Size = new System.Drawing.Size(1621, 918);
+            this.pnlContent.Size = new System.Drawing.Size(1630, 900);
             this.pnlContent.TabIndex = 1;
             // 
             // lblTitle
@@ -84,7 +77,7 @@
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
-            this.lblTitle.Location = new System.Drawing.Point(21, 35);
+            this.lblTitle.Location = new System.Drawing.Point(21, 25);
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(554, 52);
             this.lblTitle.TabIndex = 0;
@@ -96,7 +89,7 @@
             this.lblSelectedUser.AutoSize = true;
             this.lblSelectedUser.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
             this.lblSelectedUser.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
-            this.lblSelectedUser.Location = new System.Drawing.Point(33, 121);
+            this.lblSelectedUser.Location = new System.Drawing.Point(33, 95);
             this.lblSelectedUser.Name = "lblSelectedUser";
             this.lblSelectedUser.Size = new System.Drawing.Size(205, 28);
             this.lblSelectedUser.TabIndex = 0;
@@ -107,7 +100,7 @@
             this.cmbUsers.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbUsers.Font = new System.Drawing.Font("Segoe UI", 12F);
             this.cmbUsers.FormattingEnabled = true;
-            this.cmbUsers.Location = new System.Drawing.Point(38, 167);
+            this.cmbUsers.Location = new System.Drawing.Point(38, 135);
             this.cmbUsers.Name = "cmbUsers";
             this.cmbUsers.Size = new System.Drawing.Size(342, 36);
             this.cmbUsers.TabIndex = 1;
@@ -118,7 +111,7 @@
             this.lblPermissionsHeader.AutoSize = true;
             this.lblPermissionsHeader.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
             this.lblPermissionsHeader.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
-            this.lblPermissionsHeader.Location = new System.Drawing.Point(26, 252);
+            this.lblPermissionsHeader.Location = new System.Drawing.Point(26, 200);
             this.lblPermissionsHeader.Name = "lblPermissionsHeader";
             this.lblPermissionsHeader.Size = new System.Drawing.Size(323, 33);
             this.lblPermissionsHeader.TabIndex = 2;
@@ -127,6 +120,10 @@
             // 
             // pnlPermissionsBox
             // 
+            this.pnlPermissionsBox.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+            | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlPermissionsBox.AutoScroll = true;
             this.pnlPermissionsBox.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
             this.pnlPermissionsBox.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlPermissionsBox.Controls.Add(this.chkUserManagement);
@@ -139,9 +136,9 @@
             this.pnlPermissionsBox.Controls.Add(this.lblNotesDesc);
             this.pnlPermissionsBox.Controls.Add(this.chkReminders);
             this.pnlPermissionsBox.Controls.Add(this.lblRemindersDesc);
-            this.pnlPermissionsBox.Location = new System.Drawing.Point(29, 287);
+            this.pnlPermissionsBox.Location = new System.Drawing.Point(29, 235);
             this.pnlPermissionsBox.Name = "pnlPermissionsBox";
-            this.pnlPermissionsBox.Size = new System.Drawing.Size(1490, 530);
+            this.pnlPermissionsBox.Size = new System.Drawing.Size(1568, 575);
             this.pnlPermissionsBox.TabIndex = 3;
             // 
             // chkUserManagement
@@ -261,13 +258,14 @@
             // 
             // btnSavePermissions
             // 
+            this.btnSavePermissions.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.btnSavePermissions.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(28)))), ((int)(((byte)(46)))));
             this.btnSavePermissions.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnSavePermissions.FlatAppearance.BorderSize = 0;
             this.btnSavePermissions.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSavePermissions.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
             this.btnSavePermissions.ForeColor = System.Drawing.Color.White;
-            this.btnSavePermissions.Location = new System.Drawing.Point(1269, 842);
+            this.btnSavePermissions.Location = new System.Drawing.Point(1347, 825);
             this.btnSavePermissions.Name = "btnSavePermissions";
             this.btnSavePermissions.Size = new System.Drawing.Size(250, 55);
             this.btnSavePermissions.TabIndex = 4;
@@ -277,13 +275,14 @@
             // 
             // btnClear
             // 
+            this.btnClear.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.btnClear.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
             this.btnClear.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnClear.FlatAppearance.BorderSize = 0;
             this.btnClear.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnClear.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
             this.btnClear.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
-            this.btnClear.Location = new System.Drawing.Point(1099, 842);
+            this.btnClear.Location = new System.Drawing.Point(1177, 825);
             this.btnClear.Name = "btnClear";
             this.btnClear.Size = new System.Drawing.Size(150, 55);
             this.btnClear.TabIndex = 5;

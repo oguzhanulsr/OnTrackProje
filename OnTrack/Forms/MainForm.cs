@@ -224,35 +224,22 @@ namespace OnTrack.Forms
             AdjustMenuLayout();
         }
 
-        /// <summary>
-        /// Sadece görünür durumdaki menü butonlarını dikey eksende hizalar.
+        
+        /// Sadece görünür durumdaki menü butonlarını FlowLayoutPanel otomatik dikey akış ile sıralar.
         /// </summary>
         private void AdjustMenuLayout()
         {
-            int startY = 120;
-            int spacing = 10;
-
-            Guna.UI2.WinForms.Guna2Button[] buttons = {
-                btnDashboard,
-                btnFeedbacks,
-                btnNotes,
-                btnReminders,
-                btnUsers,
-                btnPermissions,
-                btnLogs,
-                btnChangePassword
-            };
-
-            foreach (var btn in buttons)
+            // FlowLayoutPanel (flpMenu) görünürlüğü değişen butonları otomatik dikeyde hizalar.
+            if (flpMenu != null)
             {
-                if (btn != null && btn.Visible)
-                {
-                    btn.Location = new System.Drawing.Point(15, startY);
-                    startY += btn.Height + spacing;
-                }
+                flpMenu.ResumeLayout();
+                flpMenu.PerformLayout();
             }
 
-            btnLogOut.Location = new System.Drawing.Point(15, guna2Panel1.Height - btnLogOut.Height - 25);
+            if (btnLogOut != null && guna2Panel1 != null)
+            {
+                btnLogOut.Location = new System.Drawing.Point(15, guna2Panel1.Height - btnLogOut.Height - 25);
+            }
         }
 
         /// <summary>
@@ -331,6 +318,7 @@ namespace OnTrack.Forms
         private void btnFeedbacks_Click(object sender, EventArgs e)
         {
             LoadFormIntoPanel(new FeedbacksForm());
+
         }   
            
         private void btnNotes_Click(object sender, EventArgs e)

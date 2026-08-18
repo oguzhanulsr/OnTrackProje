@@ -1552,5 +1552,10 @@ namespace OnTrackDB
         private void pnlLeft_Paint_2(object sender, PaintEventArgs e) { }
 
         #endregion
+
+        private void pnlLeft_Paint_3(object sender, PaintEventArgs e)
+        {
+
+        }
     }
 }

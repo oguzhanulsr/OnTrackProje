@@ -25,6 +25,7 @@ namespace OnTrack
         public NotesForm()
         {
             InitializeComponent();
+            this.Load += NotesForm_Load;
         }
 
         private void NotesForm_Load(object sender, EventArgs e)
@@ -1432,6 +1433,22 @@ namespace OnTrack
             }
         }
 
+
         #endregion
+
+        private void label1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void guna2Panel1_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void panel1_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
     }
 }

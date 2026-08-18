@@ -63,6 +63,7 @@ namespace OnTrack.Forms
         }
 
         // Veritabanından bildirim, not ve kullanıcı sayılarını çeker; kart sayaçlarını, ilerleme barlarını ve son görevler tablosunu doldurur.
+        // Veritabanından bildirim, not ve kullanıcı sayılarını çeker; kart sayaçlarını, ilerleme barlarını ve son görevler tablosunu doldurur.
         private void LoadDashboardData()
         {
             try
@@ -85,9 +86,15 @@ namespace OnTrack.Forms
                     int bugCount = Convert.ToInt32(cmd3.ExecuteScalar() ?? 0);
                     if (lblBugReportCount != null) lblBugReportCount.Text = bugCount.ToString();
 
-                    int currentUserId = UserSession.CurrentUserID;
-                    SqlCommand cmd4 = new SqlCommand("SELECT COUNT(*) FROM Notes WHERE ReceiverUserId = @userId", conn);
-                    cmd4.Parameters.AddWithValue("@userId", currentUserId);
+                    // --- GELEN NOTLARIM DÜZELTMESİ ---
+                    // Diğer kartlar gibi sistemdeki TÜM notları saymak isterseniz bu sorguyu kullanın:
+                    SqlCommand cmd4 = new SqlCommand("SELECT COUNT(*) FROM Notes", conn);
+
+                    // EĞER sadece aktif kullanıcıya gelen/oluşturulan notlar sayılacaksa üstteki satırı yorum satırı yapıp altındakileri kullanabilirsiniz:
+                    // int currentUserId = UserSession.CurrentUserID;
+                    // SqlCommand cmd4 = new SqlCommand("SELECT COUNT(*) FROM Notes WHERE ReceiverUserId = @userId OR SenderUserId = @userId OR ReceiverUserId IS NULL", conn);
+                    // cmd4.Parameters.AddWithValue("@userId", currentUserId);
+
                     int notesCount = Convert.ToInt32(cmd4.ExecuteScalar() ?? 0);
                     if (lblMyNotesCount != null) lblMyNotesCount.Text = notesCount.ToString();
 
@@ -98,23 +105,23 @@ namespace OnTrack.Forms
 
                     // 3. DURUMLARA GÖRE TOPLAM SAYILAR (Feedbacks + Notes)
                     string completedQuery = @"
-                        SELECT 
-                            (SELECT COUNT(*) FROM Feedbacks WHERE Status = 'Tamamlandı') + 
-                            (SELECT COUNT(*) FROM Notes WHERE Status = 'Tamamlandı')";
+                SELECT 
+                    (SELECT COUNT(*) FROM Feedbacks WHERE Status = 'Tamamlandı') + 
+                    (SELECT COUNT(*) FROM Notes WHERE Status = 'Tamamlandı')";
                     SqlCommand cmdCompleted = new SqlCommand(completedQuery, conn);
                     int completedTasks = Convert.ToInt32(cmdCompleted.ExecuteScalar() ?? 0);
 
                     string inProgressQuery = @"
-                        SELECT 
-                            (SELECT COUNT(*) FROM Feedbacks WHERE Status = 'Devam Ediyor') + 
-                            (SELECT COUNT(*) FROM Notes WHERE Status = 'Devam Ediyor')";
+                SELECT 
+                    (SELECT COUNT(*) FROM Feedbacks WHERE Status = 'Devam Ediyor') + 
+                    (SELECT COUNT(*) FROM Notes WHERE Status = 'Devam Ediyor')";
                     SqlCommand cmdInProgress = new SqlCommand(inProgressQuery, conn);
                     int inProgressTasks = Convert.ToInt32(cmdInProgress.ExecuteScalar() ?? 0);
 
                     string pendingQuery = @"
-                        SELECT 
-                            (SELECT COUNT(*) FROM Feedbacks WHERE Status IN ('Yeni', 'Beklemede') OR Status IS NULL) + 
-                            (SELECT COUNT(*) FROM Notes WHERE Status IN ('Yeni', 'Beklemede') OR Status IS NULL)";
+                SELECT 
+                    (SELECT COUNT(*) FROM Feedbacks WHERE Status IN ('Yeni', 'Beklemede') OR Status IS NULL) + 
+                    (SELECT COUNT(*) FROM Notes WHERE Status IN ('Yeni', 'Beklemede') OR Status IS NULL)";
                     SqlCommand cmdPending = new SqlCommand(pendingQuery, conn);
                     int pendingTasks = Convert.ToInt32(cmdPending.ExecuteScalar() ?? 0);
 
@@ -157,24 +164,24 @@ namespace OnTrack.Forms
 
                     // 7. DATAGRID
                     string query = @"
-                        SELECT TOP 15
-                            'Geri Bildirim' AS [Kaynak],
-                            Title AS [Görev Adı], 
-                            Type AS [Öncelik / Tür], 
-                            ISNULL(CreatedBy, 'Sistem') AS [Atanan / İleten], 
-                            ISNULL(Status, 'Yeni') AS [Durum]
-                        FROM Feedbacks
+                SELECT TOP 15
+                    'Geri Bildirim' AS [Kaynak],
+                    Title AS [Görev Adı], 
+                    Type AS [Öncelik / Tür], 
+                    ISNULL(CreatedBy, 'Sistem') AS [Atanan / İleten], 
+                    ISNULL(Status, 'Yeni') AS [Durum]
+                FROM Feedbacks
 
-                        UNION ALL
+                UNION ALL
 
-                        SELECT TOP 15
-                            'Not' AS [Kaynak],
-                            Title AS [Görev Adı], 
-                            'Kişisel / Ekip' AS [Öncelik / Tür], 
-                            ISNULL(u.FullName, CAST(n.SenderUserId AS NVARCHAR(50))) AS [Atanan / İleten], 
-                            ISNULL(n.Status, 'Beklemede') AS [Durum]
-                        FROM Notes n
-                        LEFT JOIN Users u ON n.SenderUserId = u.UserID";
+                SELECT TOP 15
+                    'Not' AS [Kaynak],
+                    Title AS [Görev Adı], 
+                    'Kişisel / Ekip' AS [Öncelik / Tür], 
+                    ISNULL(u.FullName, CAST(n.SenderUserId AS NVARCHAR(50))) AS [Atanan / İleten], 
+                    ISNULL(n.Status, 'Beklemede') AS [Durum]
+                FROM Notes n
+                LEFT JOIN Users u ON n.SenderUserId = u.UserID";
 
                     SqlDataAdapter da = new SqlDataAdapter(query, conn);
                     DataTable dt = new DataTable();
@@ -197,6 +204,7 @@ namespace OnTrack.Forms
             }
         }
 
+        // Gün bazlı geri bildirim sayılarını veritabanından çekerek sol taraftaki kıvrımlı alan (SplineArea) trend grafiğini oluşturur.
         // Gün bazlı geri bildirim sayılarını veritabanından çekerek sol taraftaki kıvrımlı alan (SplineArea) trend grafiğini oluşturur.
         private void LoadMonthlyTrendChart()
         {
@@ -236,6 +244,9 @@ namespace OnTrack.Forms
                         // Y Ekseninde Küsüratları Kilitle (1, 2, 3...)
                         area.AxisY.Interval = 1;
                         area.AxisY.LabelStyle.Format = "0";
+
+                        // X Eksenindeki her tarihin gösterilmesini sağla
+                        area.AxisX.Interval = 1;
                     }
 
                     // Çizgi / Yumuşak Alan Grafiği Serisi
@@ -254,7 +265,19 @@ namespace OnTrack.Forms
                     {
                         foreach (DataRow row in dt.Rows)
                         {
-                            string tarih = row["Tarih"]?.ToString() ?? "Tarihsiz";
+                            string rawTarih = row["Tarih"]?.ToString() ?? "Tarihsiz";
+
+                            // Tarihten yıl kısmını temizleyip sadece Gün.Ay (dd.MM) formatını alıyoruz
+                            string tarih = rawTarih;
+                            if (DateTime.TryParse(rawTarih, out DateTime parsedDate))
+                            {
+                                tarih = parsedDate.ToString("dd.MM");
+                            }
+                            else if (rawTarih.Length >= 5 && rawTarih != "Tarihsiz")
+                            {
+                                tarih = rawTarih.Substring(0, 5); // Fallback: "23.07.2026" -> "23.07"
+                            }
+
                             int sayi = row["ToplamKayit"] != DBNull.Value ? Convert.ToInt32(row["ToplamKayit"]) : 0;
                             series.Points.AddXY(tarih, sayi);
                         }
