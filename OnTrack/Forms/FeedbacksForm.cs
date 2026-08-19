@@ -22,23 +22,21 @@ namespace OnTrackDB
 
         private string connectionString = @"Server=DESKTOP-4E1PEIC\SQLEXPRESS;Database=OnTrackDB;Trusted_Connection=True;";
         private List<string> selectedImagePaths = new List<string>();
+        private List<byte[]> selectedImageBytesList = new List<byte[]>();
         private int selectedFeedbackID = 0;
 
-        private FlowLayoutPanel flpThumbnails;
-        private FlowLayoutPanel flpMiniPreviews;
+        private FlowLayoutPanel flpThumbnails; // Sağ alttaki minyatür galerisi
 
         #endregion
 
-        // FeedbacksForm bileşenlerini ilklendirir.
         public FeedbacksForm()
         {
             InitializeComponent();
         }
 
-        // Form yüklendiğinde panelleri bağlar, olay dinleyicilerini atar ve verileri listeler.
         private void FeedbacksForm_Load(object sender, EventArgs e)
         {
-            InitMiniPreviewPanel();
+            InitMiniPreviewPanelEvents();
 
             if (dgvFeedbacks != null)
             {
@@ -59,83 +57,16 @@ namespace OnTrackDB
                 pbPreview.Cursor = Cursors.Hand;
             }
 
-            if (pbMiniPreview != null)
-            {
-                pbMiniPreview.Click -= PictureBox_Click;
-                pbMiniPreview.Click += PictureBox_Click;
-                pbMiniPreview.Cursor = Cursors.Hand;
-            }
-
             InitThumbnailPanel();
             SetCurrentUserInfo();
             ListFeedbacks();
             ClearForm();
         }
 
-        #region --- PANEL İLKLENDİRME METOTLARI ---
+        #region --- PANEL & KAYDIRMA METOTLARI ---
 
-        // Sol paneldeki tekli PictureBox'ı gizleyip yerine dinamik görsel galerisi panelini kurar.
-        private void InitMiniPreviewPanel()
+        private void InitMiniPreviewPanelEvents()
         {
-            if (flpMiniPreviews == null)
-            {
-                Control[] found = this.Controls.Find("flpMiniPreviews", true);
-                if (found.Length > 0 && found[0] is FlowLayoutPanel flp)
-                {
-                    flpMiniPreviews = flp;
-                }
-                else
-                {
-                    flpMiniPreviews = new FlowLayoutPanel
-                    {
-                        Name = "flpMiniPreviews",
-                        AutoScroll = true,
-                        WrapContents = true,
-                        BackColor = Color.Transparent
-                    };
-
-                    PictureBox leftPb = null;
-                    if (pnlLeft != null)
-                    {
-                        if (pbPreview != null && pbPreview.Parent == pnlLeft) leftPb = pbPreview;
-                        else if (pbMiniPreview != null && pbMiniPreview.Parent == pnlLeft) leftPb = pbMiniPreview;
-                    }
-
-                    if (leftPb == null)
-                    {
-                        if (pbPreview != null && pbPreview.Location.X < this.Width / 2) leftPb = pbPreview;
-                        else if (pbMiniPreview != null && pbMiniPreview.Location.X < this.Width / 2) leftPb = pbMiniPreview;
-                    }
-
-                    if (leftPb != null)
-                    {
-                        flpMiniPreviews.Location = leftPb.Location;
-                        flpMiniPreviews.Size = leftPb.Size;
-                        flpMiniPreviews.Anchor = leftPb.Anchor;
-
-                        if (leftPb.Parent != null)
-                        {
-                            leftPb.Parent.Controls.Add(flpMiniPreviews);
-                        }
-                        else
-                        {
-                            this.Controls.Add(flpMiniPreviews);
-                        }
-
-                        flpMiniPreviews.BringToFront();
-                        leftPb.Visible = false;
-                    }
-                    else if (pnlLeft != null)
-                    {
-                        flpMiniPreviews.Location = new Point(10, 350);
-                        flpMiniPreviews.Size = new Size(pnlLeft.Width - 20, 220);
-                        flpMiniPreviews.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-                        pnlLeft.Controls.Add(flpMiniPreviews);
-                        flpMiniPreviews.BringToFront();
-                    }
-                }
-            }
-
             if (flpMiniPreviews != null)
             {
                 flpMiniPreviews.ControlAdded += (s, ev) => HideLeftScrollbar();
@@ -144,7 +75,6 @@ namespace OnTrackDB
             }
         }
 
-        // Sol resim panelinde oluşan dikey kaydırma çubuğunu WinAPI ile gizler.
         private void HideLeftScrollbar()
         {
             if (flpMiniPreviews != null && flpMiniPreviews.IsHandleCreated)
@@ -153,7 +83,6 @@ namespace OnTrackDB
             }
         }
 
-        // Sağ alt detay alanına çoklu resim galerisi akış panelini ekler.
         private void InitThumbnailPanel()
         {
             if (pnlRightBottom != null && flpThumbnails == null)
@@ -161,10 +90,10 @@ namespace OnTrackDB
                 flpThumbnails = new FlowLayoutPanel
                 {
                     Dock = DockStyle.Bottom,
-                    Height = 70,
+                    Height = 65,
                     AutoScroll = true,
                     BackColor = Color.FromArgb(241, 245, 249),
-                    Padding = new Padding(5)
+                    Padding = new Padding(4)
                 };
                 pnlRightBottom.Controls.Add(flpThumbnails);
                 flpThumbnails.BringToFront();
@@ -183,14 +112,13 @@ namespace OnTrackDB
             }
         }
 
-        // Seçilen görseli yakınlaştırma ve sürükleme imkanı tanıyan detay penceresinde açar.
         private void ShowMaximizedImage(PictureBox pb)
         {
             if (pb == null || pb.Image == null) return;
 
             using (Form imageViewer = new Form())
             {
-                imageViewer.Text = "Ekran Görüntüsü";
+                imageViewer.Text = "Ekran Görüntüsü Önizleme";
                 imageViewer.Size = new Size(650, 650);
                 imageViewer.StartPosition = FormStartPosition.CenterParent;
                 imageViewer.FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -332,50 +260,56 @@ namespace OnTrackDB
 
         #endregion
 
-        #region --- DİNAMİK SOL GALERİ VE HOVER SILME BUTONU ---
+        #region --- DİNAMİK SOL GALERİ VE SİLME BUTONU ---
 
-        // Yüklenen resmi sol panele, üzerine gelince silme butonu çıkan 80x80 kutucuk olarak ekler.
-        private void AddImageToSolPreview(string filePath)
+        private void AddImageToSolPreview(string filePath, Image loadedImg = null, byte[] imgBytes = null)
         {
-            if (!File.Exists(filePath)) return;
+            if (loadedImg == null && !File.Exists(filePath)) return;
 
             Panel itemPanel = new Panel
             {
-                Size = new Size(80, 80),
+                Size = new Size(75, 75),
                 Margin = new Padding(4),
                 Tag = filePath,
-                BackColor = Color.FromArgb(40, 40, 40)
+                BackColor = Color.FromArgb(240, 240, 240)
             };
 
             PictureBox pbMini = new PictureBox
             {
-                Size = new Size(80, 80),
+                Size = new Size(75, 75),
                 SizeMode = PictureBoxSizeMode.Zoom,
-                BorderStyle = BorderStyle.None,
+                BorderStyle = BorderStyle.FixedSingle,
                 Dock = DockStyle.Fill,
                 Cursor = Cursors.Hand
             };
 
-            try
+            if (loadedImg != null)
             {
-                using (FileStream fs = new FileStream(filePath, FileMode.Open, FileAccess.Read))
-                {
-                    pbMini.Image = Image.FromStream(fs);
-                }
+                pbMini.Image = new Bitmap(loadedImg);
             }
-            catch { return; }
+            else
+            {
+                try
+                {
+                    using (FileStream fs = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                    {
+                        pbMini.Image = Image.FromStream(fs);
+                    }
+                }
+                catch { return; }
+            }
 
             Button btnRemove = new Button
             {
                 Text = "✕",
                 Size = new Size(20, 20),
-                Location = new Point(58, 2),
+                Location = new Point(53, 2),
                 BackColor = Color.FromArgb(220, 53, 69),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
                 Visible = false,
-                Font = new Font("Segoe UI", 8, FontStyle.Bold)
+                Font = new Font("Segoe UI", 7, FontStyle.Bold)
             };
             btnRemove.FlatAppearance.BorderSize = 0;
 
@@ -405,7 +339,11 @@ namespace OnTrackDB
 
             btnRemove.Click += (s, e) =>
             {
-                selectedImagePaths.Remove(filePath);
+                if (!string.IsNullOrEmpty(filePath))
+                    selectedImagePaths.Remove(filePath);
+
+                if (imgBytes != null)
+                    selectedImageBytesList.Remove(imgBytes);
 
                 if (pbMini.Image != null)
                 {
@@ -420,8 +358,9 @@ namespace OnTrackDB
                     itemPanel.Dispose();
                 }
 
+                int totalCount = selectedImagePaths.Count + selectedImageBytesList.Count;
                 if (lblImagePath != null)
-                    lblImagePath.Text = selectedImagePaths.Count > 0 ? $"{selectedImagePaths.Count} görsel yüklü" : "Dosya Seçilmedi";
+                    lblImagePath.Text = totalCount > 0 ? $"{totalCount} görsel yüklü" : "Dosya Seçilmedi";
             };
 
             itemPanel.Controls.Add(btnRemove);
@@ -435,11 +374,56 @@ namespace OnTrackDB
             }
         }
 
+        private void ClearImagePreviews()
+        {
+            if (flpMiniPreviews != null)
+            {
+                foreach (Control ctrl in flpMiniPreviews.Controls)
+                {
+                    ctrl.Dispose();
+                }
+                flpMiniPreviews.Controls.Clear();
+            }
+
+            if (flpThumbnails != null)
+            {
+                foreach (Control ctrl in flpThumbnails.Controls)
+                {
+                    ctrl.Dispose();
+                }
+                flpThumbnails.Controls.Clear();
+            }
+
+            if (pbPreview != null && pbPreview.Image != null)
+            {
+                pbPreview.Image.Dispose();
+                pbPreview.Image = null;
+            }
+
+            if (lblImagePath != null)
+                lblImagePath.Text = "Dosya Seçilmedi";
+        }
+
+        private void ClearForm()
+        {
+            selectedFeedbackID = 0;
+            txtTitle.Text = "";
+            txtDescription.Text = "";
+            cmbType.SelectedIndex = -1;
+            cmbStatus.SelectedIndex = 0;
+            txtDetailDescription.Text = "";
+
+            selectedImagePaths.Clear();
+            selectedImageBytesList.Clear();
+            ClearImagePreviews();
+
+            if (btnSave != null) btnSave.Enabled = true;
+        }
+
         #endregion
 
         #region --- VERİTABANI & CRUD İŞLEMLERİ ---
 
-        // Aktif oturum açan kullanıcının tam adını veritabanından çekip alana yazar.
         private void SetCurrentUserInfo()
         {
             if (txtCreatedBy == null) return;
@@ -482,8 +466,7 @@ namespace OnTrackDB
             txtCreatedBy.ReadOnly = true;
         }
 
-        // Veritabanındaki geri bildirim verilerini arama filtresine göre tabloya yükler.
-        private void ListFeedbacks(string searchKey = "")
+        private void ListFeedbacks()
         {
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
@@ -499,34 +482,17 @@ namespace OnTrackDB
                                         ISNULL(F.Description, '') AS [Açıklama], 
                                         ISNULL(F.CreatedBy, 'Anonim') AS [Ekleyen], 
                                         F.CreatedAt AS [Tarih] 
-                                     FROM Feedbacks F";
+                                     FROM Feedbacks F 
+                                     ORDER BY F.CreatedAt DESC";
 
-                    if (!string.IsNullOrEmpty(searchKey))
-                    {
-                        query += " WHERE F.Title LIKE @search OR F.Type LIKE @search OR F.Status LIKE @search OR F.CreatedBy LIKE @search OR F.Description LIKE @search";
-                    }
-
-                    query += " ORDER BY F.CreatedAt DESC";
-
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    if (!string.IsNullOrEmpty(searchKey))
-                    {
-                        cmd.Parameters.AddWithValue("@search", "%" + searchKey + "%");
-                    }
-
-                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+                    SqlDataAdapter da = new SqlDataAdapter(query, conn);
                     DataTable dt = new DataTable();
                     da.Fill(dt);
 
-                    dgvFeedbacks.DataSource = null;
-                    dgvFeedbacks.AutoGenerateColumns = true;
                     dgvFeedbacks.DataSource = dt;
 
                     if (dgvFeedbacks.Columns["FeedbackID"] != null) dgvFeedbacks.Columns["FeedbackID"].Visible = false;
-                    if (dgvFeedbacks.Columns["Açıklama"] != null) dgvFeedbacks.Columns["Açıklama"].Visible = true;
-
                     dgvFeedbacks.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-                    if (pbPreview != null) pbPreview.SizeMode = PictureBoxSizeMode.Zoom;
                 }
                 catch (Exception ex)
                 {
@@ -535,7 +501,6 @@ namespace OnTrackDB
             }
         }
 
-        // Yeni geri bildirim kaydını ve seçilen görselleri veritabanına ekler.
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtTitle.Text) || cmbType.SelectedIndex == -1)
@@ -550,8 +515,6 @@ namespace OnTrackDB
                 {
                     conn.Open();
 
-                    string firstImage = selectedImagePaths.Count > 0 ? selectedImagePaths[0] : "";
-
                     string query = @"INSERT INTO Feedbacks (Title, Type, Status, Description, ImagePath, CreatedBy) 
                                      OUTPUT INSERTED.FeedbackID
                                      VALUES (@Title, @Type, @Status, @Description, @ImagePath, @CreatedBy)";
@@ -562,14 +525,14 @@ namespace OnTrackDB
                     string selectedStatus = (cmbStatus != null && cmbStatus.SelectedItem != null) ? cmbStatus.SelectedItem.ToString() : "Yeni";
                     cmd.Parameters.AddWithValue("@Status", selectedStatus);
                     cmd.Parameters.AddWithValue("@Description", txtDescription.Text.Trim());
-                    cmd.Parameters.AddWithValue("@ImagePath", string.IsNullOrEmpty(firstImage) ? (object)DBNull.Value : firstImage);
+                    cmd.Parameters.AddWithValue("@ImagePath", DBNull.Value);
 
                     string createdByText = !string.IsNullOrWhiteSpace(txtCreatedBy.Text) ? txtCreatedBy.Text.Trim() : "Anonim";
                     cmd.Parameters.AddWithValue("@CreatedBy", createdByText);
 
                     int newFeedbackID = Convert.ToInt32(cmd.ExecuteScalar());
 
-                    SaveImagesToDatabase(newFeedbackID, selectedImagePaths, conn);
+                    SaveImagesToDatabase(newFeedbackID, conn);
 
                     Logger.WriteLog(UserSession.CurrentUserID, "Geri Bildirim Ekleme", $"'{txtTitle.Text.Trim()}' başlıklı yeni geri bildirim oluşturuldu. (ID: {newFeedbackID})");
 
@@ -585,7 +548,6 @@ namespace OnTrackDB
             }
         }
 
-        // Seçilen geri bildirimin metin verilerini ve bağlı görsellerini günceller.
         private void btnUpdate_Click(object sender, EventArgs e)
         {
             if (selectedFeedbackID == 0)
@@ -599,8 +561,6 @@ namespace OnTrackDB
                 try
                 {
                     conn.Open();
-
-                    string firstImage = selectedImagePaths.Count > 0 ? selectedImagePaths[0] : "";
 
                     string query = @"UPDATE Feedbacks 
                                      SET Title = @Title, 
@@ -616,17 +576,17 @@ namespace OnTrackDB
                     string selectedStatus = (cmbStatus != null && cmbStatus.SelectedItem != null) ? cmbStatus.SelectedItem.ToString() : "Devam Ediyor";
                     cmd.Parameters.AddWithValue("@Status", selectedStatus);
                     cmd.Parameters.AddWithValue("@Description", txtDescription.Text.Trim());
-                    cmd.Parameters.AddWithValue("@ImagePath", string.IsNullOrEmpty(firstImage) ? (object)DBNull.Value : firstImage);
+                    cmd.Parameters.AddWithValue("@ImagePath", DBNull.Value);
                     cmd.Parameters.AddWithValue("@ID", selectedFeedbackID);
 
                     cmd.ExecuteNonQuery();
 
-                    string deleteQuery = "DELETE FROM FeedbackImages WHERE FeedbackID = @FeedbackID";
+                    string deleteQuery = "DELETE FROM Images WHERE FeedbackID = @FeedbackID";
                     SqlCommand delCmd = new SqlCommand(deleteQuery, conn);
                     delCmd.Parameters.AddWithValue("@FeedbackID", selectedFeedbackID);
                     delCmd.ExecuteNonQuery();
 
-                    SaveImagesToDatabase(selectedFeedbackID, selectedImagePaths, conn);
+                    SaveImagesToDatabase(selectedFeedbackID, conn);
 
                     Logger.WriteLog(UserSession.CurrentUserID, "Geri Bildirim Güncelleme", $"ID'si {selectedFeedbackID} olan geri bildirim güncellendi. Başlık: '{txtTitle.Text.Trim()}'");
 
@@ -642,7 +602,6 @@ namespace OnTrackDB
             }
         }
 
-        // Seçilen geri bildirimi ve veritabanındaki ona bağlı tüm görselleri siler.
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (selectedFeedbackID == 0)
@@ -660,7 +619,7 @@ namespace OnTrackDB
                     {
                         conn.Open();
 
-                        string deleteImgQuery = "DELETE FROM FeedbackImages WHERE FeedbackID = @ID";
+                        string deleteImgQuery = "DELETE FROM Images WHERE FeedbackID = @ID";
                         SqlCommand cmdImg = new SqlCommand(deleteImgQuery, conn);
                         cmdImg.Parameters.AddWithValue("@ID", selectedFeedbackID);
                         cmdImg.ExecuteNonQuery();
@@ -688,7 +647,6 @@ namespace OnTrackDB
 
         private void btnClear_Click(object sender, EventArgs e) => ClearForm();
 
-        // Kullanıcının bilgisayardan tekli veya çoklu resim seçmesine olanak tanır.
         private void btnSelectImage_Click(object sender, EventArgs e)
         {
             using (OpenFileDialog ofd = new OpenFileDialog())
@@ -708,21 +666,15 @@ namespace OnTrackDB
                         }
                     }
 
+                    int totalCount = selectedImagePaths.Count + selectedImageBytesList.Count;
                     if (lblImagePath != null)
                     {
-                        lblImagePath.Text = $"{selectedImagePaths.Count} adet görsel yüklü";
-                    }
-
-                    if (selectedImagePaths.Count > 0 && File.Exists(selectedImagePaths[0]))
-                    {
-                        LoadImageToPictureBox(pbPreview, selectedImagePaths[0]);
-                        LoadImageToPictureBox(pbMiniPreview, selectedImagePaths[0]);
+                        lblImagePath.Text = $"{totalCount} adet görsel yüklü";
                     }
                 }
             }
         }
 
-        // Tablodan bir satıra tıklandığında kaydın detaylarını ve görsellerini ekrana yükler.
         private void dgvFeedbacks_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0 && e.RowIndex < dgvFeedbacks.Rows.Count)
@@ -781,66 +733,70 @@ namespace OnTrackDB
                 }
 
                 LoadFeedbackImages(selectedFeedbackID);
+
+                if (btnSave != null) btnSave.Enabled = false;
             }
         }
 
-        // Seçilen geri bildirime ait tüm resim yollarını veritabanından çekip galeriye doldurur.
         private void LoadFeedbackImages(int feedbackID)
         {
             ClearImagePreviews();
             selectedImagePaths.Clear();
+            selectedImageBytesList.Clear();
 
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
                 try
                 {
                     conn.Open();
-                    string query = "SELECT ImagePath FROM FeedbackImages WHERE FeedbackID = @FeedbackID ORDER BY ImageID ASC";
+                    string query = "SELECT ImageData, ISNULL(ImagePath, '') AS ImagePath FROM Images WHERE FeedbackID = @FeedbackID ORDER BY ImageID ASC";
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@FeedbackID", feedbackID);
+
+                    List<Image> loadedImages = new List<Image>();
 
                     using (SqlDataReader dr = cmd.ExecuteReader())
                     {
                         while (dr.Read())
                         {
-                            string path = dr["ImagePath"].ToString();
-                            if (!string.IsNullOrEmpty(path) && File.Exists(path))
+                            string imgPath = dr["ImagePath"].ToString();
+
+                            if (dr["ImageData"] != DBNull.Value)
                             {
-                                selectedImagePaths.Add(path);
+                                byte[] imgBytes = (byte[])dr["ImageData"];
+                                using (MemoryStream ms = new MemoryStream(imgBytes))
+                                {
+                                    Image img = Image.FromStream(ms);
+                                    loadedImages.Add(new Bitmap(img));
+                                    selectedImageBytesList.Add(imgBytes);
+
+                                    if (!string.IsNullOrEmpty(imgPath) && File.Exists(imgPath))
+                                    {
+                                        selectedImagePaths.Add(imgPath);
+                                    }
+
+                                    AddImageToSolPreview(imgPath, img, imgBytes);
+                                }
                             }
                         }
                     }
 
-                    if (selectedImagePaths.Count == 0)
-                    {
-                        string oldQuery = "SELECT ImagePath FROM Feedbacks WHERE FeedbackID = @FeedbackID";
-                        SqlCommand oldCmd = new SqlCommand(oldQuery, conn);
-                        oldCmd.Parameters.AddWithValue("@FeedbackID", feedbackID);
-                        object result = oldCmd.ExecuteScalar();
-                        if (result != null && result != DBNull.Value && File.Exists(result.ToString()))
-                        {
-                            selectedImagePaths.Add(result.ToString());
-                        }
-                    }
-
-                    if (selectedImagePaths.Count > 0)
+                    if (loadedImages.Count > 0)
                     {
                         if (lblImagePath != null)
-                            lblImagePath.Text = $"{selectedImagePaths.Count} görsel yüklü";
+                            lblImagePath.Text = $"{loadedImages.Count} görsel yüklü";
 
-                        foreach (string imgPath in selectedImagePaths)
+                        if (pbPreview != null)
                         {
-                            AddImageToSolPreview(imgPath);
+                            pbPreview.Image = new Bitmap(loadedImages[0]);
+                            pbPreview.SizeMode = PictureBoxSizeMode.Zoom;
                         }
-
-                        LoadImageToPictureBox(pbPreview, selectedImagePaths[0]);
-                        LoadImageToPictureBox(pbMiniPreview, selectedImagePaths[0]);
 
                         if (flpThumbnails != null)
                         {
                             flpThumbnails.Controls.Clear();
 
-                            foreach (string imgPath in selectedImagePaths)
+                            foreach (Image img in loadedImages)
                             {
                                 PictureBox thumb = new PictureBox
                                 {
@@ -849,20 +805,16 @@ namespace OnTrackDB
                                     Cursor = Cursors.Hand,
                                     Margin = new Padding(3),
                                     BorderStyle = BorderStyle.FixedSingle,
-                                    Tag = imgPath
+                                    Image = new Bitmap(img)
                                 };
-
-                                using (FileStream fs = new FileStream(imgPath, FileMode.Open, FileAccess.Read))
-                                {
-                                    thumb.Image = Image.FromStream(fs);
-                                }
 
                                 thumb.Click += (s, e) =>
                                 {
-                                    if (s is PictureBox p && p.Tag != null)
+                                    if (pbPreview != null && thumb.Image != null)
                                     {
-                                        LoadImageToPictureBox(pbPreview, p.Tag.ToString());
-                                        LoadImageToPictureBox(pbMiniPreview, p.Tag.ToString());
+                                        if (pbPreview.Image != null) pbPreview.Image.Dispose();
+                                        pbPreview.Image = new Bitmap(thumb.Image);
+                                        pbPreview.SizeMode = PictureBoxSizeMode.Zoom;
                                     }
                                 };
 
@@ -877,51 +829,85 @@ namespace OnTrackDB
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Resimler yüklenirken hata: " + ex.Message);
+                    MessageBox.Show("Resimler yüklenirken hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
 
-        // Dosya kilitlenmesini önlemek için resmi bellek akışı üzerinden PictureBox'a yükler.
-        private void LoadImageToPictureBox(PictureBox pb, string path)
+        private void SaveImagesToDatabase(int feedbackID, SqlConnection conn)
         {
-            if (pb == null || !File.Exists(path)) return;
-            if (pb.Image != null)
+            foreach (string path in selectedImagePaths)
             {
-                Image oldImg = pb.Image;
-                pb.Image = null;
-                oldImg.Dispose();
+                if (string.IsNullOrEmpty(path) || !File.Exists(path)) continue;
+
+                byte[] imageBytes = File.ReadAllBytes(path);
+
+                string query = "INSERT INTO Images (FeedbackID, ImageData, ImagePath) VALUES (@FeedbackID, @ImageData, @ImagePath)";
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@FeedbackID", feedbackID);
+                    cmd.Parameters.AddWithValue("@ImageData", imageBytes);
+                    cmd.Parameters.AddWithValue("@ImagePath", path);
+                    cmd.ExecuteNonQuery();
+                }
             }
 
-            using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read))
+            foreach (byte[] bytes in selectedImageBytesList)
             {
-                pb.Image = Image.FromStream(fs);
-                pb.SizeMode = PictureBoxSizeMode.Zoom;
+                string query = "INSERT INTO Images (FeedbackID, ImageData, ImagePath) VALUES (@FeedbackID, @ImageData, @ImagePath)";
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@FeedbackID", feedbackID);
+                    cmd.Parameters.AddWithValue("@ImageData", bytes);
+                    cmd.Parameters.AddWithValue("@ImagePath", DBNull.Value);
+                    cmd.ExecuteNonQuery();
+                }
             }
         }
-
-        // Seçilen görsellerin dosya yollarını veritabanındaki resim tablosuna kaydeder.
-        private void SaveImagesToDatabase(int feedbackID, List<string> imagePaths, SqlConnection conn)
-        {
-            foreach (string path in imagePaths)
-            {
-                if (string.IsNullOrEmpty(path)) continue;
-
-                string query = "INSERT INTO FeedbackImages (FeedbackID, ImagePath) VALUES (@FeedbackID, @ImagePath)";
-                SqlCommand cmd = new SqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@FeedbackID", feedbackID);
-                cmd.Parameters.AddWithValue("@ImagePath", path);
-                cmd.ExecuteNonQuery();
-            }
-        }
-
-        private void txtSearch_TextChanged(object sender, EventArgs e) => ListFeedbacks(txtSearch.Text.Trim());
 
         #endregion
 
-        #region --- EXCEL DIŞA AKTARIM İŞLEMLERİ ---
+        #region --- FİLTRELEME & ARAMA ---
 
-        // Kullanıcı tercihine göre tüm verileri veya sadece seçili kaydı Excel'e aktarır.
+        private void txtSearch_TextChanged(object sender, EventArgs e) => ApplyFilter();
+
+        private void btnFilter_Click(object sender, EventArgs e) => ApplyFilter();
+
+        private void btnClearFilter_Click(object sender, EventArgs e)
+        {
+            if (txtSearch != null) txtSearch.Text = "";
+            if (cmbFilterType != null) cmbFilterType.SelectedIndex = 0;
+            if (cmbFilterStatus != null) cmbFilterStatus.SelectedIndex = 0;
+            ListFeedbacks();
+        }
+
+        private void ApplyFilter()
+        {
+            if (dgvFeedbacks.DataSource is DataTable dt)
+            {
+                string search = txtSearch != null ? txtSearch.Text.Trim().Replace("'", "''") : "";
+                string type = (cmbFilterType != null && cmbFilterType.SelectedIndex > 0) ? cmbFilterType.SelectedItem.ToString() : "";
+                string status = (cmbFilterStatus != null && cmbFilterStatus.SelectedIndex > 0) ? cmbFilterStatus.SelectedItem.ToString() : "";
+
+                List<string> filters = new List<string>();
+
+                if (!string.IsNullOrEmpty(search))
+                    filters.Add($"(Başlık LIKE '%{search}%' OR Açıklama LIKE '%{search}%' OR Ekleyen LIKE '%{search}%')");
+
+                if (!string.IsNullOrEmpty(type))
+                    filters.Add($"Tür = '{type}'");
+
+                if (!string.IsNullOrEmpty(status))
+                    filters.Add($"Durum = '{status}'");
+
+                dt.DefaultView.RowFilter = string.Join(" AND ", filters);
+            }
+        }
+
+        #endregion
+
+        #region --- EXCEL DIŞA AKTARIM ---
+
         private void btnExportExcel_Click(object sender, EventArgs e)
         {
             try
@@ -958,7 +944,6 @@ namespace OnTrackDB
             }
         }
 
-        // Tablodaki tüm geri bildirim listesini biçimlendirilmiş Excel dosyası olarak kaydeder.
         private void ExportAllFeedbacksToExcel()
         {
             using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "Excel Çalışma Kitabı|*.xlsx", FileName = "Geri_Bildirimler_Tüm_Rapor.xlsx" })
@@ -1020,7 +1005,6 @@ namespace OnTrackDB
             }
         }
 
-        // Sadece seçili olan tek geri bildirimi Excel dosyası olarak kaydeder.
         private void ExportSingleFeedbackToExcel()
         {
             if (dgvFeedbacks.CurrentRow == null || dgvFeedbacks.CurrentRow.IsNewRow)
@@ -1090,9 +1074,8 @@ namespace OnTrackDB
 
         #endregion
 
-        #region --- PDF DIŞA AKTARIM İŞLEMLERİ ---
+        #region --- PDF DIŞA AKTARIM ---
 
-        // Kullanıcı tercihine göre toplu veya tekli PDF raporlama sürecini başlatır.
         private void btnExportPdf_Click(object sender, EventArgs e)
         {
             try
@@ -1129,7 +1112,6 @@ namespace OnTrackDB
             }
         }
 
-        // Tüm geri bildirim listesini ve görsellerini yatay A4 PDF formatında kaydeder.
         private void ExportAllFeedbacksToPdf()
         {
             using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "PDF Dosyası|*.pdf", FileName = "Geri_Bildirimler_Tüm_Rapor.pdf" })
@@ -1205,11 +1187,11 @@ namespace OnTrackDB
                                         }
                                     }
 
-                                    List<string> imagePaths = new List<string>();
+                                    List<byte[]> imageBytesList = new List<byte[]>();
                                     if (dgvFeedbacks.Columns.Contains("FeedbackID") && row.Cells["FeedbackID"].Value != null)
                                     {
                                         int fId = Convert.ToInt32(row.Cells["FeedbackID"].Value);
-                                        string imgQuery = "SELECT ImagePath FROM FeedbackImages WHERE FeedbackID = @fId ORDER BY ImageID ASC";
+                                        string imgQuery = "SELECT ImageData FROM Images WHERE FeedbackID = @fId ORDER BY ImageID ASC";
                                         using (SqlCommand cmdImg = new SqlCommand(imgQuery, conn))
                                         {
                                             cmdImg.Parameters.AddWithValue("@fId", fId);
@@ -1217,17 +1199,19 @@ namespace OnTrackDB
                                             {
                                                 while (reader.Read())
                                                 {
-                                                    string p = reader["ImagePath"] != DBNull.Value ? reader["ImagePath"].ToString() : "";
-                                                    if (!string.IsNullOrEmpty(p) && File.Exists(p)) imagePaths.Add(p);
+                                                    if (reader["ImageData"] != DBNull.Value)
+                                                    {
+                                                        imageBytesList.Add((byte[])reader["ImageData"]);
+                                                    }
                                                 }
                                             }
                                         }
                                     }
 
-                                    if (imagePaths.Count > 0)
+                                    if (imageBytesList.Count > 0)
                                     {
                                         int maxAllowed = 6;
-                                        int totalCount = imagePaths.Count;
+                                        int totalCount = imageBytesList.Count;
 
                                         iTextSharp.text.pdf.PdfPTable imgSubTable = new iTextSharp.text.pdf.PdfPTable(3);
                                         imgSubTable.WidthPercentage = 100;
@@ -1236,7 +1220,7 @@ namespace OnTrackDB
                                         {
                                             try
                                             {
-                                                iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(imagePaths[i]);
+                                                iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(imageBytesList[i]);
                                                 img.ScaleToFit(30f, 30f);
 
                                                 iTextSharp.text.pdf.PdfPCell singleImgCell = new iTextSharp.text.pdf.PdfPCell(img);
@@ -1297,7 +1281,6 @@ namespace OnTrackDB
             }
         }
 
-        // Seçili tek geri bildirimin detaylarını ve ekran görüntülerini PDF raporuna dönüştürür.
         private void ExportSingleFeedbackToPdf()
         {
             if (dgvFeedbacks.CurrentRow == null || dgvFeedbacks.CurrentRow.IsNewRow)
@@ -1308,254 +1291,118 @@ namespace OnTrackDB
 
             DataGridViewRow row = dgvFeedbacks.CurrentRow;
 
-            string GetCellValue(string columnName, int fallbackIndex)
-            {
-                if (dgvFeedbacks.Columns.Contains(columnName) && row.Cells[columnName].Value != null)
-                    return row.Cells[columnName].Value.ToString();
+            string GetRowVal(string colName) => dgvFeedbacks.Columns.Contains(colName) && row.Cells[colName].Value != null ? row.Cells[colName].Value.ToString() : "";
 
-                if (row.Cells.Count > fallbackIndex && row.Cells[fallbackIndex].Value != null)
-                    return row.Cells[fallbackIndex].Value.ToString();
+            string feedbackId = GetRowVal("FeedbackID");
+            string titleVal = GetRowVal("Başlık");
+            string typeVal = GetRowVal("Tür");
+            string statusVal = GetRowVal("Durum");
+            string descVal = GetRowVal("Açıklama");
+            string senderVal = GetRowVal("Ekleyen");
+            string dateVal = GetRowVal("Tarih");
 
-                return "-";
-            }
-
-            int feedbackId = 0;
-            int.TryParse(GetCellValue("FeedbackID", 0), out feedbackId);
-
-            string baslik = GetCellValue("Title", 1);
-            string tur = GetCellValue("Type", 2);
-            string durum = GetCellValue("Status", 3);
-            string aciklama = GetCellValue("Description", 4);
-            string ekleyen = GetCellValue("CreatedBy", 5);
-            string tarih = GetCellValue("CreatedDate", 6);
-
-            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "PDF Dosyası|*.pdf", FileName = $"Geri_Bildirim_{feedbackId}.pdf" })
+            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "PDF Dosyası|*.pdf", FileName = $"Geri_Bildirim_{feedbackId}_Detay.pdf" })
             {
                 if (sfd.ShowDialog() == DialogResult.OK)
                 {
                     string fontPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "arial.ttf");
                     iTextSharp.text.pdf.BaseFont bf = iTextSharp.text.pdf.BaseFont.CreateFont(fontPath, iTextSharp.text.pdf.BaseFont.IDENTITY_H, iTextSharp.text.pdf.BaseFont.EMBEDDED);
 
-                    iTextSharp.text.BaseColor primaryColor = new iTextSharp.text.BaseColor(34, 49, 63);
-                    iTextSharp.text.BaseColor accentColor = new iTextSharp.text.BaseColor(52, 152, 219);
-                    iTextSharp.text.BaseColor bgColor = new iTextSharp.text.BaseColor(248, 249, 250);
-                    iTextSharp.text.BaseColor borderColor = new iTextSharp.text.BaseColor(226, 232, 240);
+                    iTextSharp.text.Font titleFont = new iTextSharp.text.Font(bf, 16, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.BLACK);
+                    iTextSharp.text.Font headerFont = new iTextSharp.text.Font(bf, 11, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.BLACK);
+                    iTextSharp.text.Font bodyFont = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.BLACK);
 
-                    iTextSharp.text.Font titleFont = new iTextSharp.text.Font(bf, 18, iTextSharp.text.Font.BOLD, primaryColor);
-                    iTextSharp.text.Font subTitleFont = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.GRAY);
-                    iTextSharp.text.Font sectionFont = new iTextSharp.text.Font(bf, 11, iTextSharp.text.Font.BOLD, primaryColor);
-                    iTextSharp.text.Font labelFont = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.BOLD, new iTextSharp.text.BaseColor(100, 110, 120));
-                    iTextSharp.text.Font valueFont = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.BLACK);
-
-                    iTextSharp.text.Document pdfDoc = new iTextSharp.text.Document(iTextSharp.text.PageSize.A4, 36f, 36f, 36f, 36f);
+                    iTextSharp.text.Document pdfDoc = new iTextSharp.text.Document(iTextSharp.text.PageSize.A4, 25f, 25f, 25f, 25f);
 
                     using (FileStream stream = new FileStream(sfd.FileName, FileMode.Create))
                     {
                         iTextSharp.text.pdf.PdfWriter.GetInstance(pdfDoc, stream);
                         pdfDoc.Open();
 
-                        iTextSharp.text.pdf.PdfPTable headerTable = new iTextSharp.text.pdf.PdfPTable(1);
-                        headerTable.WidthPercentage = 100;
-
-                        iTextSharp.text.pdf.PdfPCell headerCell = new iTextSharp.text.pdf.PdfPCell();
-                        headerCell.Border = iTextSharp.text.Rectangle.BOTTOM_BORDER;
-                        headerCell.BorderWidthBottom = 2f;
-                        headerCell.BorderColorBottom = accentColor;
-                        headerCell.PaddingBottom = 10f;
-
-                        headerCell.AddElement(new iTextSharp.text.Paragraph("GERİ BİLDİRİM DETAY RAPORU", titleFont));
-                        headerCell.AddElement(new iTextSharp.text.Paragraph($"Rapor Oluşturulma Tarihi: {DateTime.Now:dd.MM.yyyy HH:mm}", subTitleFont));
-
-                        headerTable.AddCell(headerCell);
-                        pdfDoc.Add(headerTable);
-
-                        pdfDoc.Add(new iTextSharp.text.Paragraph("\n"));
-
-                        iTextSharp.text.pdf.PdfPTable infoTable = new iTextSharp.text.pdf.PdfPTable(4);
-                        infoTable.WidthPercentage = 100;
-                        infoTable.SetWidths(new float[] { 20f, 30f, 20f, 30f });
-
-                        void AddInfoField(string label, string val)
+                        iTextSharp.text.Paragraph title = new iTextSharp.text.Paragraph("Geri Bildirim Detay Raporu\n\n", titleFont)
                         {
-                            iTextSharp.text.pdf.PdfPCell cLabel = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(label, labelFont));
-                            cLabel.BackgroundColor = bgColor;
-                            cLabel.Border = iTextSharp.text.Rectangle.BOX;
-                            cLabel.BorderColor = borderColor;
-                            cLabel.Padding = 6;
+                            Alignment = iTextSharp.text.Element.ALIGN_CENTER
+                        };
+                        pdfDoc.Add(title);
 
-                            iTextSharp.text.pdf.PdfPCell cVal = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(val, valueFont));
-                            cVal.Border = iTextSharp.text.Rectangle.BOX;
-                            cVal.BorderColor = borderColor;
-                            cVal.Padding = 6;
+                        iTextSharp.text.pdf.PdfPTable infoTable = new iTextSharp.text.pdf.PdfPTable(2) { WidthPercentage = 100 };
+                        infoTable.SetWidths(new float[] { 30f, 70f });
 
-                            infoTable.AddCell(cLabel);
-                            infoTable.AddCell(cVal);
+                        void AddInfoRow(string label, string val)
+                        {
+                            iTextSharp.text.pdf.PdfPCell lblCell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(label, headerFont))
+                            {
+                                BackgroundColor = new iTextSharp.text.BaseColor(240, 243, 246),
+                                Padding = 6
+                            };
+                            iTextSharp.text.pdf.PdfPCell valCell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(val, bodyFont))
+                            {
+                                Padding = 6
+                            };
+                            infoTable.AddCell(lblCell);
+                            infoTable.AddCell(valCell);
                         }
 
-                        AddInfoField("Bildirim No:", $"#{feedbackId}");
-                        AddInfoField("Tarih:", tarih);
-                        AddInfoField("Tür:", tur);
-                        AddInfoField("Durum:", durum);
-                        AddInfoField("Ekleyen:", ekleyen);
-                        AddInfoField("Başlık:", baslik);
+                        AddInfoRow("Geri Bildirim ID", feedbackId);
+                        AddInfoRow("Başlık", titleVal);
+                        AddInfoRow("Tür", typeVal);
+                        AddInfoRow("Durum", statusVal);
+                        AddInfoRow("Ekleyen", senderVal);
+                        AddInfoRow("Tarih", dateVal);
+                        AddInfoRow("Açıklama", descVal);
 
                         pdfDoc.Add(infoTable);
-                        pdfDoc.Add(new iTextSharp.text.Paragraph("\n"));
 
-                        pdfDoc.Add(new iTextSharp.text.Paragraph("AÇIKLAMA & DETAYLAR", sectionFont));
-                        pdfDoc.Add(new iTextSharp.text.Paragraph(" "));
-
-                        iTextSharp.text.pdf.PdfPTable descTable = new iTextSharp.text.pdf.PdfPTable(1);
-                        descTable.WidthPercentage = 100;
-
-                        iTextSharp.text.pdf.PdfPCell descCell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(string.IsNullOrWhiteSpace(aciklama) ? "Açıklama belirtilmemiş." : aciklama, valueFont));
-                        descCell.Padding = 12;
-                        descCell.BackgroundColor = bgColor;
-                        descCell.Border = iTextSharp.text.Rectangle.BOX;
-                        descCell.BorderColor = borderColor;
-
-                        descTable.AddCell(descCell);
-                        pdfDoc.Add(descTable);
-                        pdfDoc.Add(new iTextSharp.text.Paragraph("\n"));
-
-                        List<string> imagePaths = new List<string>();
-                        if (feedbackId > 0)
+                        if (int.TryParse(feedbackId, out int fId))
                         {
+                            List<byte[]> images = new List<byte[]>();
                             using (SqlConnection conn = new SqlConnection(connectionString))
                             {
                                 conn.Open();
-                                string imgQuery = "SELECT ImagePath FROM FeedbackImages WHERE FeedbackID = @fId ORDER BY ImageID ASC";
-                                using (SqlCommand cmdImg = new SqlCommand(imgQuery, conn))
+                                string query = "SELECT ImageData FROM Images WHERE FeedbackID = @fId ORDER BY ImageID ASC";
+                                using (SqlCommand cmd = new SqlCommand(query, conn))
                                 {
-                                    cmdImg.Parameters.AddWithValue("@fId", feedbackId);
-                                    using (SqlDataReader reader = cmdImg.ExecuteReader())
+                                    cmd.Parameters.AddWithValue("@fId", fId);
+                                    using (SqlDataReader reader = cmd.ExecuteReader())
                                     {
                                         while (reader.Read())
                                         {
-                                            string p = reader["ImagePath"] != DBNull.Value ? reader["ImagePath"].ToString() : "";
-                                            if (!string.IsNullOrEmpty(p) && File.Exists(p)) imagePaths.Add(p);
+                                            if (reader["ImageData"] != DBNull.Value)
+                                                images.Add((byte[])reader["ImageData"]);
                                         }
                                     }
                                 }
                             }
-                        }
 
-                        if (imagePaths.Count > 0)
-                        {
-                            pdfDoc.Add(new iTextSharp.text.Paragraph($"EKRAN GÖRÜNTÜLERİ ({imagePaths.Count} Adet)", sectionFont));
-                            pdfDoc.Add(new iTextSharp.text.Paragraph(" "));
-
-                            iTextSharp.text.pdf.PdfPTable imgGrid = new iTextSharp.text.pdf.PdfPTable(2);
-                            imgGrid.WidthPercentage = 100;
-
-                            foreach (string imgPath in imagePaths)
+                            if (images.Count > 0)
                             {
-                                try
+                                iTextSharp.text.Paragraph imgHeader = new iTextSharp.text.Paragraph("\nEkteki Görseller:\n\n", headerFont);
+                                pdfDoc.Add(imgHeader);
+
+                                foreach (byte[] imgBytes in images)
                                 {
-                                    iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(imgPath);
-                                    img.ScaleToFit(240f, 160f);
-                                    img.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
-
-                                    iTextSharp.text.pdf.PdfPCell singleCell = new iTextSharp.text.pdf.PdfPCell();
-                                    singleCell.AddElement(img);
-                                    singleCell.Border = iTextSharp.text.Rectangle.BOX;
-                                    singleCell.BorderColor = borderColor;
-                                    singleCell.BackgroundColor = bgColor;
-                                    singleCell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
-                                    singleCell.VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE;
-                                    singleCell.Padding = 8;
-
-                                    imgGrid.AddCell(singleCell);
+                                    try
+                                    {
+                                        iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(imgBytes);
+                                        img.ScaleToFit(500f, 350f);
+                                        img.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
+                                        pdfDoc.Add(img);
+                                        pdfDoc.Add(new iTextSharp.text.Paragraph("\n"));
+                                    }
+                                    catch { }
                                 }
-                                catch { }
                             }
-
-                            if (imagePaths.Count % 2 != 0)
-                            {
-                                iTextSharp.text.pdf.PdfPCell emptyCell = new iTextSharp.text.pdf.PdfPCell();
-                                emptyCell.Border = iTextSharp.text.Rectangle.NO_BORDER;
-                                imgGrid.AddCell(emptyCell);
-                            }
-
-                            pdfDoc.Add(imgGrid);
                         }
+
                         pdfDoc.Close();
                         stream.Close();
                     }
 
-                    MessageBox.Show("Seçili geri bildirimin raporu PDF olarak kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Seçili geri bildirim detay raporu PDF olarak başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
         }
 
         #endregion
-
-        #region --- TEMİZLEME YARDIMCI METOTLARI ---
-
-        // Formdaki tüm metin kutularını, seçili ID'yi ve resim önizlemelerini sıfırlar.
-        private void ClearForm()
-        {
-            selectedFeedbackID = 0;
-            if (txtTitle != null) txtTitle.Clear();
-            if (cmbType != null) cmbType.SelectedIndex = -1;
-            if (cmbStatus != null) cmbStatus.SelectedIndex = 0;
-            if (txtDescription != null) txtDescription.Clear();
-
-            SetCurrentUserInfo();
-
-            selectedImagePaths.Clear();
-            if (lblImagePath != null) lblImagePath.Text = "Dosya Seçilmedi";
-
-            ClearImagePreviews();
-
-            if (txtDetailDescription != null) txtDetailDescription.Clear();
-        }
-
-        // Önizleme panellerindeki resim nesnelerini hafızadan temizleyerek serbest bırakır.
-        private void ClearImagePreviews()
-        {
-            if (pbPreview != null && pbPreview.Image != null)
-            {
-                pbPreview.Image.Dispose();
-                pbPreview.Image = null;
-            }
-            if (pbMiniPreview != null && pbMiniPreview.Image != null)
-            {
-                pbMiniPreview.Image.Dispose();
-                pbMiniPreview.Image = null;
-            }
-            if (flpThumbnails != null)
-            {
-                flpThumbnails.Controls.Clear();
-            }
-            if (flpMiniPreviews != null)
-            {
-                for (int i = flpMiniPreviews.Controls.Count - 1; i >= 0; i--)
-                {
-                    Control c = flpMiniPreviews.Controls[i];
-                    c.Dispose();
-                }
-                flpMiniPreviews.Controls.Clear();
-            }
-        }
-
-        #endregion
-
-        #region --- BOŞ OLUŞTURULAN EVENT HANDLER'LAR ---
-
-        private void dgvFeedbacks_CellContentClick(object sender, DataGridViewCellEventArgs e) { }
-        private void txtCreatedBy_TextChanged(object sender, EventArgs e) { }
-        private void guna2Panel2_Paint(object sender, PaintEventArgs e) { }
-        private void label6_Click(object sender, EventArgs e) { }
-        private void pnlLeft_Paint(object sender, PaintEventArgs e) { }
-        private void pnlLeft_Paint_1(object sender, PaintEventArgs e) { }
-        private void pnlLeft_Paint_2(object sender, PaintEventArgs e) { }
-
-        #endregion
-
-        private void pnlLeft_Paint_3(object sender, PaintEventArgs e)
-        {
-
-        }
     }
 }

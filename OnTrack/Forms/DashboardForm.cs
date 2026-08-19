@@ -63,7 +63,6 @@ namespace OnTrack.Forms
         }
 
         // Veritabanından bildirim, not ve kullanıcı sayılarını çeker; kart sayaçlarını, ilerleme barlarını ve son görevler tablosunu doldurur.
-        // Veritabanından bildirim, not ve kullanıcı sayılarını çeker; kart sayaçlarını, ilerleme barlarını ve son görevler tablosunu doldurur.
         private void LoadDashboardData()
         {
             try
@@ -89,11 +88,6 @@ namespace OnTrack.Forms
                     // --- GELEN NOTLARIM DÜZELTMESİ ---
                     // Diğer kartlar gibi sistemdeki TÜM notları saymak isterseniz bu sorguyu kullanın:
                     SqlCommand cmd4 = new SqlCommand("SELECT COUNT(*) FROM Notes", conn);
-
-                    // EĞER sadece aktif kullanıcıya gelen/oluşturulan notlar sayılacaksa üstteki satırı yorum satırı yapıp altındakileri kullanabilirsiniz:
-                    // int currentUserId = UserSession.CurrentUserID;
-                    // SqlCommand cmd4 = new SqlCommand("SELECT COUNT(*) FROM Notes WHERE ReceiverUserId = @userId OR SenderUserId = @userId OR ReceiverUserId IS NULL", conn);
-                    // cmd4.Parameters.AddWithValue("@userId", currentUserId);
 
                     int notesCount = Convert.ToInt32(cmd4.ExecuteScalar() ?? 0);
                     if (lblMyNotesCount != null) lblMyNotesCount.Text = notesCount.ToString();
