@@ -11,44 +11,66 @@ namespace OnTrack.Forms
 {
     public partial class LoginForm : Form
     {
-        // Form başlatıldığında bileşenleri yükler ve özelleştirilmiş kapatma butonunu ekler.
         public LoginForm()
         {
             InitializeComponent();
             this.EnableDoubleBuffering();
 
-            // Kapatma butonunu doğrudan forma bağlıyoruz
-            Guna.UI2.WinForms.Guna2ControlBox btnClose = new Guna.UI2.WinForms.Guna2ControlBox
-            {
-                ControlBoxType = Guna.UI2.WinForms.Enums.ControlBoxType.CloseBox,
-                Size = new System.Drawing.Size(45, 30),
-                Location = new System.Drawing.Point(this.Width - 45, 0),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                FillColor = System.Drawing.Color.Transparent,
-                IconColor = System.Drawing.Color.FromArgb(100, 116, 139)
-            };
+            // Çift tetiklemeyi önleyen ve Designer kopmalarına karşı garantili bağlantı
+            this.Load -= LoginForm_Load;
+            this.Load += LoginForm_Load;
 
-            this.Controls.Add(btnClose);
-            btnClose.BringToFront();
+            this.btnLogin.Click -= btnLogin_Click;
+            this.btnLogin.Click += btnLogin_Click;
+
+            // Şifre Göster Butonu Tıklama Bağlantısı ve Ön Pana Getirme
+            this.btnSifreGoster.Click -= btnSifreGoster_Click;
+            this.btnSifreGoster.Click += btnSifreGoster_Click;
         }
 
-        // Form ilk açıldığında çalışır; eğer önceden "Beni Hatırla" seçildiyse kayıtlı bilgileri çözer ve kutulara doldurur.
         private void LoginForm_Load(object sender, EventArgs e)
         {
-            if (Properties.Settings.Default.RememberMe)
+            try
             {
-                txtUsername.Text = Properties.Settings.Default.UserName;
-                txtPassword.Text = UnprotectData(Properties.Settings.Default.Password);
-                chkRememberMe.Checked = true;
+                // Butonu kesin olarak şifre kutusunun en üst katmanına getir
+                btnSifreGoster.BringToFront();
+
+                // Kayıtlı "Beni Hatırla" verilerini yükle
+                if (Properties.Settings.Default.RememberMe)
+                {
+                    txtUsername.Text = Properties.Settings.Default.UserName;
+
+                    string savedPassword = Properties.Settings.Default.Password;
+                    if (!string.IsNullOrEmpty(savedPassword))
+                    {
+                        txtPassword.Text = UnprotectData(savedPassword);
+                    }
+
+                    chkRememberMe.Checked = true;
+                }
+                else
+                {
+                    txtUsername.Text = string.Empty;
+                    txtPassword.Text = string.Empty;
+                    chkRememberMe.Checked = false;
+                }
+            }
+            catch
+            {
+                // Ayarlar okunurken hata oluşursa guard
             }
         }
 
-        // Giriş butonuna tıklandığında çalışır; kullanıcıyı doğrular, oturum açar ve duruma göre Info/Warning/Error log kaydı oluşturur.
+        private void btnSifreGoster_Click(object sender, EventArgs e)
+        {
+            txtPassword.UseSystemPasswordChar = !txtPassword.UseSystemPasswordChar;
+        }
+
         private void btnLogin_Click(object sender, EventArgs e)
         {
             string username = txtUsername.Text.Trim();
             string password = txtPassword.Text.Trim();
-            // Giriş alanlarının boş olup olmadığını kontrol eder.
+
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {
                 MessageBox.Show("Lütfen kullanıcı adı ve şifrenizi giriniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -57,8 +79,8 @@ namespace OnTrack.Forms
 
             try
             {
-                // 1️⃣ Önce kullanıcı adını sorgula (UserId var mı görelim)
-                string userQuery = "SELECT UserId, Password, FullName, RoleId, IsActive FROM Users WHERE Username = @User";
+                // 🔹 SecurityQuestion alanı sorguya eklendi
+                string userQuery = "SELECT UserId, Password, FullName, RoleId, IsActive, SecurityQuestion FROM Users WHERE Username = @User";
                 DataTable dtUser = DbHelper.ExecuteQuery(userQuery, new SqlParameter[] { new SqlParameter("@User", username) });
 
                 bool userExists = (dtUser != null && dtUser.Rows.Count > 0);
@@ -71,20 +93,52 @@ namespace OnTrack.Forms
                     int userId = Convert.ToInt32(row["UserId"]);
                     string fullName = row["FullName"]?.ToString() ?? username;
 
-                    // Şifre ve hesabın aktiflik durumunu kontrol eder.
                     if (isActive && dbPassword == password)
                     {
-                        //  BAŞARILI GİRİŞ: Oturum bilgilerini saklar, Info seviyesinde log atar ve ana forma geçer.
+                        // 1️⃣ Oturum Bilgilerini Kaydet
                         UserSession.CurrentUserID = userId;
                         UserSession.CurrentUsername = username;
                         UserSession.CurrentRoleID = row["RoleId"] != DBNull.Value ? Convert.ToInt32(row["RoleId"]) : 0;
                         UserSession.CurrentRoleName = (UserSession.CurrentRoleID == 1) ? "Admin" : "Kullanıcı";
 
-                        // Log: INFO
+                        // 2️⃣ Beni Hatırla Seçimini Ayarlara Kaydet
+                        if (chkRememberMe.Checked)
+                        {
+                            Properties.Settings.Default.RememberMe = true;
+                            Properties.Settings.Default.UserName = username;
+                            Properties.Settings.Default.Password = ProtectData(password);
+                        }
+                        else
+                        {
+                            Properties.Settings.Default.RememberMe = false;
+                            Properties.Settings.Default.UserName = string.Empty;
+                            Properties.Settings.Default.Password = string.Empty;
+                        }
+
+                        Properties.Settings.Default.Save(); // Disk üzerine kaydet
+
+                        // 3️⃣ Log Kaydı
                         Logger.WriteLog(userId, "Giriş Yapıldı", $"{fullName} kullanıcı adıyla sisteme başarıyla giriş yaptı.");
 
-                        MessageBox.Show($"Hoş geldiniz, {fullName}!", "Giriş Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        // 4️⃣ GÜVENLİK SORUSU KONTROLÜ (İlk giriş kontrolü)
+                        string securityQuestion = row["SecurityQuestion"] != DBNull.Value ? row["SecurityQuestion"].ToString() : string.Empty;
 
+                        if (string.IsNullOrEmpty(securityQuestion))
+                        {
+                            using (SetSecurityQuestionForm setSecForm = new SetSecurityQuestionForm())
+                            {
+                                DialogResult dr = setSecForm.ShowDialog();
+
+                                // Kullanıcı soruyı kaydetmeden kapatırsa içeri almayı engelle
+                                if (dr != DialogResult.OK)
+                                {
+                                    MessageBox.Show("Sisteme devam edebilmek için güvenlik sorusu belirlemeniz zorunludur.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                    return;
+                                }
+                            }
+                        }
+
+                        // 5️⃣ Ana Forma Geçiş
                         MainForm main = new MainForm();
                         main.Show();
                         this.Hide();
@@ -92,22 +146,18 @@ namespace OnTrack.Forms
                     }
                     else
                     {
-                        //  KULLANICI VAR AMA ŞİFRE YANLIŞ: Kullanıcının gerçek ID'si ile Warning log atar.
                         Logger.WriteLog(userId, "Hatalı Giriş", $"'{username}' kullanıcısı için yanlış şifre girildi.");
                     }
                 }
                 else
                 {
-                    //  KULLANICI ADI SİSTEMDE HİÇ YOK: FK hatası almamak için Varsayılan Sistem/Admin ID (1) ile Warning log atar.
                     Logger.WriteLog(1, "Hatalı Giriş", $"Sistemde bulunamayan '{username}' kullanıcı adıyla hatalı giriş denemesi yapıldı.");
                 }
 
-                // Hatalı giriş uyarısı
                 MessageBox.Show("Hatalı kullanıcı adı veya şifre!", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             catch (Exception ex)
             {
-                //  SİSTEM HATASI: Veritabanı veya kod düzeyindeki çökmeleri Error seviyesinde loglar.
                 Logger.WriteLog(1, "Sistem Hatası", "Giriş ekranında hata oluştu: " + ex.Message);
                 MessageBox.Show("Giriş sırasında sistemsel bir hata oluştu: " + ex.Message, "Sistem Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
@@ -115,7 +165,6 @@ namespace OnTrack.Forms
 
         #region Güvenli Şifreleme (DPAPI) Metotları
 
-        // "Beni Hatırla" seçildiğinde şifreyi Windows DPAPI mimarisiyle güvenli bir şekilde şifreler.
         private string ProtectData(string clearText)
         {
             if (string.IsNullOrEmpty(clearText)) return "";
@@ -131,7 +180,6 @@ namespace OnTrack.Forms
             }
         }
 
-        // Şifrelenmiş "Beni Hatırla" şifre verisini çözerek metin haline getirir.
         private string UnprotectData(string encryptedText)
         {
             if (string.IsNullOrEmpty(encryptedText)) return "";
@@ -148,5 +196,13 @@ namespace OnTrack.Forms
         }
 
         #endregion
+
+        private void btnForgotPassword_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            using (ForgotPasswordForm forgotForm = new ForgotPasswordForm())
+            {
+                forgotForm.ShowDialog();
+            }
+        }
     }
 }

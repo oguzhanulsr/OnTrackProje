@@ -18,9 +18,9 @@ namespace OnTrack.Forms
         private string connectionString = @"Server=DESKTOP-4E1PEIC\SQLEXPRESS;Database=OnTrackDB;Trusted_Connection=True;";
         private System.Windows.Forms.Timer reminderTimer;
 
-        /// <summary>
-        /// Main form bileşenlerini ilklendirir, pencere kapatma butonunu ekler ve hatırlatıcı sistemini başlatır.
-        /// </summary>
+        // Çıkış yaparken çift onay penceresi açılmasını engelleyen bayrak
+        private bool isLoggingOut = false;
+
         public MainForm()
         {
             InitializeComponent();
@@ -40,9 +40,6 @@ namespace OnTrack.Forms
             InitReminderSystem();
         }
 
-        /// <summary>
-        /// Form ilk yüklendiğinde kullanıcı yetkilerini kontrol eder ve varsayılan olarak Dashboard sayfasını açar.
-        /// </summary>
         private void MainForm_Load(object sender, EventArgs e)
         {
             ApplyUserPermissions();
@@ -51,9 +48,6 @@ namespace OnTrack.Forms
 
         #region --- GLOBAL HATIRLATICI SİSTEMİ ---
 
-        /// <summary>
-        /// Arka planda periyodik kontrol yapacak zamanlayıcıyı (Timer) başlatır.
-        /// </summary>
         private void InitReminderSystem()
         {
             reminderTimer = new System.Windows.Forms.Timer
@@ -64,17 +58,11 @@ namespace OnTrack.Forms
             reminderTimer.Start();
         }
 
-        /// <summary>
-        /// Timer her tetiklendiğinde bekleyen hatırlatmaları denetler.
-        /// </summary>
         private void ReminderTimer_Tick(object sender, EventArgs e)
         {
             CheckPendingReminders();
         }
 
-        /// <summary>
-        /// Veritabanından zamanı geçmiş ve tamamlanmamış hatırlatmaları çekerek kullanıcıya bildirir.
-        /// </summary>
         private void CheckPendingReminders()
         {
             if (UserSession.CurrentUserID <= 0) return;
@@ -114,13 +102,10 @@ namespace OnTrack.Forms
             }
             catch
             {
-                // Arka plan işlemi çökmesini önlemek için hata yutulur.
+                // Arka plan hatası yutulur.
             }
         }
 
-        /// <summary>
-        /// Hatırlatıcı bildirimini kullanıcıya mesaj kutusu olarak gösterir.
-        /// </summary>
         private void ShowNotification(string title, string note)
         {
             MessageBox.Show(
@@ -131,9 +116,6 @@ namespace OnTrack.Forms
             );
         }
 
-        /// <summary>
-        /// Gösterilen hatırlatmanın veritabanındaki durumunu 'Tamamlandı' olarak günceller.
-        /// </summary>
         private void MarkAsCompleted(int reminderId)
         {
             try
@@ -156,12 +138,8 @@ namespace OnTrack.Forms
 
         #endregion
 
-        /// <summary>
-        /// Oturum açan kullanıcının yetki durumuna göre sol menüdeki butonların görünürlüğünü ayarlar.
-        /// </summary>
         private void ApplyUserPermissions()
         {
-            // 1. Admin yetkisi
             if (UserSession.CurrentUserID == 1 || UserSession.CurrentRoleID == 1)
             {
                 btnUsers.Visible = true;
@@ -174,7 +152,6 @@ namespace OnTrack.Forms
                 return;
             }
 
-            // 2. Varsayılan menü durumları
             btnFeedbacks.Visible = true;
             btnNotes.Visible = true;
             btnReminders.Visible = true;
@@ -182,7 +159,6 @@ namespace OnTrack.Forms
             btnPermissions.Visible = false;
             btnLogs.Visible = false;
 
-            // 3. Veritabanı izin kontrolü
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
                 try
@@ -220,16 +196,11 @@ namespace OnTrack.Forms
                 }
             }
 
-            // 4. Menü butonlarını dikeyde sırala
             AdjustMenuLayout();
         }
 
-        
-        /// Sadece görünür durumdaki menü butonlarını FlowLayoutPanel otomatik dikey akış ile sıralar.
-        /// </summary>
         private void AdjustMenuLayout()
         {
-            // FlowLayoutPanel (flpMenu) görünürlüğü değişen butonları otomatik dikeyde hizalar.
             if (flpMenu != null)
             {
                 flpMenu.ResumeLayout();
@@ -242,11 +213,19 @@ namespace OnTrack.Forms
             }
         }
 
-        /// <summary>
-        /// Form kapatılırken kullanıcı onayını alır ve Timer gibi arka plan kaynaklarını serbest bırakır.
-        /// </summary>
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
+            base.OnFormClosing(e);
+
+            // Çıkış yap butonuna basıldıysa veya uygulama yeniden başlatılıyorsa 2. kez diyalog çıkarma
+            if (isLoggingOut || e.CloseReason == CloseReason.ApplicationExitCall)
+            {
+                reminderTimer?.Stop();
+                reminderTimer?.Dispose();
+                return;
+            }
+
+            // Sağ üstteki 'X' kapatma butonuna basıldığında
             DialogResult result = MessageBox.Show(
                 "Uygulamadan çıkmak istediğinize emin misiniz?",
                 "Çıkış Onayı",
@@ -260,21 +239,15 @@ namespace OnTrack.Forms
             }
             else
             {
-                if (reminderTimer != null)
-                {
-                    reminderTimer.Stop();
-                    reminderTimer.Dispose();
-                }
-                Application.ExitThread();
-            }
+                isLoggingOut = true;
+                reminderTimer?.Stop();
+                reminderTimer?.Dispose();
 
-            this.WindowState = FormWindowState.Maximized;
+                // Bütün uygulamayı güvenle kapat
+                Environment.Exit(0);
+            }
         }
 
-        /// <summary>
-        /// Belirtilen alt formu temizleyerek orta panel içerisine yükler.
-        /// </summary>
-        /// <param name="childForm">Panelde açılacak alt form</param>
         private void LoadFormIntoPanel(Form childForm)
         {
             try
@@ -311,46 +284,20 @@ namespace OnTrack.Forms
 
         #region --- MENÜ BUTON OLAYLARI ---
 
-        private void btnDashboard_Click(object sender, EventArgs e)
-        { 
-            LoadFormIntoPanel(new DashboardForm()); 
-        }
-        private void btnFeedbacks_Click(object sender, EventArgs e)
-        {
-            LoadFormIntoPanel(new FeedbacksForm());
+        private void btnDashboard_Click(object sender, EventArgs e) => LoadFormIntoPanel(new DashboardForm());
+        private void btnFeedbacks_Click(object sender, EventArgs e) => LoadFormIntoPanel(new FeedbacksForm());
+        private void btnNotes_Click(object sender, EventArgs e) => LoadFormIntoPanel(new NotesForm());
+        private void btnReminders_Click(object sender, EventArgs e) => LoadFormIntoPanel(new RemindersForm());
+        private void btnUsers_Click(object sender, EventArgs e) => LoadFormIntoPanel(new UsersForm());
+        private void btnPermissions_Click(object sender, EventArgs e) => LoadFormIntoPanel(new PermissionsForm());
+        private void btnLogs_Click(object sender, EventArgs e) => LoadFormIntoPanel(new LogsForm());
+        private void btnChangePassword_Click(object sender, EventArgs e) => LoadFormIntoPanel(new ChangePasswordForm());
 
-        }   
-           
-        private void btnNotes_Click(object sender, EventArgs e)
-        {
-            LoadFormIntoPanel(new NotesForm());
-        }
-        private void btnReminders_Click(object sender, EventArgs e)
-        {
-            LoadFormIntoPanel(new RemindersForm());
-        }
-        private void btnUsers_Click(object sender, EventArgs e)
-        {
-            LoadFormIntoPanel(new UsersForm());
-        }
-        private void btnPermissions_Click(object sender, EventArgs e)
-        {
-            LoadFormIntoPanel(new PermissionsForm());
-        }
-        private void btnLogs_Click(object sender, EventArgs e)
-        {
-            LoadFormIntoPanel(new LogsForm());
-        }
-        private void btnChangePassword_Click(object sender, EventArgs e)
-        {
-            LoadFormIntoPanel(new ChangePasswordForm());
-        }
-
-       
-        //Oturumu kapatır, kullanıcı verilerini temizler ve giriş ekranını açar.
-        
         private void btnLogOut_Click(object sender, EventArgs e)
         {
+            // Eğer önceden basıldıysa tekrar çalıştırma (Çift açılma koruması)
+            if (isLoggingOut) return;
+
             DialogResult result = MessageBox.Show(
                 "Oturumu kapatıp giriş ekranına dönmek istediğinize emin misiniz?",
                 "Oturumu Kapat",
@@ -360,16 +307,19 @@ namespace OnTrack.Forms
 
             if (result == DialogResult.Yes)
             {
+                isLoggingOut = true;
+
                 reminderTimer?.Stop();
+                reminderTimer?.Dispose();
 
                 UserSession.CurrentUserID = 0;
                 UserSession.CurrentUsername = null;
                 UserSession.CurrentRoleID = 0;
                 UserSession.CurrentRoleName = null;
 
-                this.Hide();
-                LoginForm login = new LoginForm();
-                login.Show();
+                // Temiz bir şekilde uygulamayı yeniden başlat (Yeni login penceresi açar)
+                Application.Restart();
+                Environment.Exit(0);
             }
         }
 

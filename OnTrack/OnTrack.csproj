@@ -154,6 +154,12 @@
     <Compile Include="Forms\FeedbacksForm.Designer.cs">
       <DependentUpon>FeedbacksForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\ForgotPasswordForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ForgotPasswordForm.Designer.cs">
+      <DependentUpon>ForgotPasswordForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\LoginForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -189,6 +195,12 @@
     </Compile>
     <Compile Include="Forms\RemindersForm.Designer.cs">
       <DependentUpon>RemindersForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\SetSecurityQuestionForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\SetSecurityQuestionForm.Designer.cs">
+      <DependentUpon>SetSecurityQuestionForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms\UsersForm.cs">
       <SubType>Form</SubType>

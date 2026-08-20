@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using ClosedXML.Excel;
@@ -22,6 +23,9 @@ namespace OnTrack.Forms
 
         private void UsersForm_Load(object sender, EventArgs e)
         {
+            txtPassword.UseSystemPasswordChar = false;
+            txtPassword.PasswordChar = '●';
+
             LoadRolesCombo();
             LoadUsers();
             ClearForm();
@@ -141,13 +145,11 @@ namespace OnTrack.Forms
                 {
                     int newUserId = Convert.ToInt32(dtResult.Rows[0][0]);
 
-                    // Eğer seçilen rol Admin ise (RoleId == 1), Bütün Modülleri True Yap
                     if (selectedRoleId == 1)
                     {
                         GrantAllPermissionsToUser(newUserId);
                     }
 
-                    // 🟢 LOG EKLENDİ: Kullanıcı Ekleme
                     Logger.WriteLog(UserSession.CurrentUserID, "Kullanıcı Ekleme", $"'{txtUsername.Text.Trim()}' kullanıcı adlı yeni hesap oluşturuldu. (ID: {newUserId})");
 
                     MessageBox.Show("Kullanıcı başarıyla oluşturuldu.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -195,18 +197,15 @@ namespace OnTrack.Forms
                 int rows = DbHelper.ExecuteNonQuery(query, parameters);
                 if (rows > 0)
                 {
-                    // 1. Eğer kullanıcı Admin yapıldıysa (RoleId == 1), Bütün İzinlerini True Yap
                     if (selectedRoleId == 1)
                     {
                         GrantAllPermissionsToUser(selectedUserId);
                     }
-                    // 2. Eğer kullanıcı Normal Kullanıcı yapıldıysa, Admin yetkilerini temizle ve standart yetkileri tanımla
                     else
                     {
                         SetDefaultPermissionsForUser(selectedUserId);
                     }
 
-                    // 🟢 LOG EKLENDİ: Kullanıcı Güncelleme
                     Logger.WriteLog(UserSession.CurrentUserID, "Kullanıcı Güncelleme", $"ID'si {selectedUserId} olan kullanıcı bilgileri ve yetkileri güncellendi. (Kullanıcı Adı: {txtUsername.Text.Trim()})");
 
                     MessageBox.Show("Kullanıcı bilgileri ve yetkileri başarıyla güncellendi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -224,12 +223,10 @@ namespace OnTrack.Forms
         {
             try
             {
-                // 1. Önce eski izin kayıtlarını temizle
                 string deleteQuery = "DELETE FROM UserPermissions WHERE UserId = @UserId";
                 SqlParameter[] delParams = { new SqlParameter("@UserId", userId) };
                 DbHelper.ExecuteNonQuery(deleteQuery, delParams);
 
-                // 2. Tüm modülleri Tam Yetki (True/1) olarak yeniden ekle
                 string[] modules = new string[] { "Kullanıcı Yönetimi", "Rol Yönetimi", "Geri Bildirim Yönetimi", "Notlar", "Hatırlatmalar" };
 
                 foreach (string module in modules)
@@ -253,13 +250,10 @@ namespace OnTrack.Forms
         {
             try
             {
-                // 1. Kullanıcının eski izin kayıtlarını temizle
                 string deleteQuery = "DELETE FROM UserPermissions WHERE UserId = @UserId";
                 SqlParameter[] delParams = { new SqlParameter("@UserId", userId) };
                 DbHelper.ExecuteNonQuery(deleteQuery, delParams);
 
-                // 2. Standart Kullanıcı için varsayılan modül izinleri tanımı
-                // Admin modülleri (Kullanıcı Yönetimi, Rol Yönetimi) 'CanAccess = 0' yapılır.
                 var defaultPermissions = new (string ModuleName, int CanAccess)[]
                 {
                     ("Kullanıcı Yönetimi", 0),
@@ -301,7 +295,6 @@ namespace OnTrack.Forms
             {
                 try
                 {
-                    // Önce ilişkili izin kayıtlarını siliyoruz
                     string delPerms = "DELETE FROM UserPermissions WHERE UserId = @UserId";
                     DbHelper.ExecuteNonQuery(delPerms, new SqlParameter[] { new SqlParameter("@UserId", selectedUserId) });
 
@@ -310,7 +303,6 @@ namespace OnTrack.Forms
 
                     DbHelper.ExecuteNonQuery(query, parameters);
 
-                    // 🟢 LOG EKLENDİ: Kullanıcı Silme
                     Logger.WriteLog(UserSession.CurrentUserID, "Kullanıcı Silme", $"ID'si {selectedUserId} olan kullanıcı ve tüm bağlı izin kayıtları silindi.");
 
                     MessageBox.Show("Kullanıcı silindi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -363,6 +355,7 @@ namespace OnTrack.Forms
             txtFullName.Clear();
             txtUsername.Clear();
             txtPassword.Clear();
+            txtPassword.PasswordChar = '●';
             chkIsActive.Checked = true;
             if (cmbRoles.Items.Count > 0) cmbRoles.SelectedIndex = 0;
         }
@@ -387,7 +380,6 @@ namespace OnTrack.Forms
                 return;
             }
 
-            //  EVET = Tüm Liste, HAYIR = Seçili Kayıt
             bool onlySelected = false;
             if (dgv.SelectedRows.Count > 0 && dgv.SelectedRows.Count < dgv.Rows.Count)
             {
@@ -400,7 +392,7 @@ namespace OnTrack.Forms
                     MessageBoxIcon.Question);
 
                 if (result == DialogResult.Cancel) return;
-                if (result == DialogResult.No) onlySelected = true; // HAYIR seçilirse sadece seçiliyi aktar
+                if (result == DialogResult.No) onlySelected = true;
             }
 
             using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "Excel Çalışma Kitabı|*.xlsx", FileName = fileName + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") })
@@ -413,7 +405,6 @@ namespace OnTrack.Forms
                         {
                             var worksheet = workbook.Worksheets.Add("Kullanıcılar");
 
-                            // Başlıklar
                             int colIndex = 1;
                             for (int i = 0; i < dgv.Columns.Count; i++)
                             {
@@ -422,20 +413,19 @@ namespace OnTrack.Forms
                                     var cell = worksheet.Cell(1, colIndex);
                                     cell.Value = dgv.Columns[i].HeaderText;
                                     cell.Style.Font.Bold = true;
-                                    cell.Style.Fill.BackgroundColor = XLColor.FromHtml("#1E293B"); // Koyu Lacivert
+                                    cell.Style.Fill.BackgroundColor = XLColor.FromHtml("#1E293B");
                                     cell.Style.Font.FontColor = XLColor.White;
                                     colIndex++;
                                 }
                             }
 
-                            // Aktarılacak Satırları Belirleme
                             List<DataGridViewRow> rowsToExport = new List<DataGridViewRow>();
                             if (onlySelected)
                             {
                                 foreach (DataGridViewRow row in dgv.SelectedRows)
                                     rowsToExport.Add(row);
 
-                                rowsToExport.Reverse(); // Seçim sırasını düzeltme
+                                rowsToExport.Reverse();
                             }
                             else
                             {
@@ -443,7 +433,6 @@ namespace OnTrack.Forms
                                     rowsToExport.Add(row);
                             }
 
-                            // Verileri Yazma
                             int rowIndex = 2;
                             foreach (var row in rowsToExport)
                             {
@@ -481,7 +470,6 @@ namespace OnTrack.Forms
                 return;
             }
 
-            // EVET = Tüm Liste, HAYIR = Seçili Kayıt
             bool onlySelected = false;
             if (dgv.SelectedRows.Count > 0 && dgv.SelectedRows.Count < dgv.Rows.Count)
             {
@@ -494,7 +482,7 @@ namespace OnTrack.Forms
                     MessageBoxIcon.Question);
 
                 if (result == DialogResult.Cancel) return;
-                if (result == DialogResult.No) onlySelected = true; // HAYIR seçilirse sadece seçiliyi aktar
+                if (result == DialogResult.No) onlySelected = true;
             }
 
             using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "PDF Dosyası|*.pdf", FileName = fileName + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") })
@@ -515,7 +503,6 @@ namespace OnTrack.Forms
                         iTextSharp.text.Font fontTitle = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.BOLD, BaseColor.WHITE);
                         iTextSharp.text.Font fontData = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.NORMAL);
 
-                        // Başlıklar
                         foreach (DataGridViewColumn column in dgv.Columns)
                         {
                             if (column.Visible)
@@ -527,7 +514,6 @@ namespace OnTrack.Forms
                             }
                         }
 
-                        // Aktarılacak Satırları Belirleme
                         List<DataGridViewRow> rowsToExport = new List<DataGridViewRow>();
                         if (onlySelected)
                         {
@@ -542,7 +528,6 @@ namespace OnTrack.Forms
                                 rowsToExport.Add(row);
                         }
 
-                        // Verileri Yazma
                         foreach (var row in rowsToExport)
                         {
                             foreach (DataGridViewCell cell in row.Cells)
