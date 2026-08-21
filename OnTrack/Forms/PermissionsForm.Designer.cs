@@ -55,8 +55,8 @@
             // 
             // pnlContent
             // 
-            this.pnlContent.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
-            | System.Windows.Forms.AnchorStyles.Left)
+            this.pnlContent.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlContent.BackColor = System.Drawing.Color.White;
             this.pnlContent.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
@@ -113,15 +113,15 @@
             this.lblPermissionsHeader.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
             this.lblPermissionsHeader.Location = new System.Drawing.Point(26, 200);
             this.lblPermissionsHeader.Name = "lblPermissionsHeader";
-            this.lblPermissionsHeader.Size = new System.Drawing.Size(323, 33);
+            this.lblPermissionsHeader.Size = new System.Drawing.Size(305, 33);
             this.lblPermissionsHeader.TabIndex = 2;
-            this.lblPermissionsHeader.Text = "🔒 Modül / Sayfa Erişimi Yetkileri:";
+            this.lblPermissionsHeader.Text = "Modül / Sayfa Erişimi Yetkileri:";
             this.lblPermissionsHeader.UseCompatibleTextRendering = true;
             // 
             // pnlPermissionsBox
             // 
-            this.pnlPermissionsBox.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
-            | System.Windows.Forms.AnchorStyles.Left)
+            this.pnlPermissionsBox.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlPermissionsBox.AutoScroll = true;
             this.pnlPermissionsBox.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));

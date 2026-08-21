@@ -247,6 +247,9 @@
     <EmbeddedResource Include="Forms\RemindersForm.resx">
       <DependentUpon>RemindersForm.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Forms\SetSecurityQuestionForm.resx">
+      <DependentUpon>SetSecurityQuestionForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\UsersForm.resx">
       <DependentUpon>UsersForm.cs</DependentUpon>
     </EmbeddedResource>

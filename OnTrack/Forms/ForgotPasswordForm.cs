@@ -15,13 +15,37 @@ namespace OnTrack.Forms
         {
             InitializeComponent();
 
-            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            this.FormBorderStyle = FormBorderStyle.None;
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.MaximizeBox = false;
-            this.MinimizeBox = false;
+
+            // Başlangıç Durumu (Adım 1)
+            SetStep(1);
         }
 
-        // 1️⃣ Kullanıcı Adına Göre Güvenlik Sorusunu Getir
+        private void SetStep(int step)
+        {
+            if (step == 1)
+            {
+                pnlQuestionArea.Visible = false;
+                pnlPasswordArea.Visible = false;
+                this.Height = 170;
+            }
+            else if (step == 2)
+            {
+                pnlQuestionArea.Visible = true;
+                pnlPasswordArea.Visible = false;
+                this.Height = 290;
+            }
+            else if (step == 3)
+            {
+                pnlQuestionArea.Visible = true;
+                pnlPasswordArea.Visible = true;
+                txtAnswer.Enabled = false;
+                btnVerifyAnswer.Enabled = false;
+                this.Height = 460;
+            }
+        }
+
         private void btnFindUser_Click(object sender, EventArgs e)
         {
             string username = txtUsername.Text.Trim();
@@ -46,15 +70,17 @@ namespace OnTrack.Forms
 
                     if (string.IsNullOrEmpty(question) || string.IsNullOrEmpty(actualAnswer))
                     {
-                        MessageBox.Show("Bu hesaba ait tanımlı bir güvenlik sorusu bulunamadı. Lütfen yönetici ile iletişime geçiniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show("Bu hesaba ait tanımlı bir güvenlik sorusu bulunamadı.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
 
-                    // Soru bulundu, ilgili alanları görünür yap
-                    lblQuestion.Text = "Soru: " + question;
-                    pnlResetArea.Enabled = true; // Şifre yenileme panelini aktif et
-                    txtUsername.Enabled = false; // Kullanıcı adını kitle
+                    lblQuestion.Text = question;
+                    txtUsername.Enabled = false;
                     btnFindUser.Enabled = false;
+
+                    // Adım 2'ye geçiş yap
+                    SetStep(2);
+                    txtAnswer.Focus();
                 }
                 else
                 {
@@ -63,38 +89,54 @@ namespace OnTrack.Forms
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Soru getirilirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Soru getirilirken bir hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        // 2️⃣ Güvenlik Cevabını Doğrula ve Şifreyi Güncelle
-        private void btnResetPassword_Click(object sender, EventArgs e)
+        private void btnVerifyAnswer_Click(object sender, EventArgs e)
         {
             string userAnswer = txtAnswer.Text.Trim();
-            string newPassword = txtNewPassword.Text.Trim();
-            string confirmPassword = txtConfirmPassword.Text.Trim();
 
-            if (string.IsNullOrEmpty(userAnswer) || string.IsNullOrEmpty(newPassword) || string.IsNullOrEmpty(confirmPassword))
+            if (string.IsNullOrEmpty(userAnswer))
             {
-                MessageBox.Show("Lütfen tüm alanları doldurunuz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Lütfen güvenlik sorusunun cevabını giriniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-
-            if (newPassword != confirmPassword)
-            {
-                MessageBox.Show("Yeni şifreler birbiriyle uyuşmuyor!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            // Güvenlik cevabı kontrolü (Büyük/küçük harf duyarsız)
-            if (!userAnswer.Equals(actualAnswer, StringComparison.OrdinalIgnoreCase))
+            if (!userAnswer.Equals(actualAnswer, StringComparison.Ordinal))
             {
                 Logger.WriteLog(currentUserId, "Hatalı Şifre Sıfırlama", "Güvenlik sorusuna yanlış cevap verildi.");
                 MessageBox.Show("Güvenlik sorusunun cevabı yanlış!", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
-            // Şifreyi Güncelle
+            // Adım 3'e geçiş yap (Cevap Doğru)
+            SetStep(3);
+            txtNewPassword.Focus();
+        }
+
+        private void btnResetPassword_Click(object sender, EventArgs e)
+        {
+            string newPassword = txtNewPassword.Text.Trim();
+            string confirmPassword = txtConfirmPassword.Text.Trim();
+
+            if (string.IsNullOrEmpty(newPassword) || string.IsNullOrEmpty(confirmPassword))
+            {
+                MessageBox.Show("Lütfen yeni şifre alanlarını doldurunuz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (newPassword.Length < 6)
+            {
+                MessageBox.Show("Şifreniz en az 6 karakter olmalıdır.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (newPassword != confirmPassword)
+            {
+                MessageBox.Show("Girilen yeni şifreler birbiriyle eşleşmiyor!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             try
             {
                 string updateQuery = "UPDATE Users SET Password = @Pass WHERE UserId = @Id";
@@ -106,7 +148,7 @@ namespace OnTrack.Forms
 
                 DbHelper.ExecuteNonQuery(updateQuery, parameters);
 
-                Logger.WriteLog(currentUserId, "Şifre Sıfırlandı", "Güvenlik sorusu doğrulanarak şifre başarıyla değiştirildi.");
+                Logger.WriteLog(currentUserId, "Şifre Sıfırlandı", "Güvenlik sorusu doğrulanarak şifre başarıyla güncellendi.");
                 MessageBox.Show("Şifreniz başarıyla güncellendi! Yeni şifrenizle giriş yapabilirsiniz.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 this.Close();
@@ -115,11 +157,6 @@ namespace OnTrack.Forms
             {
                 MessageBox.Show("Şifre güncellenirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-        }
-
-        private void btnClose_Click(object sender, EventArgs e)
-        {
-            this.Close();
         }
     }
 }

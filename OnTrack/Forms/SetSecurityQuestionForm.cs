@@ -10,27 +10,16 @@ namespace OnTrack.Forms
         public SetSecurityQuestionForm()
         {
             InitializeComponent();
-
-            // Formun boyutlarının değiştirilerek düzenin bozulmasını engeller
-            this.FormBorderStyle = FormBorderStyle.FixedDialog;
-            this.StartPosition = FormStartPosition.CenterScreen;
-            this.MaximizeBox = false;
-            this.MinimizeBox = false;
-            this.ControlBox = false; // Kullanıcının doldurmadan kapatmasını engeller
         }
 
         private void SetSecurityQuestionForm_Load(object sender, EventArgs e)
         {
-            // Güvenlik Sorularını ComboBox'a Yükle
-            cmbQuestions.Items.Clear();
-            cmbQuestions.Items.Add("İlk evcil hayvanınızın adı nedir?");
-            cmbQuestions.Items.Add("En sevdiğiniz ilkokul öğretmeninizin soyadı nedir?");
-            cmbQuestions.Items.Add("Doğduğunuz şehir neresidir?");
-            cmbQuestions.Items.Add("Annenizin kızlık soyadı nedir?");
-            cmbQuestions.Items.Add("İlk sahip olduğunuz arabanın marka/modeli nedir?");
-            cmbQuestions.Items.Add("Çocukluktaki en yakın arkadaşınızın adı nedir?");
-
-            cmbQuestions.SelectedIndex = 0; // Varsayılan ilk soruyu seçer
+            // Sorular Designer (Items koleksiyonu) üzerinden geldiği için 
+            // kod tarafında tekrar ekleme yapmayıp sadece varsayılan seçimi yapıyoruz.
+            if (cmbQuestions.Items.Count > 0)
+            {
+                cmbQuestions.SelectedIndex = 0; // Varsayılan ilk soruyu seçer
+            }
         }
 
         private void btnSave_Click(object sender, EventArgs e)
