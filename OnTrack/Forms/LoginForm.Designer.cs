@@ -27,7 +27,6 @@
             this.lblBrandName = new System.Windows.Forms.Label();
             this.guna2PictureBox1 = new Guna.UI2.WinForms.Guna2PictureBox();
             this.pnlRight = new Guna.UI2.WinForms.Guna2Panel();
-            this.btnSifreGoster = new Guna.UI2.WinForms.Guna2Button();
             this.lblRemember = new System.Windows.Forms.Label();
             this.chkRememberMe = new Guna.UI2.WinForms.Guna2ToggleSwitch();
             this.btnForgotPassword = new System.Windows.Forms.LinkLabel();
@@ -38,6 +37,7 @@
             this.lblTitle = new System.Windows.Forms.Label();
             this.lblSubtitle = new System.Windows.Forms.Label();
             this.txtUsername = new Guna.UI2.WinForms.Guna2TextBox();
+            this.btnSifreGoster = new Guna.UI2.WinForms.Guna2Button();
             this.txtPassword = new Guna.UI2.WinForms.Guna2TextBox();
             this.btnLogin = new Guna.UI2.WinForms.Guna2Button();
             this.guna2DragControl1 = new Guna.UI2.WinForms.Guna2DragControl(this.components);
@@ -141,23 +141,6 @@
             this.pnlRight.Name = "pnlRight";
             this.pnlRight.Size = new System.Drawing.Size(510, 520);
             this.pnlRight.TabIndex = 1;
-            // 
-            // btnSifreGoster
-            // 
-            this.btnSifreGoster.Animated = true;
-            this.btnSifreGoster.BackColor = System.Drawing.Color.Transparent;
-            this.btnSifreGoster.BorderRadius = 8;
-            this.btnSifreGoster.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnSifreGoster.FillColor = System.Drawing.Color.Transparent;
-            this.btnSifreGoster.Font = new System.Drawing.Font("Segoe UI Symbol", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSifreGoster.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.btnSifreGoster.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
-            this.btnSifreGoster.Location = new System.Drawing.Point(365, 250);
-            this.btnSifreGoster.Name = "btnSifreGoster";
-            this.btnSifreGoster.Size = new System.Drawing.Size(42, 40);
-            this.btnSifreGoster.TabIndex = 12;
-            this.btnSifreGoster.Text = "👁";
-            this.btnSifreGoster.UseTransparentBackground = true;
             // 
             // lblRemember
             // 
@@ -288,6 +271,23 @@
             this.txtUsername.Size = new System.Drawing.Size(360, 48);
             this.txtUsername.TabIndex = 2;
             // 
+            // btnSifreGoster
+            // 
+            this.btnSifreGoster.Animated = true;
+            this.btnSifreGoster.BackColor = System.Drawing.Color.Transparent;
+            this.btnSifreGoster.BorderRadius = 8;
+            this.btnSifreGoster.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnSifreGoster.FillColor = System.Drawing.Color.Transparent;
+            this.btnSifreGoster.Font = new System.Drawing.Font("Segoe UI Symbol", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnSifreGoster.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.btnSifreGoster.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
+            this.btnSifreGoster.Location = new System.Drawing.Point(365, 250);
+            this.btnSifreGoster.Name = "btnSifreGoster";
+            this.btnSifreGoster.Size = new System.Drawing.Size(42, 40);
+            this.btnSifreGoster.TabIndex = 12;
+            this.btnSifreGoster.Text = "👁";
+            this.btnSifreGoster.UseTransparentBackground = true;
+            // 
             // txtPassword
             // 
             this.txtPassword.Animated = true;
@@ -333,6 +333,7 @@
             // 
             // LoginForm
             // 
+            this.AcceptButton = this.btnLogin;
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(850, 520);

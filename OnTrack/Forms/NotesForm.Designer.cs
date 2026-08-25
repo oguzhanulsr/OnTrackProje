@@ -28,10 +28,9 @@
             this.guna2CirclePictureBox1 = new Guna.UI2.WinForms.Guna2CirclePictureBox();
             this.lblTitle = new System.Windows.Forms.Label();
             this.txtTitle = new Guna.UI2.WinForms.Guna2TextBox();
-            this.tlpComboGrid = new System.Windows.Forms.TableLayoutPanel();
             this.lblStatus = new System.Windows.Forms.Label();
-            this.lblReceiver = new System.Windows.Forms.Label();
             this.cmbStatus = new Guna.UI2.WinForms.Guna2ComboBox();
+            this.lblReceiver = new System.Windows.Forms.Label();
             this.cmbReceiverUser = new Guna.UI2.WinForms.Guna2ComboBox();
             this.lblContent = new System.Windows.Forms.Label();
             this.txtContent = new Guna.UI2.WinForms.Guna2TextBox();
@@ -50,6 +49,10 @@
             this.pnlSearchContainer = new Guna.UI2.WinForms.Guna2Panel();
             this.tlpSearch = new System.Windows.Forms.TableLayoutPanel();
             this.txtSearch = new Guna.UI2.WinForms.Guna2TextBox();
+            this.cmbFilterStatus = new Guna.UI2.WinForms.Guna2ComboBox();
+            this.cmbFilterUser = new Guna.UI2.WinForms.Guna2ComboBox();
+            this.btnFilter = new Guna.UI2.WinForms.Guna2Button();
+            this.btnClearFilter = new Guna.UI2.WinForms.Guna2Button();
             this.btnExportExcel = new Guna.UI2.WinForms.Guna2Button();
             this.btnExportPdf = new Guna.UI2.WinForms.Guna2Button();
             this.pnlRightBottom = new Guna.UI2.WinForms.Guna2Panel();
@@ -64,7 +67,6 @@
             this.tlpLeftContent.SuspendLayout();
             this.panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.guna2CirclePictureBox1)).BeginInit();
-            this.tlpComboGrid.SuspendLayout();
             this.tlpImageSelect.SuspendLayout();
             this.tlpActionButtons.SuspendLayout();
             this.tlpRightLayout.SuspendLayout();
@@ -113,25 +115,31 @@
             this.tlpLeftContent.Controls.Add(this.panel1, 0, 0);
             this.tlpLeftContent.Controls.Add(this.lblTitle, 0, 1);
             this.tlpLeftContent.Controls.Add(this.txtTitle, 0, 2);
-            this.tlpLeftContent.Controls.Add(this.tlpComboGrid, 0, 3);
-            this.tlpLeftContent.Controls.Add(this.lblContent, 0, 4);
-            this.tlpLeftContent.Controls.Add(this.txtContent, 0, 5);
-            this.tlpLeftContent.Controls.Add(this.tlpImageSelect, 0, 6);
-            this.tlpLeftContent.Controls.Add(this.flpMiniPreviews, 0, 7);
-            this.tlpLeftContent.Controls.Add(this.tlpActionButtons, 0, 8);
+            this.tlpLeftContent.Controls.Add(this.lblStatus, 0, 3);
+            this.tlpLeftContent.Controls.Add(this.cmbStatus, 0, 4);
+            this.tlpLeftContent.Controls.Add(this.lblReceiver, 0, 5);
+            this.tlpLeftContent.Controls.Add(this.cmbReceiverUser, 0, 6);
+            this.tlpLeftContent.Controls.Add(this.lblContent, 0, 7);
+            this.tlpLeftContent.Controls.Add(this.txtContent, 0, 8);
+            this.tlpLeftContent.Controls.Add(this.tlpImageSelect, 0, 9);
+            this.tlpLeftContent.Controls.Add(this.flpMiniPreviews, 0, 10);
+            this.tlpLeftContent.Controls.Add(this.tlpActionButtons, 0, 11);
             this.tlpLeftContent.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpLeftContent.Location = new System.Drawing.Point(10, 10);
             this.tlpLeftContent.Name = "tlpLeftContent";
-            this.tlpLeftContent.RowCount = 9;
+            this.tlpLeftContent.RowCount = 12;
             this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40F));
             this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 22F));
-            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 38F));
-            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 68F));
+            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 36F));
+            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 22F));
+            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 36F));
+            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 22F));
+            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 36F));
             this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 22F));
             this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 38F));
+            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 36F));
             this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 86F));
+            this.tlpLeftContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 90F));
             this.tlpLeftContent.Size = new System.Drawing.Size(290, 940);
             this.tlpLeftContent.TabIndex = 0;
             // 
@@ -192,32 +200,13 @@
             this.txtTitle.DefaultText = "";
             this.txtTitle.Dock = System.Windows.Forms.DockStyle.Fill;
             this.txtTitle.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.txtTitle.Location = new System.Drawing.Point(0, 64);
-            this.txtTitle.Margin = new System.Windows.Forms.Padding(0, 2, 0, 4);
+            this.txtTitle.Location = new System.Drawing.Point(0, 63);
+            this.txtTitle.Margin = new System.Windows.Forms.Padding(0, 1, 0, 2);
             this.txtTitle.Name = "txtTitle";
             this.txtTitle.PlaceholderText = "Başlık Giriniz...";
             this.txtTitle.SelectedText = "";
-            this.txtTitle.Size = new System.Drawing.Size(290, 32);
+            this.txtTitle.Size = new System.Drawing.Size(290, 33);
             this.txtTitle.TabIndex = 2;
-            // 
-            // tlpComboGrid
-            // 
-            this.tlpComboGrid.ColumnCount = 2;
-            this.tlpComboGrid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tlpComboGrid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tlpComboGrid.Controls.Add(this.lblStatus, 0, 0);
-            this.tlpComboGrid.Controls.Add(this.lblReceiver, 1, 0);
-            this.tlpComboGrid.Controls.Add(this.cmbStatus, 0, 1);
-            this.tlpComboGrid.Controls.Add(this.cmbReceiverUser, 1, 1);
-            this.tlpComboGrid.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tlpComboGrid.Location = new System.Drawing.Point(0, 100);
-            this.tlpComboGrid.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.tlpComboGrid.Name = "tlpComboGrid";
-            this.tlpComboGrid.RowCount = 2;
-            this.tlpComboGrid.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
-            this.tlpComboGrid.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tlpComboGrid.Size = new System.Drawing.Size(290, 64);
-            this.tlpComboGrid.TabIndex = 3;
             // 
             // lblStatus
             // 
@@ -225,27 +214,13 @@
             this.lblStatus.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblStatus.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             this.lblStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
-            this.lblStatus.Location = new System.Drawing.Point(0, 0);
+            this.lblStatus.Location = new System.Drawing.Point(0, 98);
             this.lblStatus.Margin = new System.Windows.Forms.Padding(0);
             this.lblStatus.Name = "lblStatus";
-            this.lblStatus.Size = new System.Drawing.Size(145, 20);
-            this.lblStatus.TabIndex = 0;
-            this.lblStatus.Text = "Durumunu Seç";
+            this.lblStatus.Size = new System.Drawing.Size(290, 22);
+            this.lblStatus.TabIndex = 3;
+            this.lblStatus.Text = "Durumunu Seç:";
             this.lblStatus.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
-            // 
-            // lblReceiver
-            // 
-            this.lblReceiver.AutoSize = true;
-            this.lblReceiver.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblReceiver.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            this.lblReceiver.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
-            this.lblReceiver.Location = new System.Drawing.Point(145, 0);
-            this.lblReceiver.Margin = new System.Windows.Forms.Padding(0);
-            this.lblReceiver.Name = "lblReceiver";
-            this.lblReceiver.Size = new System.Drawing.Size(145, 20);
-            this.lblReceiver.TabIndex = 1;
-            this.lblReceiver.Text = "Alıcı Kullanıcı";
-            this.lblReceiver.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
             // 
             // cmbStatus
             // 
@@ -257,12 +232,26 @@
             this.cmbStatus.FocusedColor = System.Drawing.Color.Empty;
             this.cmbStatus.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.cmbStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
-            this.cmbStatus.ItemHeight = 28;
-            this.cmbStatus.Location = new System.Drawing.Point(0, 22);
-            this.cmbStatus.Margin = new System.Windows.Forms.Padding(0, 2, 3, 2);
+            this.cmbStatus.ItemHeight = 24;
+            this.cmbStatus.Location = new System.Drawing.Point(0, 121);
+            this.cmbStatus.Margin = new System.Windows.Forms.Padding(0, 1, 0, 2);
             this.cmbStatus.Name = "cmbStatus";
-            this.cmbStatus.Size = new System.Drawing.Size(142, 34);
-            this.cmbStatus.TabIndex = 2;
+            this.cmbStatus.Size = new System.Drawing.Size(290, 30);
+            this.cmbStatus.TabIndex = 4;
+            // 
+            // lblReceiver
+            // 
+            this.lblReceiver.AutoSize = true;
+            this.lblReceiver.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblReceiver.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblReceiver.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
+            this.lblReceiver.Location = new System.Drawing.Point(0, 156);
+            this.lblReceiver.Margin = new System.Windows.Forms.Padding(0);
+            this.lblReceiver.Name = "lblReceiver";
+            this.lblReceiver.Size = new System.Drawing.Size(290, 22);
+            this.lblReceiver.TabIndex = 5;
+            this.lblReceiver.Text = "Alıcı Kullanıcı:";
+            this.lblReceiver.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
             // 
             // cmbReceiverUser
             // 
@@ -274,12 +263,12 @@
             this.cmbReceiverUser.FocusedColor = System.Drawing.Color.Empty;
             this.cmbReceiverUser.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.cmbReceiverUser.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
-            this.cmbReceiverUser.ItemHeight = 28;
-            this.cmbReceiverUser.Location = new System.Drawing.Point(148, 22);
-            this.cmbReceiverUser.Margin = new System.Windows.Forms.Padding(3, 2, 0, 2);
+            this.cmbReceiverUser.ItemHeight = 24;
+            this.cmbReceiverUser.Location = new System.Drawing.Point(0, 179);
+            this.cmbReceiverUser.Margin = new System.Windows.Forms.Padding(0, 1, 0, 2);
             this.cmbReceiverUser.Name = "cmbReceiverUser";
-            this.cmbReceiverUser.Size = new System.Drawing.Size(142, 34);
-            this.cmbReceiverUser.TabIndex = 3;
+            this.cmbReceiverUser.Size = new System.Drawing.Size(290, 30);
+            this.cmbReceiverUser.TabIndex = 6;
             // 
             // lblContent
             // 
@@ -287,11 +276,11 @@
             this.lblContent.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblContent.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             this.lblContent.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
-            this.lblContent.Location = new System.Drawing.Point(0, 168);
+            this.lblContent.Location = new System.Drawing.Point(0, 214);
             this.lblContent.Margin = new System.Windows.Forms.Padding(0);
             this.lblContent.Name = "lblContent";
             this.lblContent.Size = new System.Drawing.Size(290, 22);
-            this.lblContent.TabIndex = 4;
+            this.lblContent.TabIndex = 7;
             this.lblContent.Text = "Not İçeriği:";
             this.lblContent.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
             // 
@@ -302,14 +291,14 @@
             this.txtContent.DefaultText = "";
             this.txtContent.Dock = System.Windows.Forms.DockStyle.Fill;
             this.txtContent.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.txtContent.Location = new System.Drawing.Point(0, 192);
-            this.txtContent.Margin = new System.Windows.Forms.Padding(0, 2, 0, 4);
+            this.txtContent.Location = new System.Drawing.Point(0, 237);
+            this.txtContent.Margin = new System.Windows.Forms.Padding(0, 1, 0, 4);
             this.txtContent.Multiline = true;
             this.txtContent.Name = "txtContent";
             this.txtContent.PlaceholderText = "Açıklama detaylarını buraya giriniz...";
             this.txtContent.SelectedText = "";
-            this.txtContent.Size = new System.Drawing.Size(290, 307);
-            this.txtContent.TabIndex = 5;
+            this.txtContent.Size = new System.Drawing.Size(290, 284);
+            this.txtContent.TabIndex = 8;
             // 
             // tlpImageSelect
             // 
@@ -319,13 +308,13 @@
             this.tlpImageSelect.Controls.Add(this.btnSelectImage, 0, 0);
             this.tlpImageSelect.Controls.Add(this.lblImagePath, 1, 0);
             this.tlpImageSelect.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tlpImageSelect.Location = new System.Drawing.Point(0, 503);
-            this.tlpImageSelect.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
+            this.tlpImageSelect.Location = new System.Drawing.Point(0, 526);
+            this.tlpImageSelect.Margin = new System.Windows.Forms.Padding(0, 1, 0, 2);
             this.tlpImageSelect.Name = "tlpImageSelect";
             this.tlpImageSelect.RowCount = 1;
             this.tlpImageSelect.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tlpImageSelect.Size = new System.Drawing.Size(290, 34);
-            this.tlpImageSelect.TabIndex = 6;
+            this.tlpImageSelect.Size = new System.Drawing.Size(290, 33);
+            this.tlpImageSelect.TabIndex = 9;
             // 
             // btnSelectImage
             // 
@@ -338,7 +327,7 @@
             this.btnSelectImage.Location = new System.Drawing.Point(0, 1);
             this.btnSelectImage.Margin = new System.Windows.Forms.Padding(0, 1, 4, 1);
             this.btnSelectImage.Name = "btnSelectImage";
-            this.btnSelectImage.Size = new System.Drawing.Size(96, 32);
+            this.btnSelectImage.Size = new System.Drawing.Size(96, 31);
             this.btnSelectImage.TabIndex = 0;
             this.btnSelectImage.Text = "📁 Görsel";
             // 
@@ -350,7 +339,7 @@
             this.lblImagePath.ForeColor = System.Drawing.Color.Gray;
             this.lblImagePath.Location = new System.Drawing.Point(103, 0);
             this.lblImagePath.Name = "lblImagePath";
-            this.lblImagePath.Size = new System.Drawing.Size(184, 34);
+            this.lblImagePath.Size = new System.Drawing.Size(184, 33);
             this.lblImagePath.TabIndex = 1;
             this.lblImagePath.Text = "Dosya Seçilmedi";
             this.lblImagePath.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -361,11 +350,11 @@
             this.flpMiniPreviews.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
             this.flpMiniPreviews.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.flpMiniPreviews.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.flpMiniPreviews.Location = new System.Drawing.Point(0, 543);
-            this.flpMiniPreviews.Margin = new System.Windows.Forms.Padding(0, 2, 0, 4);
+            this.flpMiniPreviews.Location = new System.Drawing.Point(0, 562);
+            this.flpMiniPreviews.Margin = new System.Windows.Forms.Padding(0, 1, 0, 4);
             this.flpMiniPreviews.Name = "flpMiniPreviews";
-            this.flpMiniPreviews.Size = new System.Drawing.Size(290, 307);
-            this.flpMiniPreviews.TabIndex = 7;
+            this.flpMiniPreviews.Size = new System.Drawing.Size(290, 284);
+            this.flpMiniPreviews.TabIndex = 10;
             // 
             // tlpActionButtons
             // 
@@ -377,14 +366,14 @@
             this.tlpActionButtons.Controls.Add(this.btnDelete, 0, 1);
             this.tlpActionButtons.Controls.Add(this.btnClear, 1, 1);
             this.tlpActionButtons.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tlpActionButtons.Location = new System.Drawing.Point(0, 854);
+            this.tlpActionButtons.Location = new System.Drawing.Point(0, 850);
             this.tlpActionButtons.Margin = new System.Windows.Forms.Padding(0);
             this.tlpActionButtons.Name = "tlpActionButtons";
             this.tlpActionButtons.RowCount = 2;
             this.tlpActionButtons.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tlpActionButtons.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tlpActionButtons.Size = new System.Drawing.Size(290, 86);
-            this.tlpActionButtons.TabIndex = 8;
+            this.tlpActionButtons.Size = new System.Drawing.Size(290, 90);
+            this.tlpActionButtons.TabIndex = 11;
             // 
             // btnSave
             // 
@@ -397,7 +386,7 @@
             this.btnSave.Location = new System.Drawing.Point(0, 2);
             this.btnSave.Margin = new System.Windows.Forms.Padding(0, 2, 3, 3);
             this.btnSave.Name = "btnSave";
-            this.btnSave.Size = new System.Drawing.Size(142, 38);
+            this.btnSave.Size = new System.Drawing.Size(142, 40);
             this.btnSave.TabIndex = 0;
             this.btnSave.Text = "+ Kaydet";
             // 
@@ -412,7 +401,7 @@
             this.btnUpdate.Location = new System.Drawing.Point(148, 2);
             this.btnUpdate.Margin = new System.Windows.Forms.Padding(3, 2, 0, 3);
             this.btnUpdate.Name = "btnUpdate";
-            this.btnUpdate.Size = new System.Drawing.Size(142, 38);
+            this.btnUpdate.Size = new System.Drawing.Size(142, 40);
             this.btnUpdate.TabIndex = 1;
             this.btnUpdate.Text = "✏️ Güncelle";
             // 
@@ -424,10 +413,10 @@
             this.btnDelete.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(68)))), ((int)(((byte)(68)))));
             this.btnDelete.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             this.btnDelete.ForeColor = System.Drawing.Color.White;
-            this.btnDelete.Location = new System.Drawing.Point(0, 46);
+            this.btnDelete.Location = new System.Drawing.Point(0, 48);
             this.btnDelete.Margin = new System.Windows.Forms.Padding(0, 3, 3, 2);
             this.btnDelete.Name = "btnDelete";
-            this.btnDelete.Size = new System.Drawing.Size(142, 38);
+            this.btnDelete.Size = new System.Drawing.Size(142, 40);
             this.btnDelete.TabIndex = 2;
             this.btnDelete.Text = "🗑️ Sil";
             // 
@@ -439,10 +428,10 @@
             this.btnClear.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
             this.btnClear.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             this.btnClear.ForeColor = System.Drawing.Color.White;
-            this.btnClear.Location = new System.Drawing.Point(148, 46);
+            this.btnClear.Location = new System.Drawing.Point(148, 48);
             this.btnClear.Margin = new System.Windows.Forms.Padding(3, 3, 0, 2);
             this.btnClear.Name = "btnClear";
-            this.btnClear.Size = new System.Drawing.Size(142, 38);
+            this.btnClear.Size = new System.Drawing.Size(142, 40);
             this.btnClear.TabIndex = 3;
             this.btnClear.Text = "🧹 Temizle";
             // 
@@ -532,13 +521,21 @@
             // 
             // tlpSearch
             // 
-            this.tlpSearch.ColumnCount = 3;
-            this.tlpSearch.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tlpSearch.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 170F));
-            this.tlpSearch.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 170F));
+            this.tlpSearch.ColumnCount = 7;
+            this.tlpSearch.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 28F));
+            this.tlpSearch.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 14F));
+            this.tlpSearch.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 14F));
+            this.tlpSearch.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 11F));
+            this.tlpSearch.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 11F));
+            this.tlpSearch.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 11F));
+            this.tlpSearch.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 11F));
             this.tlpSearch.Controls.Add(this.txtSearch, 0, 0);
-            this.tlpSearch.Controls.Add(this.btnExportExcel, 1, 0);
-            this.tlpSearch.Controls.Add(this.btnExportPdf, 2, 0);
+            this.tlpSearch.Controls.Add(this.cmbFilterStatus, 1, 0);
+            this.tlpSearch.Controls.Add(this.cmbFilterUser, 2, 0);
+            this.tlpSearch.Controls.Add(this.btnFilter, 3, 0);
+            this.tlpSearch.Controls.Add(this.btnClearFilter, 4, 0);
+            this.tlpSearch.Controls.Add(this.btnExportExcel, 5, 0);
+            this.tlpSearch.Controls.Add(this.btnExportPdf, 6, 0);
             this.tlpSearch.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpSearch.Location = new System.Drawing.Point(0, 0);
             this.tlpSearch.Margin = new System.Windows.Forms.Padding(0);
@@ -555,13 +552,77 @@
             this.txtSearch.DefaultText = "";
             this.txtSearch.Dock = System.Windows.Forms.DockStyle.Fill;
             this.txtSearch.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.txtSearch.Location = new System.Drawing.Point(0, 2);
-            this.txtSearch.Margin = new System.Windows.Forms.Padding(0, 2, 6, 2);
+            this.txtSearch.Location = new System.Drawing.Point(2, 2);
+            this.txtSearch.Margin = new System.Windows.Forms.Padding(2);
             this.txtSearch.Name = "txtSearch";
-            this.txtSearch.PlaceholderText = "🔍 Notlarda arama yapın...";
+            this.txtSearch.PlaceholderText = "🔍 Arama yapın...";
             this.txtSearch.SelectedText = "";
-            this.txtSearch.Size = new System.Drawing.Size(1018, 38);
+            this.txtSearch.Size = new System.Drawing.Size(377, 38);
             this.txtSearch.TabIndex = 0;
+            // 
+            // cmbFilterStatus
+            // 
+            this.cmbFilterStatus.BackColor = System.Drawing.Color.Transparent;
+            this.cmbFilterStatus.BorderRadius = 5;
+            this.cmbFilterStatus.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.cmbFilterStatus.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            this.cmbFilterStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbFilterStatus.FocusedColor = System.Drawing.Color.Empty;
+            this.cmbFilterStatus.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.cmbFilterStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
+            this.cmbFilterStatus.ItemHeight = 28;
+            this.cmbFilterStatus.Location = new System.Drawing.Point(383, 2);
+            this.cmbFilterStatus.Margin = new System.Windows.Forms.Padding(2);
+            this.cmbFilterStatus.Name = "cmbFilterStatus";
+            this.cmbFilterStatus.Size = new System.Drawing.Size(186, 34);
+            this.cmbFilterStatus.TabIndex = 1;
+            // 
+            // cmbFilterUser
+            // 
+            this.cmbFilterUser.BackColor = System.Drawing.Color.Transparent;
+            this.cmbFilterUser.BorderRadius = 5;
+            this.cmbFilterUser.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.cmbFilterUser.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            this.cmbFilterUser.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbFilterUser.FocusedColor = System.Drawing.Color.Empty;
+            this.cmbFilterUser.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.cmbFilterUser.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
+            this.cmbFilterUser.ItemHeight = 28;
+            this.cmbFilterUser.Location = new System.Drawing.Point(573, 2);
+            this.cmbFilterUser.Margin = new System.Windows.Forms.Padding(2);
+            this.cmbFilterUser.Name = "cmbFilterUser";
+            this.cmbFilterUser.Size = new System.Drawing.Size(186, 34);
+            this.cmbFilterUser.TabIndex = 2;
+            // 
+            // btnFilter
+            // 
+            this.btnFilter.BorderRadius = 5;
+            this.btnFilter.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnFilter.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnFilter.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(59)))), ((int)(((byte)(130)))), ((int)(((byte)(246)))));
+            this.btnFilter.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.btnFilter.ForeColor = System.Drawing.Color.White;
+            this.btnFilter.Location = new System.Drawing.Point(763, 2);
+            this.btnFilter.Margin = new System.Windows.Forms.Padding(2);
+            this.btnFilter.Name = "btnFilter";
+            this.btnFilter.Size = new System.Drawing.Size(146, 38);
+            this.btnFilter.TabIndex = 3;
+            this.btnFilter.Text = "🔍 Filtrele";
+            // 
+            // btnClearFilter
+            // 
+            this.btnClearFilter.BorderRadius = 5;
+            this.btnClearFilter.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnClearFilter.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnClearFilter.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.btnClearFilter.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.btnClearFilter.ForeColor = System.Drawing.Color.White;
+            this.btnClearFilter.Location = new System.Drawing.Point(913, 2);
+            this.btnClearFilter.Margin = new System.Windows.Forms.Padding(2);
+            this.btnClearFilter.Name = "btnClearFilter";
+            this.btnClearFilter.Size = new System.Drawing.Size(146, 38);
+            this.btnClearFilter.TabIndex = 4;
+            this.btnClearFilter.Text = "🧹 Temizle";
             // 
             // btnExportExcel
             // 
@@ -571,12 +632,12 @@
             this.btnExportExcel.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(185)))), ((int)(((byte)(129)))));
             this.btnExportExcel.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             this.btnExportExcel.ForeColor = System.Drawing.Color.White;
-            this.btnExportExcel.Location = new System.Drawing.Point(1027, 2);
-            this.btnExportExcel.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnExportExcel.Location = new System.Drawing.Point(1063, 2);
+            this.btnExportExcel.Margin = new System.Windows.Forms.Padding(2);
             this.btnExportExcel.Name = "btnExportExcel";
-            this.btnExportExcel.Size = new System.Drawing.Size(164, 38);
-            this.btnExportExcel.TabIndex = 1;
-            this.btnExportExcel.Text = "📊 Excel\'e Aktar";
+            this.btnExportExcel.Size = new System.Drawing.Size(146, 38);
+            this.btnExportExcel.TabIndex = 5;
+            this.btnExportExcel.Text = "📊 Excel";
             this.btnExportExcel.Click += new System.EventHandler(this.btnExportExcel_Click);
             // 
             // btnExportPdf
@@ -587,12 +648,12 @@
             this.btnExportPdf.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(68)))), ((int)(((byte)(68)))));
             this.btnExportPdf.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             this.btnExportPdf.ForeColor = System.Drawing.Color.White;
-            this.btnExportPdf.Location = new System.Drawing.Point(1197, 2);
-            this.btnExportPdf.Margin = new System.Windows.Forms.Padding(3, 2, 0, 2);
+            this.btnExportPdf.Location = new System.Drawing.Point(1213, 2);
+            this.btnExportPdf.Margin = new System.Windows.Forms.Padding(2);
             this.btnExportPdf.Name = "btnExportPdf";
-            this.btnExportPdf.Size = new System.Drawing.Size(167, 38);
-            this.btnExportPdf.TabIndex = 2;
-            this.btnExportPdf.Text = "📄 PDF\'e Aktar";
+            this.btnExportPdf.Size = new System.Drawing.Size(149, 38);
+            this.btnExportPdf.TabIndex = 6;
+            this.btnExportPdf.Text = "📄 PDF";
             this.btnExportPdf.Click += new System.EventHandler(this.btnExportPdf_Click);
             // 
             // pnlRightBottom
@@ -710,8 +771,6 @@
             this.tlpLeftContent.PerformLayout();
             this.panel1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.guna2CirclePictureBox1)).EndInit();
-            this.tlpComboGrid.ResumeLayout(false);
-            this.tlpComboGrid.PerformLayout();
             this.tlpImageSelect.ResumeLayout(false);
             this.tlpImageSelect.PerformLayout();
             this.tlpActionButtons.ResumeLayout(false);
@@ -739,10 +798,9 @@
         private Guna.UI2.WinForms.Guna2CirclePictureBox guna2CirclePictureBox1;
         private System.Windows.Forms.Label lblTitle;
         private Guna.UI2.WinForms.Guna2TextBox txtTitle;
-        private System.Windows.Forms.TableLayoutPanel tlpComboGrid;
         private System.Windows.Forms.Label lblStatus;
-        private System.Windows.Forms.Label lblReceiver;
         private Guna.UI2.WinForms.Guna2ComboBox cmbStatus;
+        private System.Windows.Forms.Label lblReceiver;
         private Guna.UI2.WinForms.Guna2ComboBox cmbReceiverUser;
         private System.Windows.Forms.Label lblContent;
         private Guna.UI2.WinForms.Guna2TextBox txtContent;
@@ -760,6 +818,10 @@
         private Guna.UI2.WinForms.Guna2Panel pnlSearchContainer;
         private System.Windows.Forms.TableLayoutPanel tlpSearch;
         private Guna.UI2.WinForms.Guna2TextBox txtSearch;
+        private Guna.UI2.WinForms.Guna2ComboBox cmbFilterStatus;
+        private Guna.UI2.WinForms.Guna2ComboBox cmbFilterUser;
+        private Guna.UI2.WinForms.Guna2Button btnFilter;
+        private Guna.UI2.WinForms.Guna2Button btnClearFilter;
         private Guna.UI2.WinForms.Guna2Button btnExportExcel;
         private Guna.UI2.WinForms.Guna2Button btnExportPdf;
         private Guna.UI2.WinForms.Guna2DataGridView dgvNotes;

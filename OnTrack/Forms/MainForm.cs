@@ -42,8 +42,24 @@ namespace OnTrack.Forms
 
         private void MainForm_Load(object sender, EventArgs e)
         {
+            SetUserInfoDisplay();
             ApplyUserPermissions();
             LoadFormIntoPanel(new DashboardForm());
+        }
+
+        private void SetUserInfoDisplay()
+        {
+            // Öncelikli olarak Ad Soyad bilgisini alıyoruz, yoksa Kullanıcı Adı gösteriliyor.
+            string displayName = !string.IsNullOrEmpty(UserSession.CurrentFullName)
+                ? UserSession.CurrentFullName
+                : (!string.IsNullOrEmpty(UserSession.CurrentUsername) ? UserSession.CurrentUsername : "Kullanıcı");
+
+            string roleName = !string.IsNullOrEmpty(UserSession.CurrentRoleName)
+                ? UserSession.CurrentRoleName
+                : (UserSession.CurrentUserID == 1 || UserSession.CurrentRoleID == 1 ? "Yönetici" : "Kullanıcı");
+
+            lblUserName.Text = displayName;
+            lblUserRole.Text = $"• {roleName}";
         }
 
         #region --- GLOBAL HATIRLATICI SİSTEMİ ---
@@ -217,7 +233,6 @@ namespace OnTrack.Forms
         {
             base.OnFormClosing(e);
 
-            // Çıkış yap butonuna basıldıysa veya uygulama yeniden başlatılıyorsa 2. kez diyalog çıkarma
             if (isLoggingOut || e.CloseReason == CloseReason.ApplicationExitCall)
             {
                 reminderTimer?.Stop();
@@ -225,7 +240,6 @@ namespace OnTrack.Forms
                 return;
             }
 
-            // Sağ üstteki 'X' kapatma butonuna basıldığında
             DialogResult result = MessageBox.Show(
                 "Uygulamadan çıkmak istediğinize emin misiniz?",
                 "Çıkış Onayı",
@@ -243,7 +257,6 @@ namespace OnTrack.Forms
                 reminderTimer?.Stop();
                 reminderTimer?.Dispose();
 
-                // Bütün uygulamayı güvenle kapat
                 Environment.Exit(0);
             }
         }
@@ -295,7 +308,6 @@ namespace OnTrack.Forms
 
         private void btnLogOut_Click(object sender, EventArgs e)
         {
-            // Eğer önceden basıldıysa tekrar çalıştırma (Çift açılma koruması)
             if (isLoggingOut) return;
 
             DialogResult result = MessageBox.Show(
@@ -314,10 +326,10 @@ namespace OnTrack.Forms
 
                 UserSession.CurrentUserID = 0;
                 UserSession.CurrentUsername = null;
+                UserSession.CurrentFullName = null;
                 UserSession.CurrentRoleID = 0;
                 UserSession.CurrentRoleName = null;
 
-                // Temiz bir şekilde uygulamayı yeniden başlat (Yeni login penceresi açar)
                 Application.Restart();
                 Environment.Exit(0);
             }

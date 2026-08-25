@@ -15,6 +15,7 @@ namespace OnTrack.Forms
     public partial class UsersForm : Form
     {
         private int selectedUserId = 0;
+        private bool isPasswordVisible = false;
 
         public UsersForm()
         {
@@ -29,6 +30,31 @@ namespace OnTrack.Forms
             LoadRolesCombo();
             LoadUsers();
             ClearForm();
+            AlignButtonsToBottom();
+        }
+
+        private void UsersForm_Resize(object sender, EventArgs e)
+        {
+            AlignButtonsToBottom();
+        }
+
+        private void AlignButtonsToBottom()
+        {
+            if (pnlLeft == null) return;
+
+            int bottomMargin = 20;
+            int panelHeight = pnlLeft.ClientSize.Height;
+
+            btnDelete.Top = panelHeight - btnDelete.Height - bottomMargin;
+            btnClear.Top = panelHeight - btnClear.Height - bottomMargin;
+            btnSave.Top = btnDelete.Top - btnSave.Height - 6;
+            btnUpdate.Top = btnClear.Top - btnUpdate.Height - 6;
+        }
+
+        private void btnTogglePassword_Click(object sender, EventArgs e)
+        {
+            isPasswordVisible = !isPasswordVisible;
+            txtPassword.PasswordChar = isPasswordVisible ? '\0' : '●';
         }
 
         private void LoadRolesCombo()
@@ -340,6 +366,8 @@ namespace OnTrack.Forms
                     }
 
                     chkIsActive.Checked = row.Cells["IsActive"].Value != DBNull.Value && Convert.ToBoolean(row.Cells["IsActive"].Value);
+
+                    btnSave.Enabled = false;
                 }
             }
         }
@@ -356,8 +384,11 @@ namespace OnTrack.Forms
             txtUsername.Clear();
             txtPassword.Clear();
             txtPassword.PasswordChar = '●';
+            isPasswordVisible = false;
             chkIsActive.Checked = true;
             if (cmbRoles.Items.Count > 0) cmbRoles.SelectedIndex = 0;
+
+            btnSave.Enabled = true;
         }
 
         #region EXPORT (EXCEL & PDF) İŞLEMLERİ

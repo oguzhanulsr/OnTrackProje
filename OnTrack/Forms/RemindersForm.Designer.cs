@@ -488,7 +488,7 @@
             this.btnExportExcel.Name = "btnExportExcel";
             this.btnExportExcel.Size = new System.Drawing.Size(195, 44);
             this.btnExportExcel.TabIndex = 5;
-            this.btnExportExcel.Text = "📊 Excel\'e Aktar";
+            this.btnExportExcel.Text = "📊 Excel";
             this.btnExportExcel.Click += new System.EventHandler(this.btnExportExcel_Click);
             // 
             // btnExportPdf
@@ -505,7 +505,7 @@
             this.btnExportPdf.Name = "btnExportPdf";
             this.btnExportPdf.Size = new System.Drawing.Size(199, 44);
             this.btnExportPdf.TabIndex = 6;
-            this.btnExportPdf.Text = "📄 PDF\'e Aktar";
+            this.btnExportPdf.Text = "📄 PDF";
             this.btnExportPdf.Click += new System.EventHandler(this.btnExportPdf_Click);
             // 
             // timerReminderCheck

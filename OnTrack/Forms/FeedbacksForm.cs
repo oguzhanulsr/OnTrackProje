@@ -1,3 +1,5 @@
+using OnTrack;
+using OnTrack.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -6,9 +8,6 @@ using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
-using ClosedXML.Excel;
-using OnTrack;
-using OnTrack.Helpers;
 
 namespace OnTrackDB
 {
@@ -25,7 +24,7 @@ namespace OnTrackDB
         private List<byte[]> selectedImageBytesList = new List<byte[]>();
         private int selectedFeedbackID = 0;
 
-        private FlowLayoutPanel flpThumbnails; // Sağ alttaki minyatür galerisi
+        private FlowLayoutPanel flpThumbnails;
 
         #endregion
 
@@ -58,7 +57,7 @@ namespace OnTrackDB
             }
 
             InitThumbnailPanel();
-            SetCurrentUserInfo();
+            LoadUsersToAssignToComboBox();
             ListFeedbacks();
             ClearForm();
         }
@@ -119,7 +118,7 @@ namespace OnTrackDB
             using (Form imageViewer = new Form())
             {
                 imageViewer.Text = "Ekran Görüntüsü Önizleme";
-                imageViewer.Size = new Size(650, 650);
+                imageViewer.Size = new Size(700, 700);
                 imageViewer.StartPosition = FormStartPosition.CenterParent;
                 imageViewer.FormBorderStyle = FormBorderStyle.FixedDialog;
                 imageViewer.MaximizeBox = false;
@@ -411,11 +410,14 @@ namespace OnTrackDB
             txtDescription.Text = "";
             cmbType.SelectedIndex = -1;
             cmbStatus.SelectedIndex = 0;
+            if (cmbAssignTo != null) cmbAssignTo.SelectedIndex = -1;
             txtDetailDescription.Text = "";
 
             selectedImagePaths.Clear();
             selectedImageBytesList.Clear();
             ClearImagePreviews();
+
+            SetCurrentUserInfo();
 
             if (btnSave != null) btnSave.Enabled = true;
         }
@@ -424,13 +426,29 @@ namespace OnTrackDB
 
         #region --- VERİTABANI & CRUD İŞLEMLERİ ---
 
+        private object GetUserIdByFullName(string fullName, SqlConnection conn)
+        {
+            if (string.IsNullOrWhiteSpace(fullName) || fullName == "Atanmadı")
+                return DBNull.Value;
+
+            string query = "SELECT UserID FROM Users WHERE FullName = @FullName";
+            using (SqlCommand cmd = new SqlCommand(query, conn))
+            {
+                cmd.Parameters.AddWithValue("@FullName", fullName.Trim());
+                object result = cmd.ExecuteScalar();
+                return result ?? DBNull.Value;
+            }
+        }
+
         private void SetCurrentUserInfo()
         {
-            if (txtCreatedBy == null) return;
+            string currentUserName = "Anonim";
 
-            string username = UserSession.CurrentUsername;
-
-            if (!string.IsNullOrEmpty(username))
+            if (!string.IsNullOrEmpty(UserSession.CurrentFullName))
+            {
+                currentUserName = UserSession.CurrentFullName;
+            }
+            else if (!string.IsNullOrEmpty(UserSession.CurrentUsername))
             {
                 using (SqlConnection conn = new SqlConnection(connectionString))
                 {
@@ -439,31 +457,54 @@ namespace OnTrackDB
                         conn.Open();
                         string query = "SELECT FullName FROM Users WHERE Username = @Username";
                         SqlCommand cmd = new SqlCommand(query, conn);
-                        cmd.Parameters.AddWithValue("@Username", username);
+                        cmd.Parameters.AddWithValue("@Username", UserSession.CurrentUsername);
 
                         object result = cmd.ExecuteScalar();
-
                         if (result != null && result != DBNull.Value && !string.IsNullOrWhiteSpace(result.ToString()))
                         {
-                            txtCreatedBy.Text = result.ToString();
+                            currentUserName = result.ToString();
                         }
                         else
                         {
-                            txtCreatedBy.Text = username;
+                            currentUserName = UserSession.CurrentUsername;
                         }
                     }
                     catch
                     {
-                        txtCreatedBy.Text = username;
+                        currentUserName = UserSession.CurrentUsername;
                     }
                 }
             }
-            else
-            {
-                txtCreatedBy.Text = "Anonim";
-            }
 
-            txtCreatedBy.ReadOnly = true;
+            // Arayüzde tutulan gizli değişken kontrolü
+            if (this.Controls.Find("txtCreatedBy", true).Length > 0)
+            {
+                Control c = this.Controls.Find("txtCreatedBy", true)[0];
+                c.Text = currentUserName;
+            }
+        }
+
+        private void LoadUsersToAssignToComboBox()
+        {
+            if (cmbAssignTo == null) return;
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                try
+                {
+                    conn.Open();
+                    string query = "SELECT FullName FROM Users WHERE FullName IS NOT NULL AND FullName <> '' ORDER BY FullName ASC";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    SqlDataReader reader = cmd.ExecuteReader();
+
+                    cmbAssignTo.Items.Clear();
+                    while (reader.Read())
+                    {
+                        cmbAssignTo.Items.Add(reader["FullName"].ToString());
+                    }
+                }
+                catch { }
+            }
         }
 
         private void ListFeedbacks()
@@ -474,24 +515,56 @@ namespace OnTrackDB
                 {
                     conn.Open();
 
-                    string query = @"SELECT 
-                                        F.FeedbackID, 
-                                        ISNULL(F.Title, '') AS [Başlık], 
-                                        ISNULL(F.Type, '') AS [Tür], 
-                                        ISNULL(F.Status, 'Yeni') AS [Durum],
-                                        ISNULL(F.Description, '') AS [Açıklama], 
-                                        ISNULL(F.CreatedBy, 'Anonim') AS [Ekleyen], 
-                                        F.CreatedAt AS [Tarih] 
-                                     FROM Feedbacks F 
-                                     ORDER BY F.CreatedAt DESC";
+                    // Aktif oturumdaki kullanıcının bilgilerini alıyoruz
+                    int currentUserId = UserSession.CurrentUserID;
+                    string currentFullName = string.IsNullOrEmpty(UserSession.CurrentFullName) ? "" : UserSession.CurrentFullName;
 
-                    SqlDataAdapter da = new SqlDataAdapter(query, conn);
+                    // Kullanıcının Admin olup olmadığını kontrol ediyoruz (UserSession veya Rol alanınızdan)
+                    bool isAdmin = (!string.IsNullOrEmpty(UserSession.CurrentRoleName) &&
+                    UserSession.CurrentRoleName.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+                ||  UserSession.CurrentRoleID == 1;
+                    // Görüntüleme Mantığı:
+                    // 1. Kullanıcı Admin ise -> Hepsini gör (@IsAdmin = 1)
+                    // 2. Atanmadıysa (NULL veya 0) -> Herkeste görünür.
+                    // 3. Birine atandıysa -> Sadece atanan kişide veya oluşturan kişide görünür.
+                    string query = @"SELECT 
+                                F.FeedbackID, 
+                                ISNULL(F.Title, '') AS [Başlık], 
+                                ISNULL(F.Type, '') AS [Tür], 
+                                ISNULL(F.Status, 'Yeni') AS [Durum],
+                                ISNULL(F.Description, '') AS [Açıklama], 
+                                ISNULL(F.CreatedBy, 'Anonim') AS [Ekleyen], 
+                                ISNULL(CAST(U.FullName AS NVARCHAR(100)), N'Atanmadı') AS [Alıcı],
+                                F.CreatedAt AS [Tarih],
+                                ISNULL(F.AssignedToUserId, 0) AS [AssignedToUserId]
+                             FROM Feedbacks F
+                             LEFT JOIN Users U ON F.AssignedToUserId = U.UserID
+                             WHERE @IsAdmin = 1
+                                OR F.AssignedToUserId IS NULL 
+                                OR F.AssignedToUserId = 0 
+                                OR F.AssignedToUserId = @CurrentUserID
+                                OR F.CreatedBy = @CurrentFullName
+                             ORDER BY F.CreatedAt DESC";
+
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@IsAdmin", isAdmin ? 1 : 0);
+                    cmd.Parameters.AddWithValue("@CurrentUserID", currentUserId);
+                    cmd.Parameters.AddWithValue("@CurrentFullName", currentFullName);
+
+                    SqlDataAdapter da = new SqlDataAdapter(cmd);
                     DataTable dt = new DataTable();
                     da.Fill(dt);
 
+                    dgvFeedbacks.DataSource = null;
+                    dgvFeedbacks.AutoGenerateColumns = true;
                     dgvFeedbacks.DataSource = dt;
 
-                    if (dgvFeedbacks.Columns["FeedbackID"] != null) dgvFeedbacks.Columns["FeedbackID"].Visible = false;
+                    if (dgvFeedbacks.Columns["FeedbackID"] != null)
+                        dgvFeedbacks.Columns["FeedbackID"].Visible = false;
+
+                    if (dgvFeedbacks.Columns["AssignedToUserId"] != null)
+                        dgvFeedbacks.Columns["AssignedToUserId"].Visible = false;
+
                     dgvFeedbacks.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
                 }
                 catch (Exception ex)
@@ -500,7 +573,6 @@ namespace OnTrackDB
                 }
             }
         }
-
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtTitle.Text) || cmbType.SelectedIndex == -1)
@@ -515,9 +587,9 @@ namespace OnTrackDB
                 {
                     conn.Open();
 
-                    string query = @"INSERT INTO Feedbacks (Title, Type, Status, Description, ImagePath, CreatedBy) 
+                    string query = @"INSERT INTO Feedbacks (Title, Type, Status, Description, ImagePath, CreatedBy, AssignedToUserId) 
                                      OUTPUT INSERTED.FeedbackID
-                                     VALUES (@Title, @Type, @Status, @Description, @ImagePath, @CreatedBy)";
+                                     VALUES (@Title, @Type, @Status, @Description, @ImagePath, @CreatedBy, @AssignedToUserId)";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@Title", txtTitle.Text.Trim());
@@ -527,8 +599,11 @@ namespace OnTrackDB
                     cmd.Parameters.AddWithValue("@Description", txtDescription.Text.Trim());
                     cmd.Parameters.AddWithValue("@ImagePath", DBNull.Value);
 
-                    string createdByText = !string.IsNullOrWhiteSpace(txtCreatedBy.Text) ? txtCreatedBy.Text.Trim() : "Anonim";
+                    string createdByText = !string.IsNullOrEmpty(UserSession.CurrentFullName) ? UserSession.CurrentFullName : "Anonim";
                     cmd.Parameters.AddWithValue("@CreatedBy", createdByText);
+
+                    string assignToText = (cmbAssignTo != null && cmbAssignTo.SelectedItem != null) ? cmbAssignTo.SelectedItem.ToString() : "";
+                    cmd.Parameters.AddWithValue("@AssignedToUserId", GetUserIdByFullName(assignToText, conn));
 
                     int newFeedbackID = Convert.ToInt32(cmd.ExecuteScalar());
 
@@ -567,7 +642,8 @@ namespace OnTrackDB
                                          Type = @Type, 
                                          Status = @Status,
                                          Description = @Description, 
-                                         ImagePath = @ImagePath 
+                                         ImagePath = @ImagePath,
+                                         AssignedToUserId = @AssignedToUserId
                                      WHERE FeedbackID = @ID";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
@@ -577,6 +653,10 @@ namespace OnTrackDB
                     cmd.Parameters.AddWithValue("@Status", selectedStatus);
                     cmd.Parameters.AddWithValue("@Description", txtDescription.Text.Trim());
                     cmd.Parameters.AddWithValue("@ImagePath", DBNull.Value);
+
+                    string assignToText = (cmbAssignTo != null && cmbAssignTo.SelectedItem != null) ? cmbAssignTo.SelectedItem.ToString() : "";
+                    cmd.Parameters.AddWithValue("@AssignedToUserId", GetUserIdByFullName(assignToText, conn));
+
                     cmd.Parameters.AddWithValue("@ID", selectedFeedbackID);
 
                     cmd.ExecuteNonQuery();
@@ -700,7 +780,6 @@ namespace OnTrackDB
 
                 txtTitle.Text = GetValue("Başlık", 1);
                 txtDescription.Text = GetValue("Açıklama", 4);
-                txtCreatedBy.Text = GetValue("Ekleyen", 5);
 
                 string typeVal = GetValue("Tür", 2).Trim();
                 if (!string.IsNullOrEmpty(typeVal) && cmbType != null)
@@ -716,9 +795,17 @@ namespace OnTrackDB
                     cmbStatus.SelectedIndex = statusIndex != -1 ? statusIndex : cmbStatus.FindString(statusVal);
                 }
 
+                string assignVal = GetValue("Alıcı", 6).Trim();
+                if (!string.IsNullOrEmpty(assignVal) && cmbAssignTo != null)
+                {
+                    int assignIndex = cmbAssignTo.FindStringExact(assignVal);
+                    cmbAssignTo.SelectedIndex = assignIndex != -1 ? assignIndex : cmbAssignTo.FindString(assignVal);
+                }
+
                 string titleVal = GetValue("Başlık", 1);
                 string senderVal = GetValue("Ekleyen", 5);
-                string dateVal = GetValue("Tarih", 6);
+                string receiverVal = GetValue("Alıcı", 6);
+                string dateVal = GetValue("Tarih", 7);
                 string contentVal = GetValue("Açıklama", 4);
 
                 if (txtDetailDescription != null)
@@ -728,6 +815,7 @@ namespace OnTrackDB
                                                 $"🏷️ Tür: {typeVal}\r\n" +
                                                 $"🔄 Durum: {statusVal}\r\n" +
                                                 $"👤 Ekleyen: {senderVal}\r\n" +
+                                                $"🎯 Alıcı (Atanan): {receiverVal}\r\n" +
                                                 $"📅 Tarih: {dateVal}\r\n\r\n" +
                                                 $"📝 Açıklama:\r\n{contentVal}";
                 }
@@ -886,13 +974,13 @@ namespace OnTrackDB
             if (dgvFeedbacks.DataSource is DataTable dt)
             {
                 string search = txtSearch != null ? txtSearch.Text.Trim().Replace("'", "''") : "";
-                string type = (cmbFilterType != null && cmbFilterType.SelectedIndex > 0) ? cmbFilterType.SelectedItem.ToString() : "";
-                string status = (cmbFilterStatus != null && cmbFilterStatus.SelectedIndex > 0) ? cmbFilterStatus.SelectedItem.ToString() : "";
+                string type = (cmbFilterType != null && cmbFilterType.SelectedIndex > 0) ? cmbFilterType.SelectedItem.ToString().Replace("'", "''") : "";
+                string status = (cmbFilterStatus != null && cmbFilterStatus.SelectedIndex > 0) ? cmbFilterStatus.SelectedItem.ToString().Replace("'", "''") : "";
 
                 List<string> filters = new List<string>();
 
                 if (!string.IsNullOrEmpty(search))
-                    filters.Add($"(Başlık LIKE '%{search}%' OR Açıklama LIKE '%{search}%' OR Ekleyen LIKE '%{search}%')");
+                    filters.Add($"(Başlık LIKE '%{search}%' OR Açıklama LIKE '%{search}%' OR Ekleyen LIKE '%{search}%' OR Alıcı LIKE '%{search}%')");
 
                 if (!string.IsNullOrEmpty(type))
                     filters.Add($"Tür = '{type}'");
@@ -1124,7 +1212,6 @@ namespace OnTrackDB
                     iTextSharp.text.Font titleFont = new iTextSharp.text.Font(bf, 16, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.BLACK);
                     iTextSharp.text.Font headerFont = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.WHITE);
                     iTextSharp.text.Font cellFont = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.BLACK);
-                    iTextSharp.text.Font smallNoteFont = new iTextSharp.text.Font(bf, 7, iTextSharp.text.Font.ITALIC, iTextSharp.text.BaseColor.GRAY);
 
                     iTextSharp.text.Document pdfDoc = new iTextSharp.text.Document(iTextSharp.text.PageSize.A4.Rotate(), 15f, 15f, 20f, 20f);
 
@@ -1143,11 +1230,8 @@ namespace OnTrackDB
                             if (col.Visible) visibleColumnCount++;
                         }
 
-                        iTextSharp.text.pdf.PdfPTable pdfTable = new iTextSharp.text.pdf.PdfPTable(visibleColumnCount + 1);
+                        iTextSharp.text.pdf.PdfPTable pdfTable = new iTextSharp.text.pdf.PdfPTable(visibleColumnCount);
                         pdfTable.WidthPercentage = 100;
-
-                        float[] widths = new float[] { 14f, 7f, 8f, 32f, 12f, 12f, 15f };
-                        pdfTable.SetWidths(widths);
 
                         foreach (DataGridViewColumn col in dgvFeedbacks.Columns)
                         {
@@ -1161,111 +1245,19 @@ namespace OnTrackDB
                             }
                         }
 
-                        iTextSharp.text.pdf.PdfPCell imgHeaderCell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase("Görseller", headerFont));
-                        imgHeaderCell.BackgroundColor = new iTextSharp.text.BaseColor(41, 128, 185);
-                        imgHeaderCell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
-                        imgHeaderCell.Padding = 6;
-                        pdfTable.AddCell(imgHeaderCell);
-
-                        using (SqlConnection conn = new SqlConnection(connectionString))
+                        foreach (DataGridViewRow row in dgvFeedbacks.Rows)
                         {
-                            conn.Open();
-
-                            foreach (DataGridViewRow row in dgvFeedbacks.Rows)
+                            if (!row.IsNewRow)
                             {
-                                if (!row.IsNewRow)
+                                foreach (DataGridViewColumn col in dgvFeedbacks.Columns)
                                 {
-                                    foreach (DataGridViewColumn col in dgvFeedbacks.Columns)
+                                    if (col.Visible)
                                     {
-                                        if (col.Visible)
-                                        {
-                                            string cellValue = row.Cells[col.Index].Value != null ? row.Cells[col.Index].Value.ToString() : "";
-                                            iTextSharp.text.pdf.PdfPCell cell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(cellValue, cellFont));
-                                            cell.Padding = 5;
-                                            cell.VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE;
-                                            pdfTable.AddCell(cell);
-                                        }
-                                    }
-
-                                    List<byte[]> imageBytesList = new List<byte[]>();
-                                    if (dgvFeedbacks.Columns.Contains("FeedbackID") && row.Cells["FeedbackID"].Value != null)
-                                    {
-                                        int fId = Convert.ToInt32(row.Cells["FeedbackID"].Value);
-                                        string imgQuery = "SELECT ImageData FROM Images WHERE FeedbackID = @fId ORDER BY ImageID ASC";
-                                        using (SqlCommand cmdImg = new SqlCommand(imgQuery, conn))
-                                        {
-                                            cmdImg.Parameters.AddWithValue("@fId", fId);
-                                            using (SqlDataReader reader = cmdImg.ExecuteReader())
-                                            {
-                                                while (reader.Read())
-                                                {
-                                                    if (reader["ImageData"] != DBNull.Value)
-                                                    {
-                                                        imageBytesList.Add((byte[])reader["ImageData"]);
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    if (imageBytesList.Count > 0)
-                                    {
-                                        int maxAllowed = 6;
-                                        int totalCount = imageBytesList.Count;
-
-                                        iTextSharp.text.pdf.PdfPTable imgSubTable = new iTextSharp.text.pdf.PdfPTable(3);
-                                        imgSubTable.WidthPercentage = 100;
-
-                                        for (int i = 0; i < Math.Min(totalCount, maxAllowed); i++)
-                                        {
-                                            try
-                                            {
-                                                iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(imageBytesList[i]);
-                                                img.ScaleToFit(30f, 30f);
-
-                                                iTextSharp.text.pdf.PdfPCell singleImgCell = new iTextSharp.text.pdf.PdfPCell(img);
-                                                singleImgCell.Border = iTextSharp.text.Rectangle.NO_BORDER;
-                                                singleImgCell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
-                                                singleImgCell.Padding = 1;
-
-                                                imgSubTable.AddCell(singleImgCell);
-                                            }
-                                            catch { }
-                                        }
-
-                                        int addedInGrid = Math.Min(totalCount, maxAllowed);
-                                        int remainder = addedInGrid % 3;
-                                        if (remainder != 0)
-                                        {
-                                            for (int r = 0; r < (3 - remainder); r++)
-                                            {
-                                                iTextSharp.text.pdf.PdfPCell emptySubCell = new iTextSharp.text.pdf.PdfPCell();
-                                                emptySubCell.Border = iTextSharp.text.Rectangle.NO_BORDER;
-                                                imgSubTable.AddCell(emptySubCell);
-                                            }
-                                        }
-
-                                        iTextSharp.text.pdf.PdfPCell containerCell = new iTextSharp.text.pdf.PdfPCell();
-                                        containerCell.Padding = 3;
-                                        containerCell.VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE;
-                                        containerCell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
-                                        containerCell.AddElement(imgSubTable);
-
-                                        if (totalCount > maxAllowed)
-                                        {
-                                            iTextSharp.text.Paragraph moreText = new iTextSharp.text.Paragraph($"(+{totalCount - maxAllowed} görsel daha)", smallNoteFont);
-                                            moreText.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
-                                            containerCell.AddElement(moreText);
-                                        }
-
-                                        pdfTable.AddCell(containerCell);
-                                    }
-                                    else
-                                    {
-                                        iTextSharp.text.pdf.PdfPCell emptyCell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase("Görsel Yok", cellFont));
-                                        emptyCell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
-                                        emptyCell.VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE;
-                                        pdfTable.AddCell(emptyCell);
+                                        string cellValue = row.Cells[col.Index].Value != null ? row.Cells[col.Index].Value.ToString() : "";
+                                        iTextSharp.text.pdf.PdfPCell cell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(cellValue, cellFont));
+                                        cell.Padding = 5;
+                                        cell.VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE;
+                                        pdfTable.AddCell(cell);
                                     }
                                 }
                             }
@@ -1276,7 +1268,7 @@ namespace OnTrackDB
                         stream.Close();
                     }
 
-                    MessageBox.Show("Tüm listenin raporu PDF olarak başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Tüm geri bildirimler PDF olarak başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
         }
@@ -1290,16 +1282,11 @@ namespace OnTrackDB
             }
 
             DataGridViewRow row = dgvFeedbacks.CurrentRow;
-
-            string GetRowVal(string colName) => dgvFeedbacks.Columns.Contains(colName) && row.Cells[colName].Value != null ? row.Cells[colName].Value.ToString() : "";
-
-            string feedbackId = GetRowVal("FeedbackID");
-            string titleVal = GetRowVal("Başlık");
-            string typeVal = GetRowVal("Tür");
-            string statusVal = GetRowVal("Durum");
-            string descVal = GetRowVal("Açıklama");
-            string senderVal = GetRowVal("Ekleyen");
-            string dateVal = GetRowVal("Tarih");
+            int feedbackId = 0;
+            if (dgvFeedbacks.Columns.Contains("FeedbackID") && row.Cells["FeedbackID"].Value != null)
+            {
+                int.TryParse(row.Cells["FeedbackID"].Value.ToString(), out feedbackId);
+            }
 
             using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "PDF Dosyası|*.pdf", FileName = $"Geri_Bildirim_{feedbackId}_Detay.pdf" })
             {
@@ -1309,8 +1296,8 @@ namespace OnTrackDB
                     iTextSharp.text.pdf.BaseFont bf = iTextSharp.text.pdf.BaseFont.CreateFont(fontPath, iTextSharp.text.pdf.BaseFont.IDENTITY_H, iTextSharp.text.pdf.BaseFont.EMBEDDED);
 
                     iTextSharp.text.Font titleFont = new iTextSharp.text.Font(bf, 16, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.BLACK);
-                    iTextSharp.text.Font headerFont = new iTextSharp.text.Font(bf, 11, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.BLACK);
-                    iTextSharp.text.Font bodyFont = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.BLACK);
+                    iTextSharp.text.Font boldFont = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.BLACK);
+                    iTextSharp.text.Font cellFont = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.BLACK);
 
                     iTextSharp.text.Document pdfDoc = new iTextSharp.text.Document(iTextSharp.text.PageSize.A4, 25f, 25f, 25f, 25f);
 
@@ -1319,86 +1306,36 @@ namespace OnTrackDB
                         iTextSharp.text.pdf.PdfWriter.GetInstance(pdfDoc, stream);
                         pdfDoc.Open();
 
-                        iTextSharp.text.Paragraph title = new iTextSharp.text.Paragraph("Geri Bildirim Detay Raporu\n\n", titleFont)
-                        {
-                            Alignment = iTextSharp.text.Element.ALIGN_CENTER
-                        };
+                        iTextSharp.text.Paragraph title = new iTextSharp.text.Paragraph("Geri Bildirim Detay Raporu\n\n", titleFont);
+                        title.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
                         pdfDoc.Add(title);
 
-                        iTextSharp.text.pdf.PdfPTable infoTable = new iTextSharp.text.pdf.PdfPTable(2) { WidthPercentage = 100 };
-                        infoTable.SetWidths(new float[] { 30f, 70f });
+                        iTextSharp.text.pdf.PdfPTable pdfTable = new iTextSharp.text.pdf.PdfPTable(2);
+                        pdfTable.WidthPercentage = 100;
+                        pdfTable.SetWidths(new float[] { 30f, 70f });
 
-                        void AddInfoRow(string label, string val)
+                        foreach (DataGridViewColumn col in dgvFeedbacks.Columns)
                         {
-                            iTextSharp.text.pdf.PdfPCell lblCell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(label, headerFont))
+                            if (col.Visible)
                             {
-                                BackgroundColor = new iTextSharp.text.BaseColor(240, 243, 246),
-                                Padding = 6
-                            };
-                            iTextSharp.text.pdf.PdfPCell valCell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(val, bodyFont))
-                            {
-                                Padding = 6
-                            };
-                            infoTable.AddCell(lblCell);
-                            infoTable.AddCell(valCell);
-                        }
+                                iTextSharp.text.pdf.PdfPCell cellHeader = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(col.HeaderText, boldFont));
+                                cellHeader.BackgroundColor = new iTextSharp.text.BaseColor(240, 240, 240);
+                                cellHeader.Padding = 6;
+                                pdfTable.AddCell(cellHeader);
 
-                        AddInfoRow("Geri Bildirim ID", feedbackId);
-                        AddInfoRow("Başlık", titleVal);
-                        AddInfoRow("Tür", typeVal);
-                        AddInfoRow("Durum", statusVal);
-                        AddInfoRow("Ekleyen", senderVal);
-                        AddInfoRow("Tarih", dateVal);
-                        AddInfoRow("Açıklama", descVal);
-
-                        pdfDoc.Add(infoTable);
-
-                        if (int.TryParse(feedbackId, out int fId))
-                        {
-                            List<byte[]> images = new List<byte[]>();
-                            using (SqlConnection conn = new SqlConnection(connectionString))
-                            {
-                                conn.Open();
-                                string query = "SELECT ImageData FROM Images WHERE FeedbackID = @fId ORDER BY ImageID ASC";
-                                using (SqlCommand cmd = new SqlCommand(query, conn))
-                                {
-                                    cmd.Parameters.AddWithValue("@fId", fId);
-                                    using (SqlDataReader reader = cmd.ExecuteReader())
-                                    {
-                                        while (reader.Read())
-                                        {
-                                            if (reader["ImageData"] != DBNull.Value)
-                                                images.Add((byte[])reader["ImageData"]);
-                                        }
-                                    }
-                                }
-                            }
-
-                            if (images.Count > 0)
-                            {
-                                iTextSharp.text.Paragraph imgHeader = new iTextSharp.text.Paragraph("\nEkteki Görseller:\n\n", headerFont);
-                                pdfDoc.Add(imgHeader);
-
-                                foreach (byte[] imgBytes in images)
-                                {
-                                    try
-                                    {
-                                        iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(imgBytes);
-                                        img.ScaleToFit(500f, 350f);
-                                        img.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
-                                        pdfDoc.Add(img);
-                                        pdfDoc.Add(new iTextSharp.text.Paragraph("\n"));
-                                    }
-                                    catch { }
-                                }
+                                string val = row.Cells[col.Index].Value?.ToString() ?? "";
+                                iTextSharp.text.pdf.PdfPCell cellVal = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(val, cellFont));
+                                cellVal.Padding = 6;
+                                pdfTable.AddCell(cellVal);
                             }
                         }
 
+                        pdfDoc.Add(pdfTable);
                         pdfDoc.Close();
                         stream.Close();
                     }
 
-                    MessageBox.Show("Seçili geri bildirim detay raporu PDF olarak başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Seçili geri bildirim PDF olarak başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
         }

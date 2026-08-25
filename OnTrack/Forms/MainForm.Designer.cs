@@ -43,6 +43,9 @@
             this.pnlLogout = new Guna.UI2.WinForms.Guna2Panel();
             this.btnLogOut = new Guna.UI2.WinForms.Guna2Button();
             this.pnlHeader = new Guna.UI2.WinForms.Guna2Panel();
+            this.lblUserRole = new System.Windows.Forms.Label();
+            this.lblUserName = new System.Windows.Forms.Label();
+            this.lblWelcome = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
             this.guna2PictureBox1 = new Guna.UI2.WinForms.Guna2PictureBox();
             this.guna2Panel2 = new Guna.UI2.WinForms.Guna2Panel();
@@ -87,10 +90,10 @@
             this.flpMenu.Cursor = System.Windows.Forms.Cursors.Default;
             this.flpMenu.Dock = System.Windows.Forms.DockStyle.Fill;
             this.flpMenu.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
-            this.flpMenu.Location = new System.Drawing.Point(0, 90);
+            this.flpMenu.Location = new System.Drawing.Point(0, 150);
             this.flpMenu.Name = "flpMenu";
             this.flpMenu.Padding = new System.Windows.Forms.Padding(15, 0, 15, 0);
-            this.flpMenu.Size = new System.Drawing.Size(240, 832);
+            this.flpMenu.Size = new System.Drawing.Size(240, 772);
             this.flpMenu.TabIndex = 2;
             this.flpMenu.WrapContents = false;
             // 
@@ -328,21 +331,57 @@
             // 
             // pnlHeader
             // 
+            this.pnlHeader.Controls.Add(this.lblUserRole);
+            this.pnlHeader.Controls.Add(this.lblUserName);
+            this.pnlHeader.Controls.Add(this.lblWelcome);
             this.pnlHeader.Controls.Add(this.label1);
             this.pnlHeader.Controls.Add(this.guna2PictureBox1);
             this.pnlHeader.Cursor = System.Windows.Forms.Cursors.Default;
             this.pnlHeader.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlHeader.Location = new System.Drawing.Point(0, 0);
             this.pnlHeader.Name = "pnlHeader";
-            this.pnlHeader.Size = new System.Drawing.Size(240, 90);
+            this.pnlHeader.Size = new System.Drawing.Size(240, 150);
             this.pnlHeader.TabIndex = 0;
+            // 
+            // lblUserRole
+            // 
+            this.lblUserRole.AutoSize = true;
+            this.lblUserRole.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Italic);
+            this.lblUserRole.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(114)))), ((int)(((byte)(228)))));
+            this.lblUserRole.Location = new System.Drawing.Point(22, 118);
+            this.lblUserRole.Name = "lblUserRole";
+            this.lblUserRole.Size = new System.Drawing.Size(55, 20);
+            this.lblUserRole.TabIndex = 4;
+            this.lblUserRole.Text = "[ Yetki ]";
+            // 
+            // lblUserName
+            // 
+            this.lblUserName.AutoSize = true;
+            this.lblUserName.Font = new System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold);
+            this.lblUserName.ForeColor = System.Drawing.Color.White;
+            this.lblUserName.Location = new System.Drawing.Point(22, 97);
+            this.lblUserName.Name = "lblUserName";
+            this.lblUserName.Size = new System.Drawing.Size(107, 21);
+            this.lblUserName.TabIndex = 3;
+            this.lblUserName.Text = "Kullanıcı Adı";
+            // 
+            // lblWelcome
+            // 
+            this.lblWelcome.AutoSize = true;
+            this.lblWelcome.Font = new System.Drawing.Font("Segoe UI", 8F);
+            this.lblWelcome.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(165)))), ((int)(((byte)(186)))));
+            this.lblWelcome.Location = new System.Drawing.Point(22, 77);
+            this.lblWelcome.Name = "lblWelcome";
+            this.lblWelcome.Size = new System.Drawing.Size(69, 19);
+            this.lblWelcome.TabIndex = 2;
+            this.lblWelcome.Text = "Hoş Geldin,";
             // 
             // label1
             // 
             this.label1.AutoSize = true;
             this.label1.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold);
             this.label1.ForeColor = System.Drawing.Color.White;
-            this.label1.Location = new System.Drawing.Point(85, 30);
+            this.label1.Location = new System.Drawing.Point(85, 25);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(107, 32);
             this.label1.TabIndex = 1;
@@ -352,7 +391,7 @@
             // 
             this.guna2PictureBox1.Image = ((System.Drawing.Image)(resources.GetObject("guna2PictureBox1.Image")));
             this.guna2PictureBox1.ImageRotate = 0F;
-            this.guna2PictureBox1.Location = new System.Drawing.Point(25, 20);
+            this.guna2PictureBox1.Location = new System.Drawing.Point(25, 15);
             this.guna2PictureBox1.Name = "guna2PictureBox1";
             this.guna2PictureBox1.Size = new System.Drawing.Size(48, 48);
             this.guna2PictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
@@ -490,5 +529,8 @@
         private Guna.UI2.WinForms.Guna2ControlBox controlBoxMin;
         private Guna.UI2.WinForms.Guna2BorderlessForm guna2BorderlessForm1;
         private Guna.UI2.WinForms.Guna2DragControl guna2DragControl1;
+        private System.Windows.Forms.Label lblWelcome;
+        private System.Windows.Forms.Label lblUserName;
+        private System.Windows.Forms.Label lblUserRole;
     }
 }

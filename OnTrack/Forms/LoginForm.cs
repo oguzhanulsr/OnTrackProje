@@ -79,7 +79,7 @@ namespace OnTrack.Forms
 
             try
             {
-                // 🔹 SecurityQuestion alanı sorguya eklendi
+                // 🔹 SecurityQuestion ve FullName alanı sorguda mevcut
                 string userQuery = "SELECT UserId, Password, FullName, RoleId, IsActive, SecurityQuestion FROM Users WHERE Username = @User";
                 DataTable dtUser = DbHelper.ExecuteQuery(userQuery, new SqlParameter[] { new SqlParameter("@User", username) });
 
@@ -98,6 +98,10 @@ namespace OnTrack.Forms
                         // 1️⃣ Oturum Bilgilerini Kaydet
                         UserSession.CurrentUserID = userId;
                         UserSession.CurrentUsername = username;
+
+                        // 🌟 KRİTİK DÜZELTME: Ad Soyad bilgisini oturuma aktarıyoruz!
+                        UserSession.CurrentFullName = string.IsNullOrWhiteSpace(fullName) ? username : fullName;
+
                         UserSession.CurrentRoleID = row["RoleId"] != DBNull.Value ? Convert.ToInt32(row["RoleId"]) : 0;
                         UserSession.CurrentRoleName = (UserSession.CurrentRoleID == 1) ? "Admin" : "Kullanıcı";
 
@@ -129,7 +133,7 @@ namespace OnTrack.Forms
                             {
                                 DialogResult dr = setSecForm.ShowDialog();
 
-                                // Kullanıcı soruyı kaydetmeden kapatırsa içeri almayı engelle
+                                // Kullanıcı soruyu kaydetmeden kapatırsa içeri almayı engelle
                                 if (dr != DialogResult.OK)
                                 {
                                     MessageBox.Show("Sisteme devam edebilmek için güvenlik sorusu belirlemeniz zorunludur.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
