@@ -79,7 +79,7 @@ namespace OnTrack.Forms
 
             try
             {
-                // 🔹 SecurityQuestion ve FullName alanı sorguda mevcut
+                // SecurityQuestion ve FullName alanı sorguda mevcut
                 string userQuery = "SELECT UserId, Password, FullName, RoleId, IsActive, SecurityQuestion FROM Users WHERE Username = @User";
                 DataTable dtUser = DbHelper.ExecuteQuery(userQuery, new SqlParameter[] { new SqlParameter("@User", username) });
 
@@ -95,17 +95,17 @@ namespace OnTrack.Forms
 
                     if (isActive && dbPassword == password)
                     {
-                        // 1️⃣ Oturum Bilgilerini Kaydet
+                        //Oturum Bilgilerini Kaydet
                         UserSession.CurrentUserID = userId;
                         UserSession.CurrentUsername = username;
 
-                        // 🌟 KRİTİK DÜZELTME: Ad Soyad bilgisini oturuma aktarıyoruz!
+                        // Ad Soyad bilgisini oturuma aktarıyoruz!
                         UserSession.CurrentFullName = string.IsNullOrWhiteSpace(fullName) ? username : fullName;
 
                         UserSession.CurrentRoleID = row["RoleId"] != DBNull.Value ? Convert.ToInt32(row["RoleId"]) : 0;
                         UserSession.CurrentRoleName = (UserSession.CurrentRoleID == 1) ? "Admin" : "Kullanıcı";
 
-                        // 2️⃣ Beni Hatırla Seçimini Ayarlara Kaydet
+                        //Beni Hatırla Seçimini Ayarlara Kaydet
                         if (chkRememberMe.Checked)
                         {
                             Properties.Settings.Default.RememberMe = true;
@@ -121,10 +121,10 @@ namespace OnTrack.Forms
 
                         Properties.Settings.Default.Save(); // Disk üzerine kaydet
 
-                        // 3️⃣ Log Kaydı
+                        // Log Kaydı
                         Logger.WriteLog(userId, "Giriş Yapıldı", $"{fullName} kullanıcı adıyla sisteme başarıyla giriş yaptı.");
 
-                        // 4️⃣ GÜVENLİK SORUSU KONTROLÜ (İlk giriş kontrolü)
+                        // GÜVENLİK SORUSU KONTROLÜ (İlk giriş kontrolü)
                         string securityQuestion = row["SecurityQuestion"] != DBNull.Value ? row["SecurityQuestion"].ToString() : string.Empty;
 
                         if (string.IsNullOrEmpty(securityQuestion))
@@ -142,7 +142,7 @@ namespace OnTrack.Forms
                             }
                         }
 
-                        // 5️⃣ Ana Forma Geçiş
+                        // Ana Forma Geçiş
                         MainForm main = new MainForm();
                         main.Show();
                         this.Hide();

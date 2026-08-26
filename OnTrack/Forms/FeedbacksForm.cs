@@ -35,6 +35,7 @@ namespace OnTrackDB
 
         private void FeedbacksForm_Load(object sender, EventArgs e)
         {
+            LoadFormLogo();
             InitMiniPreviewPanelEvents();
 
             if (dgvFeedbacks != null)
@@ -60,6 +61,22 @@ namespace OnTrackDB
             LoadUsersToAssignToComboBox();
             ListFeedbacks();
             ClearForm();
+        }
+
+        private void LoadFormLogo()
+        {
+            try
+            {
+                string logoPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ondesk-onyl-logo.png");
+                if (File.Exists(logoPath) && guna2CirclePictureBox1 != null)
+                {
+                    using (FileStream fs = new FileStream(logoPath, FileMode.Open, FileAccess.Read))
+                    {
+                        guna2CirclePictureBox1.Image = Image.FromStream(fs);
+                    }
+                }
+            }
+            catch { }
         }
 
         #region --- PANEL & KAYDIRMA METOTLARI ---
@@ -476,7 +493,6 @@ namespace OnTrackDB
                 }
             }
 
-            // Arayüzde tutulan gizli değişken kontrolü
             if (this.Controls.Find("txtCreatedBy", true).Length > 0)
             {
                 Control c = this.Controls.Find("txtCreatedBy", true)[0];
@@ -515,18 +531,13 @@ namespace OnTrackDB
                 {
                     conn.Open();
 
-                    // Aktif oturumdaki kullanıcının bilgilerini alıyoruz
                     int currentUserId = UserSession.CurrentUserID;
                     string currentFullName = string.IsNullOrEmpty(UserSession.CurrentFullName) ? "" : UserSession.CurrentFullName;
 
-                    // Kullanıcının Admin olup olmadığını kontrol ediyoruz (UserSession veya Rol alanınızdan)
                     bool isAdmin = (!string.IsNullOrEmpty(UserSession.CurrentRoleName) &&
                     UserSession.CurrentRoleName.Equals("Admin", StringComparison.OrdinalIgnoreCase))
-                ||  UserSession.CurrentRoleID == 1;
-                    // Görüntüleme Mantığı:
-                    // 1. Kullanıcı Admin ise -> Hepsini gör (@IsAdmin = 1)
-                    // 2. Atanmadıysa (NULL veya 0) -> Herkeste görünür.
-                    // 3. Birine atandıysa -> Sadece atanan kişide veya oluşturan kişide görünür.
+                || UserSession.CurrentRoleID == 1;
+
                     string query = @"SELECT 
                                 F.FeedbackID, 
                                 ISNULL(F.Title, '') AS [Başlık], 
@@ -573,6 +584,7 @@ namespace OnTrackDB
                 }
             }
         }
+
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtTitle.Text) || cmbType.SelectedIndex == -1)
@@ -1161,7 +1173,6 @@ namespace OnTrackDB
         }
 
         #endregion
-
         #region --- PDF DIŞA AKTARIM ---
 
         private void btnExportPdf_Click(object sender, EventArgs e)
@@ -1187,156 +1198,25 @@ namespace OnTrackDB
 
                 if (dialog == DialogResult.Yes)
                 {
-                    ExportAllFeedbacksToPdf();
+                    // 1. Senaryo: Toplu Tablo
+                    PdfReporter.ExportGridToPdf(dgvFeedbacks, "GERİ BİLDİRİM YÖNETİM RAPORU", "Geri_Bildirimler_Tum_Rapor.pdf");
                 }
                 else if (dialog == DialogResult.No)
                 {
-                    ExportSingleFeedbackToPdf();
+                    // 2. Senaryo: Seçili Kaydın Görselli Detay Raporu
+                    PdfReporter.ExportSingleRecordToPdf(
+                        dgvFeedbacks,
+                        connectionString,
+                        "GERİ BİLDİRİM",
+                        "FeedbackID",
+                        "Images",
+                        "FeedbackID"
+                    );
                 }
             }
             catch (Exception ex)
             {
                 MessageBox.Show("PDF işlemi sırasında bir hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private void ExportAllFeedbacksToPdf()
-        {
-            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "PDF Dosyası|*.pdf", FileName = "Geri_Bildirimler_Tüm_Rapor.pdf" })
-            {
-                if (sfd.ShowDialog() == DialogResult.OK)
-                {
-                    string fontPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "arial.ttf");
-                    iTextSharp.text.pdf.BaseFont bf = iTextSharp.text.pdf.BaseFont.CreateFont(fontPath, iTextSharp.text.pdf.BaseFont.IDENTITY_H, iTextSharp.text.pdf.BaseFont.EMBEDDED);
-
-                    iTextSharp.text.Font titleFont = new iTextSharp.text.Font(bf, 16, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.BLACK);
-                    iTextSharp.text.Font headerFont = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.WHITE);
-                    iTextSharp.text.Font cellFont = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.BLACK);
-
-                    iTextSharp.text.Document pdfDoc = new iTextSharp.text.Document(iTextSharp.text.PageSize.A4.Rotate(), 15f, 15f, 20f, 20f);
-
-                    using (FileStream stream = new FileStream(sfd.FileName, FileMode.Create))
-                    {
-                        iTextSharp.text.pdf.PdfWriter.GetInstance(pdfDoc, stream);
-                        pdfDoc.Open();
-
-                        iTextSharp.text.Paragraph title = new iTextSharp.text.Paragraph("Tüm Geri Bildirimler Raporu\n\n", titleFont);
-                        title.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
-                        pdfDoc.Add(title);
-
-                        int visibleColumnCount = 0;
-                        foreach (DataGridViewColumn col in dgvFeedbacks.Columns)
-                        {
-                            if (col.Visible) visibleColumnCount++;
-                        }
-
-                        iTextSharp.text.pdf.PdfPTable pdfTable = new iTextSharp.text.pdf.PdfPTable(visibleColumnCount);
-                        pdfTable.WidthPercentage = 100;
-
-                        foreach (DataGridViewColumn col in dgvFeedbacks.Columns)
-                        {
-                            if (col.Visible)
-                            {
-                                iTextSharp.text.pdf.PdfPCell cell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(col.HeaderText, headerFont));
-                                cell.BackgroundColor = new iTextSharp.text.BaseColor(41, 128, 185);
-                                cell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
-                                cell.Padding = 6;
-                                pdfTable.AddCell(cell);
-                            }
-                        }
-
-                        foreach (DataGridViewRow row in dgvFeedbacks.Rows)
-                        {
-                            if (!row.IsNewRow)
-                            {
-                                foreach (DataGridViewColumn col in dgvFeedbacks.Columns)
-                                {
-                                    if (col.Visible)
-                                    {
-                                        string cellValue = row.Cells[col.Index].Value != null ? row.Cells[col.Index].Value.ToString() : "";
-                                        iTextSharp.text.pdf.PdfPCell cell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(cellValue, cellFont));
-                                        cell.Padding = 5;
-                                        cell.VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE;
-                                        pdfTable.AddCell(cell);
-                                    }
-                                }
-                            }
-                        }
-
-                        pdfDoc.Add(pdfTable);
-                        pdfDoc.Close();
-                        stream.Close();
-                    }
-
-                    MessageBox.Show("Tüm geri bildirimler PDF olarak başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-            }
-        }
-
-        private void ExportSingleFeedbackToPdf()
-        {
-            if (dgvFeedbacks.CurrentRow == null || dgvFeedbacks.CurrentRow.IsNewRow)
-            {
-                MessageBox.Show("Lütfen önce tablodan bir geri bildirim seçin!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            DataGridViewRow row = dgvFeedbacks.CurrentRow;
-            int feedbackId = 0;
-            if (dgvFeedbacks.Columns.Contains("FeedbackID") && row.Cells["FeedbackID"].Value != null)
-            {
-                int.TryParse(row.Cells["FeedbackID"].Value.ToString(), out feedbackId);
-            }
-
-            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "PDF Dosyası|*.pdf", FileName = $"Geri_Bildirim_{feedbackId}_Detay.pdf" })
-            {
-                if (sfd.ShowDialog() == DialogResult.OK)
-                {
-                    string fontPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "arial.ttf");
-                    iTextSharp.text.pdf.BaseFont bf = iTextSharp.text.pdf.BaseFont.CreateFont(fontPath, iTextSharp.text.pdf.BaseFont.IDENTITY_H, iTextSharp.text.pdf.BaseFont.EMBEDDED);
-
-                    iTextSharp.text.Font titleFont = new iTextSharp.text.Font(bf, 16, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.BLACK);
-                    iTextSharp.text.Font boldFont = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.BLACK);
-                    iTextSharp.text.Font cellFont = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.BLACK);
-
-                    iTextSharp.text.Document pdfDoc = new iTextSharp.text.Document(iTextSharp.text.PageSize.A4, 25f, 25f, 25f, 25f);
-
-                    using (FileStream stream = new FileStream(sfd.FileName, FileMode.Create))
-                    {
-                        iTextSharp.text.pdf.PdfWriter.GetInstance(pdfDoc, stream);
-                        pdfDoc.Open();
-
-                        iTextSharp.text.Paragraph title = new iTextSharp.text.Paragraph("Geri Bildirim Detay Raporu\n\n", titleFont);
-                        title.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
-                        pdfDoc.Add(title);
-
-                        iTextSharp.text.pdf.PdfPTable pdfTable = new iTextSharp.text.pdf.PdfPTable(2);
-                        pdfTable.WidthPercentage = 100;
-                        pdfTable.SetWidths(new float[] { 30f, 70f });
-
-                        foreach (DataGridViewColumn col in dgvFeedbacks.Columns)
-                        {
-                            if (col.Visible)
-                            {
-                                iTextSharp.text.pdf.PdfPCell cellHeader = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(col.HeaderText, boldFont));
-                                cellHeader.BackgroundColor = new iTextSharp.text.BaseColor(240, 240, 240);
-                                cellHeader.Padding = 6;
-                                pdfTable.AddCell(cellHeader);
-
-                                string val = row.Cells[col.Index].Value?.ToString() ?? "";
-                                iTextSharp.text.pdf.PdfPCell cellVal = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(val, cellFont));
-                                cellVal.Padding = 6;
-                                pdfTable.AddCell(cellVal);
-                            }
-                        }
-
-                        pdfDoc.Add(pdfTable);
-                        pdfDoc.Close();
-                        stream.Close();
-                    }
-
-                    MessageBox.Show("Seçili geri bildirim PDF olarak başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
             }
         }
 
