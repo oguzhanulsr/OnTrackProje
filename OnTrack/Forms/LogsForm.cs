@@ -2,9 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
-using System.IO;
 using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 using OnTrack.Helpers;
 using OnTrack.Models;
@@ -107,17 +105,17 @@ namespace OnTrack.Forms
                         string description = row["Description"]?.ToString() ?? "";
                         string username = row["Username"]?.ToString() ?? "Geçersiz Kullanıcı";
 
-                        // 🎯 ANALİZ METNİ (Kullanıcı adı KESİNLİKLE dahil edilmiyor)
+                        // ANALİZ METNİ (Kullanıcı adı KESİNLİKLE dahil edilmiyor)
                         string logContentToAnalyze = $"{actionType} {description}";
 
                         string level = "Info";
 
-                        // 🔴 1. SİSTEMSEL HATA (Error) - Yazılımsal Çökme / Kod İstisnası
+                        // 1. SİSTEMSEL HATA (Error) - Yazılımsal Çökme / Kod İstisnası
                         if (ContainsAny(logContentToAnalyze, "Exception", "Critical", "Sistem Hatası", "Çöktü", "DbError", "Fatal"))
                         {
                             level = "Error";
                         }
-                        // 🟡 2. KULLANICI UYARISI (Warning) - Yanlış Şifre, Bulunamayan Kullanıcı, Hatalı İşlem vb.
+                        // 2. KULLANICI UYARISI (Warning) - Yanlış Şifre, Bulunamayan Kullanıcı, Hatalı İşlem vb.
                         else if (ContainsAny(logContentToAnalyze, "Uyarı", "Warning", "Hatalı", "Yanlış", "Başarısız", "Failed", "Bulunamadı", "Engellendi", "Yetkisiz"))
                         {
                             level = "Warning";
@@ -311,6 +309,8 @@ namespace OnTrack.Forms
             }
         }
 
+        #region EXPORT (PDF) İŞLEMLERİ
+
         private void btnExportPdf_Click(object sender, EventArgs e)
         {
             if (dgvLogs.Rows.Count == 0)
@@ -330,11 +330,10 @@ namespace OnTrack.Forms
             if (dialogResult == DialogResult.Cancel)
                 return;
 
-            List<DataGridViewRow> rowsToExport = new List<DataGridViewRow>();
-
             if (dialogResult == DialogResult.Yes)
             {
-                rowsToExport = dgvLogs.Rows.Cast<DataGridViewRow>().Where(r => !r.IsNewRow).ToList();
+                string defaultFileName = $"Sistem_Loglari_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+                PdfReporter.ExportGridToPdf(dgvLogs, "SİSTEM HAREKET LOGLARI TOPLU RAPORU", defaultFileName);
             }
             else if (dialogResult == DialogResult.No)
             {
@@ -343,75 +342,19 @@ namespace OnTrack.Forms
                     MessageBox.Show("Lütfen dışa aktarmak istediğiniz log satırını listeden seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-                rowsToExport.Add(dgvLogs.CurrentRow);
-            }
 
-            using (SaveFileDialog sfd = new SaveFileDialog())
-            {
-                sfd.Filter = "PDF Dosyası (*.pdf)|*.pdf";
-                sfd.FileName = $"Sistem_Loglari_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+                string connectionString = DbHelper.GetConnection().ConnectionString;
 
-                if (sfd.ShowDialog() == DialogResult.OK)
-                {
-                    try
-                    {
-                        iTextSharp.text.Document pdfDoc = new iTextSharp.text.Document(iTextSharp.text.PageSize.A4.Rotate(), 10f, 10f, 10f, 10f);
-
-                        using (FileStream stream = new FileStream(sfd.FileName, FileMode.Create))
-                        {
-                            iTextSharp.text.pdf.PdfWriter.GetInstance(pdfDoc, stream);
-                            pdfDoc.Open();
-
-                            string fontPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "arial.ttf");
-                            iTextSharp.text.pdf.BaseFont bf = iTextSharp.text.pdf.BaseFont.CreateFont(fontPath, iTextSharp.text.pdf.BaseFont.IDENTITY_H, iTextSharp.text.pdf.BaseFont.EMBEDDED);
-                            iTextSharp.text.Font titleFont = new iTextSharp.text.Font(bf, 14, iTextSharp.text.Font.BOLD);
-                            iTextSharp.text.Font headerFont = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.WHITE);
-                            iTextSharp.text.Font cellFont = new iTextSharp.text.Font(bf, 8, iTextSharp.text.Font.NORMAL);
-
-                            string titleText = (dialogResult == DialogResult.Yes)
-                                ? "ONTRACK - SİSTEM HAREKET LOGLARI TOPLU RAPORU\n\n"
-                                : "ONTRACK - SİSTEM HAREKET LOGU DETAY RAPORU\n\n";
-
-                            iTextSharp.text.Paragraph title = new iTextSharp.text.Paragraph(titleText, titleFont);
-                            title.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
-                            pdfDoc.Add(title);
-
-                            iTextSharp.text.pdf.PdfPTable pdfTable = new iTextSharp.text.pdf.PdfPTable(dgvLogs.Columns.Count);
-                            pdfTable.WidthPercentage = 100;
-
-                            foreach (DataGridViewColumn column in dgvLogs.Columns)
-                            {
-                                iTextSharp.text.pdf.PdfPCell cell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(column.HeaderText, headerFont));
-                                cell.BackgroundColor = new iTextSharp.text.BaseColor(30, 41, 59);
-                                cell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
-                                cell.Padding = 5;
-                                pdfTable.AddCell(cell);
-                            }
-
-                            foreach (DataGridViewRow row in rowsToExport)
-                            {
-                                foreach (DataGridViewCell cell in row.Cells)
-                                {
-                                    string cellText = cell.Value != null ? cell.Value.ToString() : "";
-                                    iTextSharp.text.pdf.PdfPCell pdfCell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(cellText, cellFont));
-                                    pdfCell.Padding = 4;
-                                    pdfTable.AddCell(pdfCell);
-                                }
-                            }
-
-                            pdfDoc.Add(pdfTable);
-                            pdfDoc.Close();
-                            stream.Close();
-                        }
-
-                        MessageBox.Show("Loglar başarıyla PDF dosyasına aktarıldı!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show($"PDF aktarımı sırasında bir hata oluştu: {ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                }
+                // LogId DataGridView içinde görünmüyorsa veya fark edildiyse sistem otomatik haritalar.
+                PdfReporter.ExportSingleRecordToPdf(
+                    dgvLogs,
+                    connectionString,
+                    "LOG",
+                    "Id"
+                );
             }
         }
+
+        #endregion
     }
 }

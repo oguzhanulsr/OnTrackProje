@@ -117,4 +117,35 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="guna2CirclePictureBox1.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
+        DAAACwwBP0AiyAAABDhJREFUaEPtWkmIJFUUbFHBHRdUcEEQPLjhRbzoOLigrT3TlRGfHBcG5yLtRRAV
+        RE8qnrwo4nJyQ3AbRgRBPYi7IoqiF1eUcVxHRXFmrJ56P9WUl3YPVZGpVVmVVdWHDojDkD9eRFbm//3/
+        y5mZWcUqVg7y2dlDDEiNvMeAVyP5jZE7I5kbsCuS3xvwhpH3GXB53modqjWmihjCmkhuNmC3hx6UBlgE
+        ns2A87XmRGEhnGrASxpwGPoTNOAM9Rg7DLjKyLYGGoVGdiJ5XT4zs5f6NY48TfePwFMaolECW/J16w5Q
+        78aQb9q0X1OvUj8a+bL/aJphZPjjjsDjajhWAk80/ppFcqFkNAEacLVmGRo5cJQBO9RkEnTfPE2P1ExD
+        wci71aCbOn4YaM2emyHv0vG1kafpQf2ehmqGgdaUG9mZz88frJpasBCu0MLToIWwQbPVQgQe0aJTIfCQ
+        ZquFSH5YKjodvq/ZasHI3yqK9lA1w0BrKg34VTW1YGSmRZWqGQZaU+k5VFMLTW8Mh6WvXJqtFiK5VYtO
+        hcBXmq0WjHyhVHQaBJ7zPDFJzonkrfn69Udr1v9FJG8uFRWqph9UPyBvdK0Bt/m//TRqwO0D75A7SXJy
+        RdEeqqYfVN+PBvy1mzzRtUa+I9c/N+A09aiEkW9q8UnSyBc9h9+MkX+XrgO7shAu0twlZOTFKp4Ui+Ah
+        nOk5vDuj17vG+ep6tmYvwSebiidBI+93/zZwnAGLer2HwHd5mh6u2XvQTtNjjdxeEo+XH+UbNx7o/t42
+        qrheJvCgZi/B+1d9f5XmuNWfgmZwVIzdQwPiInmCakrIkuQSA/7QAo0S+Hix1TpevZdRGl/mLaqpRCRv
+        qBA3Q+AxP8y5T0ZeuNxyrUNv9mnmEpb6Wl+oeFQa+a6vjss+RQPQW6oVYwfgt72pBXma7h3JZyqEQ9GA
+        P30LlJHn7fGYmzsskk/q2Dr0V783eRf8cUfgaRX9Bz/wX9jIn5Z3zwb8HoFtRr5mwL1GXpknyRHqMwgq
+        /JRfqqZARl4agc8qBD004PUMmFN901BfpXdDVeOizTpQRD8b8EBMkrO6db7++/Lp30z8lfTeWCdNT4nk
+        uZG8tuhaAtu0XkO8qTtLgQg8WoQl20uTzz/WvOW9Jt/f5GvX7qMahzfVxr5MV9DnXXt+/hjNMxIMuEON
+        JsCHNcfI8Kfl86bCbCw04Edf9TRHI/C54a0cNW2aftDKQrhA/RvF0tK9Rc2bYnETwKz6jg2dJGEEvtYg
+        o7BYUEJYo15jRzFvQthgwCuD9MwGInCN+kwUPjGNvMyAOw14vjh/k9v9qOAfRn3yRvKTYleg4bvop0j/
+        9LHivtsrOuRJRr6nN6A08hffwvc9JU4T/kpG4Hojf9AbKBH4VPUrDvnCwr7F4e7f/ybytp/Tl3YdO/xA
+        5n8QrdU6XXWrWEXD+Af6U6Ix+xxbzAAAAABJRU5ErkJggg==
+</value>
+  </data>
+  <metadata name="openFileDialog1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>17, 17</value>
+  </metadata>
+  <metadata name="$this.TrayHeight" type="System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>77</value>
+  </metadata>
 </root>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -17,10 +18,19 @@ namespace OnTrack
         private static extern bool ShowScrollBar(IntPtr hWnd, int wBar, bool bShow);
         private const int SB_VERT = 1; // Dikey kaydırma çubuğu
 
-        // Çoklu Görsel Yönetimi Değişkenleri
-        private List<string> selectedImagePaths = new List<string>(); // Sol formda yüklenmeyi bekleyen/mevcut aktif görseller
-        private List<Image> currentNoteImages = new List<Image>(); // Detay kartında gösterilen veritabanından çekilmiş görseller
+        // Çoklu Görsel ve Dosya Yönetimi Değişkenleri
+        private List<string> selectedImagePaths = new List<string>(); // Sol formda yüklenmeyi bekleyen aktif dosya yolları
+        private List<Image> currentLoadedImages = new List<Image>(); // Detay kartında DB'den çekilen byte[] resimleri
         private int selectedNoteID = 0; // DataGrid'den seçilen notun ID'si
+
+        // Seçilen Ek Dosya Değişkenleri (FileData - Dokümanlar için)
+        private byte[] selectedNoteFileData = null;
+        private string selectedNoteFileName = "";
+        private string selectedNoteFileExtension = "";
+        private string selectedFilePath = null;
+        private byte[] selectedFileBytes = null;
+        private string selectedFileName = null;
+        private string selectedFileExtension = null;
 
         public NotesForm()
         {
@@ -30,7 +40,7 @@ namespace OnTrack
 
         private void NotesForm_Load(object sender, EventArgs e)
         {
-            // Event bağlantılarını bağla
+            // Event bağlantılarını güvenli şekilde tekil olarak bağla (Çift Tetiklenmeyi Önler)
             if (dgvNotes != null)
             {
                 dgvNotes.CellClick -= dgvNotes_CellClick;
@@ -43,14 +53,18 @@ namespace OnTrack
                 txtSearch.TextChanged += txtSearch_TextChanged;
             }
 
-            if (btnFilter != null) btnFilter.Click += btnFilter_Click;
-            if (btnClearFilter != null) btnClearFilter.Click += btnClearFilter_Click;
+            if (btnFilter != null) { btnFilter.Click -= btnFilter_Click; btnFilter.Click += btnFilter_Click; }
+            if (btnClearFilter != null) { btnClearFilter.Click -= btnClearFilter_Click; btnClearFilter.Click += btnClearFilter_Click; }
 
-            if (btnSave != null) btnSave.Click += btnSave_Click;
-            if (btnUpdate != null) btnUpdate.Click += btnUpdate_Click;
-            if (btnDelete != null) btnDelete.Click += btnDelete_Click;
-            if (btnClear != null) btnClear.Click += btnClear_Click;
-            if (btnSelectImage != null) btnSelectImage.Click += btnSelectImage_Click;
+            if (btnSave != null) { btnSave.Click -= btnSave_Click; btnSave.Click += btnSave_Click; }
+            if (btnUpdate != null) { btnUpdate.Click -= btnUpdate_Click; btnUpdate.Click += btnUpdate_Click; }
+            if (btnDelete != null) { btnDelete.Click -= btnDelete_Click; btnDelete.Click += btnDelete_Click; }
+            if (btnClear != null) { btnClear.Click -= btnClear_Click; btnClear.Click += btnClear_Click; }
+            if (btnSelectImage != null) { btnSelectImage.Click -= btnSelectImage_Click; btnSelectImage.Click += btnSelectImage_Click; }
+
+            // Dosya İşlemleri Buton Bağlantıları
+            if (btnDownloadFile != null) { btnDownloadFile.Click -= btnDownloadFile_Click; btnDownloadFile.Click += btnDownloadFile_Click; }
+            if (btnRemoveFileChip != null) { btnRemoveFileChip.Click -= btnRemoveFileChip_Click; btnRemoveFileChip.Click += btnRemoveFileChip_Click; }
 
             if (pbDetailMainPreview != null)
             {
@@ -76,7 +90,43 @@ namespace OnTrack
             UpdateSaveButtonState();
         }
 
-        /// Sol paneldeki dikey gri kaydırma çubuğunu gizler (Tekerlekle kaydırma aktif kalır).
+        private void FileDropZone_Click(object sender, EventArgs e)
+        {
+            using (OpenFileDialog ofd = new OpenFileDialog())
+            {
+                ofd.Filter = "Tüm Dosyalar (*.*)|*.*|PDF Dosyaları (*.pdf)|*.pdf|Sıkıştırılmış Dosyalar (*.zip;*.rar)|*.zip;*.rar|Metin Dosyaları (*.txt)|*.txt";
+                ofd.Title = "Ek Dosya Seçin";
+
+                if (ofd.ShowDialog() == DialogResult.OK)
+                {
+                    ProcessSelectedFile(ofd.FileName);
+                }
+            }
+        }
+
+        private void ProcessSelectedFile(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath)) return;
+
+            try
+            {
+                selectedFilePath = filePath;
+                selectedFileName = Path.GetFileName(selectedFilePath);
+                selectedFileExtension = Path.GetExtension(selectedFilePath);
+                selectedFileBytes = File.ReadAllBytes(selectedFilePath);
+
+                if (lblChipFileName != null)
+                {
+                    lblChipFileName.Text = selectedFileName;
+                    lblChipFileName.ForeColor = Color.FromArgb(40, 167, 69);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Dosya okunurken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private void HideLeftScrollbar()
         {
             if (flpMiniPreviews != null && flpMiniPreviews.IsHandleCreated)
@@ -85,25 +135,12 @@ namespace OnTrack
             }
         }
 
-        /// Sol formun durumunu kontrol ederek Kaydet butonunu aktif/pasif yapar
         private void UpdateSaveButtonState()
         {
             if (btnSave == null) return;
 
-            // Eğer DataGrid'den bir not seçildiyse VEYA sol form alanlarından birisi doluysa Kaydet butonunu pasif yap
             bool hasSelectedNote = selectedNoteID > 0;
-            bool isFormFilled = (txtTitle != null && !string.IsNullOrWhiteSpace(txtTitle.Text)) ||
-                                (txtContent != null && !string.IsNullOrWhiteSpace(txtContent.Text)) ||
-                                (selectedImagePaths != null && selectedImagePaths.Count > 0);
-
-            if (hasSelectedNote || isFormFilled)
-            {
-                btnSave.Enabled = false;
-            }
-            else
-            {
-                btnSave.Enabled = true;
-            }
+            btnSave.Enabled = !hasSelectedNote;
         }
 
         #region KARE POP-UP RESİM BÜYÜTME VE ZOOM METODLARI
@@ -254,9 +291,64 @@ namespace OnTrack
 
         #endregion
 
-        #region YARDIMCI METODLAR VE VERİTABANI GÖRSEL YÖNETİMİ
+        #region YARDIMCI METODLAR VE DETAY KARTI HİZALAMA
 
-        /// Sol taraftaki önizleme alanına (flpMiniPreviews) sağ üst köşesinde ÇARPI (✕) butonu olan resim ekler.       
+        private bool IsImageFile(string filePath)
+        {
+            string ext = Path.GetExtension(filePath)?.ToLower();
+            return ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".bmp" || ext == ".gif";
+        }
+
+        private byte[] ImageToByteArray(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath)) return null;
+            return File.ReadAllBytes(filePath);
+        }
+
+        // Profesyonel Çarpı Butonu Oluşturucu
+        private Button CreateProfessionalRemoveButton()
+        {
+            Button btn = new Button
+            {
+                Size = new Size(22, 22),
+                Location = new Point(40, 2),
+                BackColor = Color.FromArgb(230, 57, 70), // Modern Crimson Kırmızı
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand,
+                Visible = false // Varsayılan olarak gizli
+            };
+            btn.FlatAppearance.BorderSize = 0;
+
+            // Düzgün bir daire formu kazandırma
+            GraphicsPath gp = new GraphicsPath();
+            gp.AddEllipse(0, 0, btn.Width, btn.Height);
+            btn.Region = new Region(gp);
+
+            // Antialiasing ile pürüzsüz vektörel 'X' çizimi
+            btn.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                e.Graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+
+                using (Pen pen = new Pen(Color.White, 2.0f))
+                {
+                    pen.StartCap = LineCap.Round;
+                    pen.EndCap = LineCap.Round;
+
+                    int padding = 6;
+                    e.Graphics.DrawLine(pen, padding, padding, btn.Width - padding, btn.Height - padding);
+                    e.Graphics.DrawLine(pen, btn.Width - padding, padding, padding, btn.Height - padding);
+                }
+            };
+
+            // Fare üzerine geldiğinde renk değişimi (Hover efekti)
+            btn.MouseEnter += (s, e) => btn.BackColor = Color.FromArgb(200, 35, 51);
+            btn.MouseLeave += (s, e) => btn.BackColor = Color.FromArgb(230, 57, 70);
+
+            return btn;
+        }
+
+        // 1. Yeni Dosya Eklendiğinde Sol Panele Kart Ekler
         private void AddImageToSolPreview(string filePath)
         {
             if (!File.Exists(filePath)) return;
@@ -278,54 +370,67 @@ namespace OnTrack
                 Cursor = Cursors.Hand
             };
 
-            try
+            bool isImg = IsImageFile(filePath);
+
+            if (isImg)
             {
-                using (MemoryStream ms = new MemoryStream(File.ReadAllBytes(filePath)))
+                try
                 {
-                    pbMini.Image = Image.FromStream(ms);
+                    using (MemoryStream ms = new MemoryStream(File.ReadAllBytes(filePath)))
+                    {
+                        pbMini.Image = Image.FromStream(ms);
+                    }
                 }
+                catch { return; }
             }
-            catch { return; }
-
-            Button btnRemove = new Button
+            else
             {
-                Text = "✕",
-                Size = new Size(18, 18),
-                Location = new Point(44, 2),
-                BackColor = Color.FromArgb(220, 53, 69),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand,
-                Visible = false,
-                Font = new Font("Segoe UI", 7, FontStyle.Bold)
-            };
-            btnRemove.FlatAppearance.BorderSize = 0;
+                Bitmap fileIcon = new Bitmap(64, 64);
+                using (Graphics g = Graphics.FromImage(fileIcon))
+                {
+                    g.Clear(Color.FromArgb(50, 50, 65));
+                    string extText = Path.GetExtension(filePath).Replace(".", "").ToUpper();
+                    using (Font f = new Font("Segoe UI", 9, FontStyle.Bold))
+                    using (Brush b = new SolidBrush(Color.White))
+                    {
+                        g.DrawString(extText, f, b, new PointF(8, 22));
+                    }
+                }
+                pbMini.Image = fileIcon;
+            }
 
-            System.Drawing.Drawing2D.GraphicsPath gp = new System.Drawing.Drawing2D.GraphicsPath();
-            gp.AddEllipse(0, 0, btnRemove.Width, btnRemove.Height);
-            btnRemove.Region = new Region(gp);
+            Button btnRemove = CreateProfessionalRemoveButton();
 
-            void ShowRemoveButton(object s, EventArgs e) => btnRemove.Visible = true;
-            void HideRemoveButton(object s, EventArgs e)
+            // HOVER (GÖRÜNÜRLÜK) EVENT'LERİ
+            void ShowRemove() { btnRemove.Visible = true; }
+            void HideRemove()
             {
-                Point p = itemPanel.PointToClient(Cursor.Position);
-                if (!itemPanel.ClientRectangle.Contains(p))
+                Point pt = itemPanel.PointToClient(Cursor.Position);
+                if (!itemPanel.ClientRectangle.Contains(pt))
                 {
                     btnRemove.Visible = false;
                 }
             }
 
-            itemPanel.MouseEnter += ShowRemoveButton;
-            pbMini.MouseEnter += ShowRemoveButton;
-            btnRemove.MouseEnter += ShowRemoveButton;
+            itemPanel.MouseEnter += (s, e) => ShowRemove();
+            itemPanel.MouseLeave += (s, e) => HideRemove();
 
-            itemPanel.MouseLeave += HideRemoveButton;
-            pbMini.MouseLeave += HideRemoveButton;
-            btnRemove.MouseLeave += HideRemoveButton;
+            pbMini.MouseEnter += (s, e) => ShowRemove();
+            pbMini.MouseLeave += (s, e) => HideRemove();
+
+            btnRemove.MouseEnter += (s, e) => ShowRemove();
+            btnRemove.MouseLeave += (s, e) => HideRemove();
 
             pbMini.Click += (s, e) =>
             {
-                if (pbMini.Image != null) ShowMaximizedImage(pbMini.Image);
+                if (isImg && pbMini.Image != null)
+                {
+                    ShowMaximizedImage(pbMini.Image);
+                }
+                else
+                {
+                    try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(filePath) { UseShellExecute = true }); } catch { }
+                }
             };
 
             btnRemove.Click += (s, e) =>
@@ -346,7 +451,7 @@ namespace OnTrack
                 }
 
                 if (lblImagePath != null)
-                    lblImagePath.Text = $"Seçilen Görsel: {selectedImagePaths.Count} Adet";
+                    lblImagePath.Text = $"Seçilen Dosya: {flpMiniPreviews.Controls.Count} Adet";
 
                 UpdateSaveButtonState();
             };
@@ -360,6 +465,9 @@ namespace OnTrack
                 flpMiniPreviews.Controls.Add(itemPanel);
                 HideLeftScrollbar();
             }
+
+            if (lblImagePath != null)
+                lblImagePath.Text = $"Seçilen Dosya: {flpMiniPreviews.Controls.Count} Adet";
         }
 
         private void ClearDetailCard()
@@ -373,81 +481,17 @@ namespace OnTrack
                 oldImg.Dispose();
             }
 
-            foreach (var img in currentNoteImages)
+            foreach (var img in currentLoadedImages)
             {
                 img?.Dispose();
             }
-            currentNoteImages.Clear();
-            RenderGalleryImages();
-        }
+            currentLoadedImages.Clear();
 
-        // Veritabanından (Images Tablosu) NoteID'ye göre resimleri binary (byte[]) olarak çeker
-        private void LoadNoteImagesFromDb(int noteId)
-        {
-            ClearSolFormPreviews();
-
-            foreach (var img in currentNoteImages)
-            {
-                img?.Dispose();
-            }
-            currentNoteImages.Clear();
-
-            try
-            {
-                using (SqlConnection conn = DbHelper.GetConnection())
-                {
-                    if (conn.State == ConnectionState.Closed) conn.Open();
-
-                    string query = "SELECT ImageData FROM Images WHERE NoteID = @noteID";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@noteID", noteId);
-
-                    using (SqlDataReader dr = cmd.ExecuteReader())
-                    {
-                        while (dr.Read())
-                        {
-                            if (dr["ImageData"] != DBNull.Value)
-                            {
-                                byte[] imgBytes = (byte[])dr["ImageData"];
-                                using (MemoryStream ms = new MemoryStream(imgBytes))
-                                {
-                                    Image img = Image.FromStream(ms);
-                                    currentNoteImages.Add(new Bitmap(img));
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteLog(UserSession.CurrentUserID, "Hata", "Not resimleri çekilemedi: " + ex.Message);
-            }
+            selectedNoteFileData = null;
+            selectedNoteFileName = "";
+            selectedNoteFileExtension = "";
 
             RenderGalleryImages();
-        }
-
-        // Dosya yolundan seçilen resimleri veritabanına Images tablosuna kaydeder
-        private void SaveNoteImagesToDatabase(int noteId, List<string> imagePaths, SqlConnection conn, SqlTransaction trans = null)
-        {
-            foreach (string path in imagePaths)
-            {
-                if (File.Exists(path))
-                {
-                    byte[] imageBytes = File.ReadAllBytes(path);
-
-                    string imgQuery = @"INSERT INTO Images (NoteID, ImagePath, ImageData, UploadedAt) 
-                                        VALUES (@noteID, @imagePath, @imageData, GETDATE())";
-
-                    using (SqlCommand cmd = new SqlCommand(imgQuery, conn, trans))
-                    {
-                        cmd.Parameters.AddWithValue("@noteID", noteId);
-                        cmd.Parameters.AddWithValue("@imagePath", path);
-                        cmd.Parameters.AddWithValue("@imageData", imageBytes);
-                        cmd.ExecuteNonQuery();
-                    }
-                }
-            }
         }
 
         private void RenderGalleryImages()
@@ -478,14 +522,13 @@ namespace OnTrack
                 pnlGallery.Controls.Clear();
             }
 
-            if (currentNoteImages == null || currentNoteImages.Count == 0) return;
+            if (currentLoadedImages.Count == 0) return;
 
-            if (pbDetailMainPreview != null)
-            {
-                pbDetailMainPreview.Image = new Bitmap(currentNoteImages[0]);
-            }
+            // İlk görseli ana önizleme paneline yükle
+            pbDetailMainPreview.Image = new Bitmap(currentLoadedImages[0]);
 
-            foreach (Image img in currentNoteImages)
+            // Galeride thumbnail olarak görselleri diz
+            foreach (Image img in currentLoadedImages)
             {
                 PictureBox pb = new PictureBox
                 {
@@ -499,7 +542,7 @@ namespace OnTrack
 
                 pb.Click += (s, e) =>
                 {
-                    if (pb.Image != null)
+                    if (s is PictureBox clickedPb && clickedPb.Image != null)
                     {
                         if (pbDetailMainPreview != null && pbDetailMainPreview.Image != null)
                         {
@@ -507,17 +550,15 @@ namespace OnTrack
                             pbDetailMainPreview.Image = null;
                             oldImg.Dispose();
                         }
-
-                        if (pbDetailMainPreview != null)
-                            pbDetailMainPreview.Image = new Bitmap(pb.Image);
+                        pbDetailMainPreview.Image = new Bitmap(clickedPb.Image);
                     }
                 };
 
                 pb.DoubleClick += (s, e) =>
                 {
-                    if (pb.Image != null)
+                    if (s is PictureBox clickedPb && clickedPb.Image != null)
                     {
-                        ShowMaximizedImage(pb.Image);
+                        ShowMaximizedImage(clickedPb.Image);
                     }
                 };
 
@@ -529,8 +570,23 @@ namespace OnTrack
         private void ClearSolFormPreviews()
         {
             selectedImagePaths.Clear();
+            selectedNoteFileData = null;
+            selectedNoteFileName = "";
+            selectedNoteFileExtension = "";
+
+            selectedFilePath = null;
+            selectedFileBytes = null;
+            selectedFileName = null;
+            selectedFileExtension = null;
+
+            if (lblChipFileName != null)
+            {
+                lblChipFileName.Text = "Seçilen Dosya Yok";
+                lblChipFileName.ForeColor = Color.Gray;
+            }
+
             if (lblImagePath != null)
-                lblImagePath.Text = "Seçilen Görsel: 0 Adet";
+                lblImagePath.Text = "Seçilen Dosya: 0 Adet";
 
             if (flpMiniPreviews != null)
             {
@@ -543,6 +599,133 @@ namespace OnTrack
             }
         }
 
+        private void LoadNoteImagesFromDatabase(int noteID)
+        {
+            currentLoadedImages.Clear();
+
+            try
+            {
+                using (SqlConnection conn = DbHelper.GetConnection())
+                {
+                    if (conn.State == ConnectionState.Closed) conn.Open();
+
+                    string query = "SELECT ImageData FROM Images WHERE NoteID = @noteID";
+                    SqlCommand cmd = new SqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@noteID", noteID);
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            if (reader["ImageData"] != DBNull.Value)
+                            {
+                                byte[] imgData = (byte[])reader["ImageData"];
+                                using (MemoryStream ms = new MemoryStream(imgData))
+                                {
+                                    Image img = Image.FromStream(ms);
+                                    currentLoadedImages.Add(img);
+
+                                    // Yüklenen resimleri sol taraftaki sarı ile çevrelenmiş alana aktar
+                                    AddLoadedImageToSolPreview(img);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Resimler çekilirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void AddLoadedImageToSolPreview(Image imgObj)
+        {
+            if (imgObj == null) return;
+
+            Panel itemPanel = new Panel
+            {
+                Size = new Size(64, 64),
+                Margin = new Padding(3),
+                BackColor = Color.FromArgb(40, 40, 40)
+            };
+
+            PictureBox pbMini = new PictureBox
+            {
+                Size = new Size(64, 64),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                BorderStyle = BorderStyle.None,
+                Dock = DockStyle.Fill,
+                Cursor = Cursors.Hand,
+                Image = new Bitmap(imgObj)
+            };
+
+            Button btnRemove = CreateProfessionalRemoveButton();
+
+            // HOVER (GÖRÜNÜRLÜK) EVENT'LERİ
+            void ShowRemove() { btnRemove.Visible = true; }
+            void HideRemove()
+            {
+                Point pt = itemPanel.PointToClient(Cursor.Position);
+                if (!itemPanel.ClientRectangle.Contains(pt))
+                {
+                    btnRemove.Visible = false;
+                }
+            }
+
+            itemPanel.MouseEnter += (s, e) => ShowRemove();
+            itemPanel.MouseLeave += (s, e) => HideRemove();
+
+            pbMini.MouseEnter += (s, e) => ShowRemove();
+            pbMini.MouseLeave += (s, e) => HideRemove();
+
+            btnRemove.MouseEnter += (s, e) => ShowRemove();
+            btnRemove.MouseLeave += (s, e) => HideRemove();
+
+            pbMini.Click += (s, e) =>
+            {
+                if (pbMini.Image != null)
+                {
+                    ShowMaximizedImage(pbMini.Image);
+                }
+            };
+
+            btnRemove.Click += (s, e) =>
+            {
+                currentLoadedImages.Remove(imgObj);
+
+                if (pbMini.Image != null)
+                {
+                    Image temp = pbMini.Image;
+                    pbMini.Image = null;
+                    temp.Dispose();
+                }
+
+                if (flpMiniPreviews != null)
+                {
+                    flpMiniPreviews.Controls.Remove(itemPanel);
+                    itemPanel.Dispose();
+                }
+
+                if (lblImagePath != null)
+                    lblImagePath.Text = $"Seçilen Dosya: {flpMiniPreviews.Controls.Count} Adet";
+
+                RenderGalleryImages();
+            };
+
+            itemPanel.Controls.Add(btnRemove);
+            itemPanel.Controls.Add(pbMini);
+            btnRemove.BringToFront();
+
+            if (flpMiniPreviews != null)
+            {
+                flpMiniPreviews.Controls.Add(itemPanel);
+                HideLeftScrollbar();
+            }
+
+            if (lblImagePath != null)
+                lblImagePath.Text = $"Seçilen Dosya: {flpMiniPreviews.Controls.Count} Adet";
+        }
         #endregion
 
         #region KULLANICI, DURUM VE NOT YÜKLEME
@@ -600,7 +783,6 @@ namespace OnTrack
 
         private void LoadFilterComboBoxes()
         {
-            // Durum Filtre ComboBox Yükleme
             if (cmbFilterStatus != null)
             {
                 cmbFilterStatus.Items.Clear();
@@ -612,7 +794,6 @@ namespace OnTrack
                 cmbFilterStatus.SelectedIndex = 0;
             }
 
-            // Kullanıcı Filtre ComboBox Yükleme
             try
             {
                 using (SqlConnection conn = DbHelper.GetConnection())
@@ -639,10 +820,7 @@ namespace OnTrack
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                Logger.WriteLog(UserSession.CurrentUserID, "Hata", "Filtre kullanıcıları yüklenemedi: " + ex.Message);
-            }
+            catch { }
         }
 
         private void LoadNotes()
@@ -662,9 +840,12 @@ namespace OnTrack
                                 N.Title AS [Başlık], 
                                 N.Content AS [İçerik], 
                                 ISNULL(N.Status, 'Beklemede') AS [Durum],
-                                ISNULL(U1.FullName, 'Sistem') AS [Ekleyen], 
+                                ISNULL(U1.FullName, 'Sistem') AS [Gönderen], 
                                 ISNULL(U2.FullName, 'Kişisel Not') AS [Alıcı], 
                                 N.CreatedDate AS [Tarih],
+                                N.FileName,
+                                N.FileData,
+                                N.FileExtension,
                                 N.ReceiverUserID
                              FROM Notes N
                              LEFT JOIN Users U1 ON N.SenderUserID = U1.UserID
@@ -711,6 +892,9 @@ namespace OnTrack
                         dgvNotes.DataSource = dt;
 
                         if (dgvNotes.Columns["NoteID"] != null) dgvNotes.Columns["NoteID"].Visible = false;
+                        if (dgvNotes.Columns["FileName"] != null) dgvNotes.Columns["FileName"].Visible = false;
+                        if (dgvNotes.Columns["FileData"] != null) dgvNotes.Columns["FileData"].Visible = false;
+                        if (dgvNotes.Columns["FileExtension"] != null) dgvNotes.Columns["FileExtension"].Visible = false;
                         if (dgvNotes.Columns["ReceiverUserID"] != null) dgvNotes.Columns["ReceiverUserID"].Visible = false;
 
                         dgvNotes.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -767,6 +951,19 @@ namespace OnTrack
                 string receiverVal = GetValue("Alıcı");
                 string dateVal = GetValue("Tarih");
 
+                // Önce sol ve detay alanlarını temizliyoruz
+                ClearSolFormPreviews();
+                ClearDetailCard();
+
+                // Veritabanından gelen Ek Dosya Bilgilerini Çek
+                selectedNoteFileName = GetValue("FileName");
+                selectedNoteFileExtension = GetValue("FileExtension");
+
+                if (row.DataGridView.Columns.Contains("FileData") && row.Cells["FileData"].Value != DBNull.Value && row.Cells["FileData"].Value != null)
+                {
+                    selectedNoteFileData = (byte[])row.Cells["FileData"].Value;
+                }
+
                 if (txtTitle != null) txtTitle.Text = titleVal;
                 if (txtContent != null) txtContent.Text = contentVal;
 
@@ -782,22 +979,37 @@ namespace OnTrack
                         cmbReceiverUser.SelectedIndex = 0;
                 }
 
+                // Sol taraftaki "Seçilen Dosya Yok" etiketini güncelleme kontrolü
+                if (lblChipFileName != null)
+                {
+                    if (!string.IsNullOrEmpty(selectedNoteFileName))
+                    {
+                        lblChipFileName.Text = selectedNoteFileName;
+                        lblChipFileName.ForeColor = Color.FromArgb(40, 167, 69);
+                    }
+                    else
+                    {
+                        lblChipFileName.Text = "Seçilen Dosya Yok";
+                        lblChipFileName.ForeColor = Color.Gray;
+                    }
+                }
+
+                string fileInfoText = !string.IsNullOrEmpty(selectedNoteFileName) ? $"\r\n📎 Ekli Dosya: {selectedNoteFileName}" : "";
+
                 if (txtDetailDescription != null)
                 {
                     txtDetailDescription.Text = $"📌 Başlık: {titleVal}\r\n" +
                                                 $"🔄 Durum: {statusVal}\r\n" +
                                                 $"👤 Ekleyen: {senderVal}\r\n" +
                                                 $"📥 Alıcı: {receiverVal}\r\n" +
-                                                $"📅 Tarih: {dateVal}\r\n\r\n" +
+                                                $"📅 Tarih: {dateVal}" + fileInfoText + "\r\n\r\n" +
                                                 $"📝 Açıklama:\r\n{contentVal}";
                 }
 
-                // Veritabanından (Images tablosu) resimleri yükle
-                if (selectedNoteID > 0)
-                {
-                    LoadNoteImagesFromDb(selectedNoteID);
-                }
+                // Images Tablosundan Byte[] Fotoğrafları Yükle (Sol Panel ve Sağ Alt Panel İçin)
+                LoadNoteImagesFromDatabase(selectedNoteID);
 
+                RenderGalleryImages();
                 UpdateSaveButtonState();
             }
         }
@@ -819,8 +1031,9 @@ namespace OnTrack
                 {
                     if (conn.State == ConnectionState.Closed) conn.Open();
 
-                    string query = @"INSERT INTO Notes (Title, Content, Status, SenderUserID, ReceiverUserID, CreatedDate) 
-                                     VALUES (@title, @content, @status, @senderID, @receiverID, GETDATE());
+                    // 1. NOTU KAYDET VE YENİ OLUŞAN ID'Yİ AL
+                    string query = @"INSERT INTO Notes (Title, Content, Status, SenderUserID, ReceiverUserID, FileName, FileData, FileExtension, CreatedDate) 
+                                     VALUES (@title, @content, @status, @senderID, @receiverID, @fileName, @fileData, @fileExtension, GETDATE());
                                      SELECT SCOPE_IDENTITY();";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
@@ -836,15 +1049,44 @@ namespace OnTrack
                     else
                         cmd.Parameters.AddWithValue("@receiverID", cmbReceiverUser.SelectedValue);
 
-                    int newNoteID = Convert.ToInt32(cmd.ExecuteScalar());
-
-                    if (selectedImagePaths.Count > 0 && newNoteID > 0)
+                    if (selectedFileBytes != null && selectedFileBytes.Length > 0)
                     {
-                        SaveNoteImagesToDatabase(newNoteID, selectedImagePaths, conn);
+                        cmd.Parameters.AddWithValue("@fileName", selectedFileName ?? (object)DBNull.Value);
+                        cmd.Parameters.Add("@fileData", SqlDbType.VarBinary, -1).Value = selectedFileBytes;
+                        cmd.Parameters.AddWithValue("@fileExtension", selectedFileExtension ?? (object)DBNull.Value);
+                    }
+                    else
+                    {
+                        cmd.Parameters.AddWithValue("@fileName", DBNull.Value);
+                        cmd.Parameters.Add("@fileData", SqlDbType.VarBinary, -1).Value = DBNull.Value;
+                        cmd.Parameters.AddWithValue("@fileExtension", DBNull.Value);
+                    }
+
+                    int insertedNoteID = Convert.ToInt32(cmd.ExecuteScalar());
+
+                    // 2. FOTOĞRAFLARI IMAGES TABLOSUNA BYTE ARRAY OLARAK KAYDET
+                    string imageQuery = @"INSERT INTO Images (FeedbackID, NoteID, ImagePath, UploadedAt, ImageData) 
+                                          VALUES (NULL, @NoteID, @ImagePath, GETDATE(), @ImageData)";
+
+                    foreach (string imgPath in selectedImagePaths)
+                    {
+                        if (IsImageFile(imgPath))
+                        {
+                            byte[] imgBytes = ImageToByteArray(imgPath);
+                            if (imgBytes != null)
+                            {
+                                using (SqlCommand imgCmd = new SqlCommand(imageQuery, conn))
+                                {
+                                    imgCmd.Parameters.AddWithValue("@NoteID", insertedNoteID);
+                                    imgCmd.Parameters.AddWithValue("@ImagePath", Path.GetFileName(imgPath));
+                                    imgCmd.Parameters.Add("@ImageData", SqlDbType.VarBinary, -1).Value = imgBytes;
+                                    imgCmd.ExecuteNonQuery();
+                                }
+                            }
+                        }
                     }
 
                     Logger.WriteLog(UserSession.CurrentUserID, "Not Ekleme", $"'{txtTitle.Text.Trim()}' başlıklı yeni bir not eklendi.");
-
                     MessageBox.Show("Not başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                     btnClear_Click(null, null);
@@ -871,9 +1113,11 @@ namespace OnTrack
                 {
                     if (conn.State == ConnectionState.Closed) conn.Open();
 
+                    // 1. NOTES TABLOSUNU GÜNCELLE
                     string query = @"UPDATE Notes 
-                             SET Title = @title, Content = @content, Status = @status, ReceiverUserID = @receiverID 
-                             WHERE NoteID = @noteID";
+                     SET Title = @title, Content = @content, Status = @status, ReceiverUserID = @receiverID, 
+                         FileName = @fileName, FileData = @fileData, FileExtension = @fileExtension 
+                     WHERE NoteID = @noteID";
 
                     SqlCommand cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@title", txtTitle != null ? txtTitle.Text.Trim() : "");
@@ -887,14 +1131,74 @@ namespace OnTrack
                     else
                         cmd.Parameters.AddWithValue("@receiverID", cmbReceiverUser.SelectedValue);
 
-                    cmd.Parameters.AddWithValue("@noteID", selectedNoteID);
+                    if (selectedFileBytes != null && selectedFileBytes.Length > 0)
+                    {
+                        cmd.Parameters.AddWithValue("@fileName", selectedFileName ?? (object)DBNull.Value);
+                        cmd.Parameters.Add("@fileData", SqlDbType.VarBinary, -1).Value = selectedFileBytes;
+                        cmd.Parameters.AddWithValue("@fileExtension", selectedFileExtension ?? (object)DBNull.Value);
+                    }
+                    else if (selectedNoteFileData != null && selectedNoteFileData.Length > 0)
+                    {
+                        cmd.Parameters.AddWithValue("@fileName", string.IsNullOrEmpty(selectedNoteFileName) ? (object)DBNull.Value : selectedNoteFileName);
+                        cmd.Parameters.Add("@fileData", SqlDbType.VarBinary, -1).Value = selectedNoteFileData;
+                        cmd.Parameters.AddWithValue("@fileExtension", string.IsNullOrEmpty(selectedNoteFileExtension) ? (object)DBNull.Value : selectedNoteFileExtension);
+                    }
+                    else
+                    {
+                        cmd.Parameters.AddWithValue("@fileName", DBNull.Value);
+                        cmd.Parameters.Add("@fileData", SqlDbType.VarBinary, -1).Value = DBNull.Value;
+                        cmd.Parameters.AddWithValue("@fileExtension", DBNull.Value);
+                    }
 
+                    cmd.Parameters.AddWithValue("@noteID", selectedNoteID);
                     cmd.ExecuteNonQuery();
 
-                    // Sol taraftan yeni seçilen resimler varsa onları veritabanına ekle
-                    if (selectedImagePaths.Count > 0)
+                    // 2. IMAGES TABLOSUNDAKİ ESKİ RESİMLERİ TEMİZLE VE GÜNCEL RESİMLERİ EKLE
+                    string deleteImgs = "DELETE FROM Images WHERE NoteID = @NoteID";
+                    using (SqlCommand delCmd = new SqlCommand(deleteImgs, conn))
                     {
-                        SaveNoteImagesToDatabase(selectedNoteID, selectedImagePaths, conn);
+                        delCmd.Parameters.AddWithValue("@NoteID", selectedNoteID);
+                        delCmd.ExecuteNonQuery();
+                    }
+
+                    string insertImg = @"INSERT INTO Images (FeedbackID, NoteID, ImagePath, UploadedAt, ImageData) 
+                                         VALUES (NULL, @NoteID, @ImagePath, GETDATE(), @ImageData)";
+
+                    // Bilgisayardan Yeni Seçilen Görselleri Kaydet
+                    foreach (string imgPath in selectedImagePaths)
+                    {
+                        if (IsImageFile(imgPath))
+                        {
+                            byte[] imgBytes = ImageToByteArray(imgPath);
+                            if (imgBytes != null)
+                            {
+                                using (SqlCommand imgCmd = new SqlCommand(insertImg, conn))
+                                {
+                                    imgCmd.Parameters.AddWithValue("@NoteID", selectedNoteID);
+                                    imgCmd.Parameters.AddWithValue("@ImagePath", Path.GetFileName(imgPath));
+                                    imgCmd.Parameters.Add("@ImageData", SqlDbType.VarBinary, -1).Value = imgBytes;
+                                    imgCmd.ExecuteNonQuery();
+                                }
+                            }
+                        }
+                    }
+
+                    // Önceden Yüklü Olup Silinmeyen Görselleri Tekrar Kaydet
+                    foreach (Image loadedImg in currentLoadedImages)
+                    {
+                        using (MemoryStream ms = new MemoryStream())
+                        {
+                            loadedImg.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+                            byte[] imgBytes = ms.ToArray();
+
+                            using (SqlCommand imgCmd = new SqlCommand(insertImg, conn))
+                            {
+                                imgCmd.Parameters.AddWithValue("@NoteID", selectedNoteID);
+                                imgCmd.Parameters.AddWithValue("@ImagePath", "ExistingImage.png");
+                                imgCmd.Parameters.Add("@ImageData", SqlDbType.VarBinary, -1).Value = imgBytes;
+                                imgCmd.ExecuteNonQuery();
+                            }
+                        }
                     }
 
                     string noteTitle = txtTitle != null ? txtTitle.Text.Trim() : "";
@@ -920,7 +1224,7 @@ namespace OnTrack
                 return;
             }
 
-            if (MessageBox.Show("Seçili notu ve bağlı görselleri silmek istediğinize emin misiniz?", "Silme Onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (MessageBox.Show("Seçili notu silmek istediğinize emin misiniz?", "Silme Onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 try
                 {
@@ -930,13 +1234,15 @@ namespace OnTrack
 
                         string deletedNoteTitle = txtTitle != null ? txtTitle.Text.Trim() : "Bilinmeyen Not";
 
-                        // Önce bağlı resimleri siliyoruz
-                        string deleteImagesQuery = "DELETE FROM Images WHERE NoteID = @noteID";
-                        SqlCommand cmdImages = new SqlCommand(deleteImagesQuery, conn);
-                        cmdImages.Parameters.AddWithValue("@noteID", selectedNoteID);
-                        cmdImages.ExecuteNonQuery();
+                        // Önce Images tablosundaki ilişkili resimleri sil
+                        string deleteImgs = "DELETE FROM Images WHERE NoteID = @noteID";
+                        using (SqlCommand imgCmd = new SqlCommand(deleteImgs, conn))
+                        {
+                            imgCmd.Parameters.AddWithValue("@noteID", selectedNoteID);
+                            imgCmd.ExecuteNonQuery();
+                        }
 
-                        // Sonra notun kendisini siliyoruz
+                        // Ardından ana not kaydını sil
                         string query = "DELETE FROM Notes WHERE NoteID = @noteID";
                         SqlCommand cmd = new SqlCommand(query, conn);
                         cmd.Parameters.AddWithValue("@noteID", selectedNoteID);
@@ -975,8 +1281,8 @@ namespace OnTrack
         {
             using (OpenFileDialog ofd = new OpenFileDialog())
             {
-                ofd.Filter = "Resim Dosyaları (*.jpg;*.jpeg;*.png;*.bmp)|*.jpg;*.jpeg;*.png;*.bmp";
-                ofd.Title = "Not İçin Görsel(ler) Seçin";
+                ofd.Filter = "Tüm Desteklenen Dosyalar|*.jpg;*.jpeg;*.png;*.bmp;*.txt;*.pdf;*.docx;*.xlsx;*.zip|Metin Dosyaları (*.txt)|*.txt|Görseller|*.jpg;*.jpeg;*.png;*.bmp|Tüm Dosyalar|*.*";
+                ofd.Title = "Not İçin Dosya/Görsel Seçin";
                 ofd.Multiselect = true;
 
                 if (ofd.ShowDialog() == DialogResult.OK)
@@ -989,9 +1295,6 @@ namespace OnTrack
                             AddImageToSolPreview(fileName);
                         }
                     }
-
-                    if (lblImagePath != null)
-                        lblImagePath.Text = $"Seçilen Görsel: {selectedImagePaths.Count} Adet";
                 }
             }
         }
@@ -1220,7 +1523,6 @@ namespace OnTrack
                     iTextSharp.text.Font titleFont = new iTextSharp.text.Font(bf, 16, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.BLACK);
                     iTextSharp.text.Font headerFont = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.WHITE);
                     iTextSharp.text.Font cellFont = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.BLACK);
-                    iTextSharp.text.Font smallNoteFont = new iTextSharp.text.Font(bf, 7, iTextSharp.text.Font.ITALIC, iTextSharp.text.BaseColor.GRAY);
 
                     iTextSharp.text.Document pdfDoc = new iTextSharp.text.Document(iTextSharp.text.PageSize.A4.Rotate(), 15f, 15f, 20f, 20f);
 
@@ -1239,7 +1541,7 @@ namespace OnTrack
                             if (col.Visible) visibleColumnCount++;
                         }
 
-                        iTextSharp.text.pdf.PdfPTable pdfTable = new iTextSharp.text.pdf.PdfPTable(visibleColumnCount + 1);
+                        iTextSharp.text.pdf.PdfPTable pdfTable = new iTextSharp.text.pdf.PdfPTable(visibleColumnCount);
                         pdfTable.WidthPercentage = 100;
 
                         foreach (DataGridViewColumn col in dgvNotes.Columns)
@@ -1254,112 +1556,19 @@ namespace OnTrack
                             }
                         }
 
-                        iTextSharp.text.pdf.PdfPCell imgHeaderCell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase("Görseller", headerFont));
-                        imgHeaderCell.BackgroundColor = new iTextSharp.text.BaseColor(41, 128, 185);
-                        imgHeaderCell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
-                        imgHeaderCell.Padding = 6;
-                        pdfTable.AddCell(imgHeaderCell);
-
-                        using (SqlConnection conn = DbHelper.GetConnection())
+                        foreach (DataGridViewRow row in dgvNotes.Rows)
                         {
-                            if (conn.State == ConnectionState.Closed) conn.Open();
-
-                            foreach (DataGridViewRow row in dgvNotes.Rows)
+                            if (!row.IsNewRow)
                             {
-                                if (!row.IsNewRow)
+                                foreach (DataGridViewColumn col in dgvNotes.Columns)
                                 {
-                                    foreach (DataGridViewColumn col in dgvNotes.Columns)
+                                    if (col.Visible)
                                     {
-                                        if (col.Visible)
-                                        {
-                                            string cellValue = row.Cells[col.Index].Value != null ? row.Cells[col.Index].Value.ToString() : "";
-                                            iTextSharp.text.pdf.PdfPCell cell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(cellValue, cellFont));
-                                            cell.Padding = 5;
-                                            cell.VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE;
-                                            pdfTable.AddCell(cell);
-                                        }
-                                    }
-
-                                    int rowNoteId = 0;
-                                    if (dgvNotes.Columns.Contains("NoteID") && row.Cells["NoteID"].Value != null)
-                                        int.TryParse(row.Cells["NoteID"].Value.ToString(), out rowNoteId);
-
-                                    List<byte[]> rowImgBytesList = new List<byte[]>();
-                                    if (rowNoteId > 0)
-                                    {
-                                        string imgSql = "SELECT ImageData FROM Images WHERE NoteID = @nId";
-                                        using (SqlCommand cmdImg = new SqlCommand(imgSql, conn))
-                                        {
-                                            cmdImg.Parameters.AddWithValue("@nId", rowNoteId);
-                                            using (SqlDataReader drImg = cmdImg.ExecuteReader())
-                                            {
-                                                while (drImg.Read())
-                                                {
-                                                    if (drImg["ImageData"] != DBNull.Value)
-                                                        rowImgBytesList.Add((byte[])drImg["ImageData"]);
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    if (rowImgBytesList.Count > 0)
-                                    {
-                                        int maxAllowed = 6;
-                                        int totalCount = rowImgBytesList.Count;
-
-                                        iTextSharp.text.pdf.PdfPTable imgSubTable = new iTextSharp.text.pdf.PdfPTable(3);
-                                        imgSubTable.WidthPercentage = 100;
-
-                                        for (int i = 0; i < Math.Min(totalCount, maxAllowed); i++)
-                                        {
-                                            try
-                                            {
-                                                iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(rowImgBytesList[i]);
-                                                img.ScaleToFit(30f, 30f);
-
-                                                iTextSharp.text.pdf.PdfPCell singleImgCell = new iTextSharp.text.pdf.PdfPCell(img);
-                                                singleImgCell.Border = iTextSharp.text.Rectangle.NO_BORDER;
-                                                singleImgCell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
-                                                singleImgCell.Padding = 1;
-
-                                                imgSubTable.AddCell(singleImgCell);
-                                            }
-                                            catch { }
-                                        }
-
-                                        int addedInGrid = Math.Min(totalCount, maxAllowed);
-                                        int remainder = addedInGrid % 3;
-                                        if (remainder != 0)
-                                        {
-                                            for (int r = 0; r < (3 - remainder); r++)
-                                            {
-                                                iTextSharp.text.pdf.PdfPCell emptySubCell = new iTextSharp.text.pdf.PdfPCell();
-                                                emptySubCell.Border = iTextSharp.text.Rectangle.NO_BORDER;
-                                                imgSubTable.AddCell(emptySubCell);
-                                            }
-                                        }
-
-                                        iTextSharp.text.pdf.PdfPCell containerCell = new iTextSharp.text.pdf.PdfPCell();
-                                        containerCell.Padding = 3;
-                                        containerCell.VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE;
-                                        containerCell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
-                                        containerCell.AddElement(imgSubTable);
-
-                                        if (totalCount > maxAllowed)
-                                        {
-                                            iTextSharp.text.Paragraph moreText = new iTextSharp.text.Paragraph($"(+{totalCount - maxAllowed} görsel daha)", smallNoteFont);
-                                            moreText.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
-                                            containerCell.AddElement(moreText);
-                                        }
-
-                                        pdfTable.AddCell(containerCell);
-                                    }
-                                    else
-                                    {
-                                        iTextSharp.text.pdf.PdfPCell emptyCell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase("Görsel Yok", cellFont));
-                                        emptyCell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
-                                        emptyCell.VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE;
-                                        pdfTable.AddCell(emptyCell);
+                                        string cellValue = row.Cells[col.Index].Value != null ? row.Cells[col.Index].Value.ToString() : "";
+                                        iTextSharp.text.pdf.PdfPCell cell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(cellValue, cellFont));
+                                        cell.Padding = 5;
+                                        cell.VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE;
+                                        pdfTable.AddCell(cell);
                                     }
                                 }
                             }
@@ -1492,42 +1701,20 @@ namespace OnTrack
                         pdfDoc.Add(descTable);
                         pdfDoc.Add(new iTextSharp.text.Paragraph("\n"));
 
-                        List<byte[]> noteImgBytesList = new List<byte[]>();
-                        if (noteId > 0)
+                        // Görselleri Images Tablosundan Byte Array olarak al ve PDF'e bas
+                        if (currentLoadedImages.Count > 0)
                         {
-                            using (SqlConnection conn = DbHelper.GetConnection())
-                            {
-                                if (conn.State == ConnectionState.Closed) conn.Open();
-
-                                string imgSql = "SELECT ImageData FROM Images WHERE NoteID = @nId";
-                                using (SqlCommand cmdImg = new SqlCommand(imgSql, conn))
-                                {
-                                    cmdImg.Parameters.AddWithValue("@nId", noteId);
-                                    using (SqlDataReader drImg = cmdImg.ExecuteReader())
-                                    {
-                                        while (drImg.Read())
-                                        {
-                                            if (drImg["ImageData"] != DBNull.Value)
-                                                noteImgBytesList.Add((byte[])drImg["ImageData"]);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        if (noteImgBytesList.Count > 0)
-                        {
-                            pdfDoc.Add(new iTextSharp.text.Paragraph($"EKLENEN GÖRSELLER ({noteImgBytesList.Count} Adet)", sectionFont));
+                            pdfDoc.Add(new iTextSharp.text.Paragraph($"EKLENEN GÖRSELLER ({currentLoadedImages.Count} Adet)", sectionFont));
                             pdfDoc.Add(new iTextSharp.text.Paragraph(" "));
 
                             iTextSharp.text.pdf.PdfPTable imgGrid = new iTextSharp.text.pdf.PdfPTable(2);
                             imgGrid.WidthPercentage = 100;
 
-                            foreach (byte[] imgBytes in noteImgBytesList)
+                            foreach (Image imgObj in currentLoadedImages)
                             {
                                 try
                                 {
-                                    iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(imgBytes);
+                                    iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(imgObj, System.Drawing.Imaging.ImageFormat.Png);
                                     img.ScaleToFit(240f, 160f);
                                     img.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
 
@@ -1545,7 +1732,7 @@ namespace OnTrack
                                 catch { }
                             }
 
-                            if (noteImgBytesList.Count % 2 != 0)
+                            if (currentLoadedImages.Count % 2 != 0)
                             {
                                 iTextSharp.text.pdf.PdfPCell emptyCell = new iTextSharp.text.pdf.PdfPCell();
                                 emptyCell.Border = iTextSharp.text.Rectangle.NO_BORDER;
@@ -1564,6 +1751,78 @@ namespace OnTrack
         }
 
         #endregion
+
+        // Dosya Sürükle Bırak Olayları
+        private void pnlFileDropZone_DragEnter(object sender, DragEventArgs e)
+        {
+            if (e.Data.GetDataPresent(DataFormats.FileDrop))
+                e.Effect = DragDropEffects.Copy;
+            else
+                e.Effect = DragDropEffects.None;
+        }
+
+        private void pnlFileDropZone_DragDrop(object sender, DragEventArgs e)
+        {
+            string[] files = (string[])e.Data.GetData(DataFormats.FileDrop);
+            if (files != null && files.Length > 0)
+            {
+                ProcessSelectedFile(files[0]);
+                UpdateSaveButtonState();
+            }
+        }
+
+        private void lblDropFileText_Click(object sender, EventArgs e)
+        {
+            FileDropZone_Click(sender, e);
+        }
+
+        private void btnDownloadFile_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(selectedFilePath) && File.Exists(selectedFilePath))
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(selectedFilePath) { UseShellExecute = true });
+                    return;
+                }
+
+                if (selectedNoteFileData != null && selectedNoteFileData.Length > 0 && !string.IsNullOrEmpty(selectedNoteFileName))
+                {
+                    string tempPath = Path.Combine(Path.GetTempPath(), selectedNoteFileName);
+                    File.WriteAllBytes(tempPath, selectedNoteFileData);
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(tempPath) { UseShellExecute = true });
+                    return;
+                }
+
+                MessageBox.Show("Açılacak veya indirilecek geçerli bir dosya bulunamadı.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Dosya açılırken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnRemoveFileChip_Click(object sender, EventArgs e)
+        {
+            // Yeni seçilen dosya değişkenlerini temizle
+            selectedFilePath = null;
+            selectedFileBytes = null;
+            selectedFileName = null;
+            selectedFileExtension = null;
+
+            // DB'den gelen mevcut dosya değişkenlerini de sıfırla ki Güncelleme işlemi silindiğini anlasın!
+            selectedNoteFileData = null;
+            selectedNoteFileName = "";
+            selectedNoteFileExtension = "";
+
+            if (lblChipFileName != null)
+            {
+                lblChipFileName.Text = "Seçilen Dosya Yok";
+                lblChipFileName.ForeColor = Color.Gray;
+            }
+
+            UpdateSaveButtonState();
+        }
 
         private void label1_Click(object sender, EventArgs e) { }
         private void guna2Panel1_Paint(object sender, PaintEventArgs e) { }

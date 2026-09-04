@@ -117,4 +117,19 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="guna2CirclePictureBox1.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
+        DAAACwwBP0AiyAAAAQ1JREFUSEvtlEFqAkEQRd8uXkDRjbmCgifKztwh4E3MNl4hu2QhGFdKNDtP4cKN
+        yocMNEVNzwx2Kwk++DBMN/9P11QX3PljfABLoGMXcrMBTsD6muFD4PAbLG2Bnt2UmhbwHYQWyn7yiROa
+        /eR9YO8EZg+fOUGekpZ9BBydkDIlO/m7Y16lhTWpohgOT8ArsHNMY9JV+wHm1rgKfak1qyv934E1rIsa
+        QwbWNCZ1+wvwYM2aUjdcDfcGPFqDS2gDKyeskBpO3Z6FsnA1XBZU6nHwbMs+NfuTEAY9O+8kXbWkhAF2
+        9IVrjYdDjFhouEfDpfFwKCNsIs3Zrt2Qg5uECpUuVt5sfAJf1w698/84A8Q9p6c/rYhzAAAAAElFTkSu
+        QmCC
+</value>
+  </data>
+  <metadata name="openFileDialog1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>17, 17</value>
+  </metadata>
 </root>
