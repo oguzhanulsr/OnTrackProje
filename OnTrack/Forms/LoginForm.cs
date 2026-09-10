@@ -1,3 +1,4 @@
+using OnTrack.Helpers;
 using System;
 using System.Data;
 using System.Data.SqlClient;
@@ -5,7 +6,6 @@ using System.Drawing;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows.Forms;
-using OnTrack.Helpers;
 
 namespace OnTrack.Forms
 {
@@ -23,7 +23,7 @@ namespace OnTrack.Forms
             this.btnLogin.Click -= btnLogin_Click;
             this.btnLogin.Click += btnLogin_Click;
 
-            // Şifre Göster Butonu Tıklama Bağlantısı ve Ön Pana Getirme
+            // Şifre Göster Butonu Tıklama Bağlantısı ve Ön Plana Getirme
             this.btnSifreGoster.Click -= btnSifreGoster_Click;
             this.btnSifreGoster.Click += btnSifreGoster_Click;
         }
@@ -79,7 +79,7 @@ namespace OnTrack.Forms
 
             try
             {
-                // SecurityQuestion ve FullName alanı sorguda mevcut
+                // SecurityQuestion ve FullName alanı sorguda mevcut. DbHelper artık arkada .env kullanıyor!
                 string userQuery = "SELECT UserId, Password, FullName, RoleId, IsActive, SecurityQuestion FROM Users WHERE Username = @User";
                 DataTable dtUser = DbHelper.ExecuteQuery(userQuery, new SqlParameter[] { new SqlParameter("@User", username) });
 
@@ -95,7 +95,7 @@ namespace OnTrack.Forms
 
                     if (isActive && dbPassword == password)
                     {
-                        //Oturum Bilgilerini Kaydet
+                        // Oturum Bilgilerini Kaydet
                         UserSession.CurrentUserID = userId;
                         UserSession.CurrentUsername = username;
 
@@ -105,7 +105,7 @@ namespace OnTrack.Forms
                         UserSession.CurrentRoleID = row["RoleId"] != DBNull.Value ? Convert.ToInt32(row["RoleId"]) : 0;
                         UserSession.CurrentRoleName = (UserSession.CurrentRoleID == 1) ? "Admin" : "Kullanıcı";
 
-                        //Beni Hatırla Seçimini Ayarlara Kaydet
+                        // Beni Hatırla Seçimini Ayarlara Kaydet
                         if (chkRememberMe.Checked)
                         {
                             Properties.Settings.Default.RememberMe = true;

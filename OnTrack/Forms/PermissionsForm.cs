@@ -2,12 +2,13 @@ using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Windows.Forms;
+using OnTrack;
+using OnTrack.Helpers; 
 
 namespace OnTrackDB
 {
     public partial class PermissionsForm : Form
     {
-        private string connectionString = @"Server=DESKTOP-4E1PEIC\SQLEXPRESS;Database=OnTrackDB;Trusted_Connection=True;";
         private bool isLoading = false;
 
         public PermissionsForm()
@@ -29,7 +30,7 @@ namespace OnTrackDB
         {
             isLoading = true;
 
-            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlConnection conn = DbHelper.GetConnection())
             {
                 try
                 {
@@ -89,7 +90,7 @@ namespace OnTrackDB
         {
             ClearCheckBoxes();
 
-            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlConnection conn = DbHelper.GetConnection())
             {
                 try
                 {
@@ -150,7 +151,7 @@ namespace OnTrackDB
                 return;
             }
 
-            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlConnection conn = DbHelper.GetConnection())
             {
                 try
                 {

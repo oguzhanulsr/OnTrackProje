@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using DotNetEnv;
 
 namespace OnTrack
 {
@@ -14,6 +15,7 @@ namespace OnTrack
         [STAThread]
         static void Main()
         {
+            Env.Load();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new Forms.LoginForm());

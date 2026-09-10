@@ -610,23 +610,25 @@ namespace OnTrack
                     if (conn.State == ConnectionState.Closed) conn.Open();
 
                     string query = "SELECT ImageData FROM Images WHERE NoteID = @noteID";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@noteID", noteID);
-
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
-                        while (reader.Read())
-                        {
-                            if (reader["ImageData"] != DBNull.Value)
-                            {
-                                byte[] imgData = (byte[])reader["ImageData"];
-                                using (MemoryStream ms = new MemoryStream(imgData))
-                                {
-                                    Image img = Image.FromStream(ms);
-                                    currentLoadedImages.Add(img);
+                        cmd.Parameters.AddWithValue("@noteID", noteID);
 
-                                    // Yüklenen resimleri sol taraftaki sarı ile çevrelenmiş alana aktar
-                                    AddLoadedImageToSolPreview(img);
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                if (reader["ImageData"] != DBNull.Value)
+                                {
+                                    byte[] imgData = (byte[])reader["ImageData"];
+                                    using (MemoryStream ms = new MemoryStream(imgData))
+                                    {
+                                        Image img = Image.FromStream(ms);
+                                        currentLoadedImages.Add(img);
+
+                                        // Yüklenen resimleri sol taraftaki sarı ile çevrelenmiş alana aktar
+                                        AddLoadedImageToSolPreview(img);
+                                    }
                                 }
                             }
                         }
@@ -756,22 +758,24 @@ namespace OnTrack
                     if (conn.State == ConnectionState.Closed) conn.Open();
 
                     string query = "SELECT UserID, FullName FROM Users WHERE IsActive = 1";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    SqlDataAdapter da = new SqlDataAdapter(cmd);
-                    DataTable dt = new DataTable();
-                    da.Fill(dt);
-
-                    DataTable dtForm = dt.Copy();
-                    DataRow rowForm = dtForm.NewRow();
-                    rowForm["UserID"] = DBNull.Value;
-                    rowForm["FullName"] = "Kişisel Not";
-                    dtForm.Rows.InsertAt(rowForm, 0);
-
-                    if (cmbReceiverUser != null)
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
-                        cmbReceiverUser.DataSource = dtForm;
-                        cmbReceiverUser.DisplayMember = "FullName";
-                        cmbReceiverUser.ValueMember = "UserID";
+                        SqlDataAdapter da = new SqlDataAdapter(cmd);
+                        DataTable dt = new DataTable();
+                        da.Fill(dt);
+
+                        DataTable dtForm = dt.Copy();
+                        DataRow rowForm = dtForm.NewRow();
+                        rowForm["UserID"] = DBNull.Value;
+                        rowForm["FullName"] = "Kişisel Not";
+                        dtForm.Rows.InsertAt(rowForm, 0);
+
+                        if (cmbReceiverUser != null)
+                        {
+                            cmbReceiverUser.DataSource = dtForm;
+                            cmbReceiverUser.DisplayMember = "FullName";
+                            cmbReceiverUser.ValueMember = "UserID";
+                        }
                     }
                 }
             }
@@ -801,22 +805,24 @@ namespace OnTrack
                     if (conn.State == ConnectionState.Closed) conn.Open();
 
                     string query = "SELECT UserID, FullName FROM Users WHERE IsActive = 1";
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    SqlDataAdapter da = new SqlDataAdapter(cmd);
-                    DataTable dt = new DataTable();
-                    da.Fill(dt);
-
-                    DataRow allRow = dt.NewRow();
-                    allRow["UserID"] = -1;
-                    allRow["FullName"] = "Tüm Kullanıcılar";
-                    dt.Rows.InsertAt(allRow, 0);
-
-                    if (cmbFilterUser != null)
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
-                        cmbFilterUser.DataSource = dt;
-                        cmbFilterUser.DisplayMember = "FullName";
-                        cmbFilterUser.ValueMember = "UserID";
-                        cmbFilterUser.SelectedIndex = 0;
+                        SqlDataAdapter da = new SqlDataAdapter(cmd);
+                        DataTable dt = new DataTable();
+                        da.Fill(dt);
+
+                        DataRow allRow = dt.NewRow();
+                        allRow["UserID"] = -1;
+                        allRow["FullName"] = "Tüm Kullanıcılar";
+                        dt.Rows.InsertAt(allRow, 0);
+
+                        if (cmbFilterUser != null)
+                        {
+                            cmbFilterUser.DataSource = dt;
+                            cmbFilterUser.DisplayMember = "FullName";
+                            cmbFilterUser.ValueMember = "UserID";
+                            cmbFilterUser.SelectedIndex = 0;
+                        }
                     }
                 }
             }
@@ -869,35 +875,37 @@ namespace OnTrack
 
                     query += " ORDER BY N.CreatedDate DESC";
 
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@currentUserID", UserSession.CurrentUserID);
-
-                    if (!string.IsNullOrEmpty(searchKey))
-                        cmd.Parameters.AddWithValue("@search", "%" + searchKey + "%");
-
-                    if (!string.IsNullOrEmpty(selectedStatusFilter))
-                        cmd.Parameters.AddWithValue("@statusFilter", selectedStatusFilter);
-
-                    if (selectedUserFilter > -1)
-                        cmd.Parameters.AddWithValue("@userFilter", selectedUserFilter);
-
-                    SqlDataAdapter da = new SqlDataAdapter(cmd);
-                    DataTable dt = new DataTable();
-                    da.Fill(dt);
-
-                    if (dgvNotes != null)
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
-                        dgvNotes.DataSource = null;
-                        dgvNotes.AutoGenerateColumns = true;
-                        dgvNotes.DataSource = dt;
+                        cmd.Parameters.AddWithValue("@currentUserID", UserSession.CurrentUserID);
 
-                        if (dgvNotes.Columns["NoteID"] != null) dgvNotes.Columns["NoteID"].Visible = false;
-                        if (dgvNotes.Columns["FileName"] != null) dgvNotes.Columns["FileName"].Visible = false;
-                        if (dgvNotes.Columns["FileData"] != null) dgvNotes.Columns["FileData"].Visible = false;
-                        if (dgvNotes.Columns["FileExtension"] != null) dgvNotes.Columns["FileExtension"].Visible = false;
-                        if (dgvNotes.Columns["ReceiverUserID"] != null) dgvNotes.Columns["ReceiverUserID"].Visible = false;
+                        if (!string.IsNullOrEmpty(searchKey))
+                            cmd.Parameters.AddWithValue("@search", "%" + searchKey + "%");
 
-                        dgvNotes.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                        if (!string.IsNullOrEmpty(selectedStatusFilter))
+                            cmd.Parameters.AddWithValue("@statusFilter", selectedStatusFilter);
+
+                        if (selectedUserFilter > -1)
+                            cmd.Parameters.AddWithValue("@userFilter", selectedUserFilter);
+
+                        SqlDataAdapter da = new SqlDataAdapter(cmd);
+                        DataTable dt = new DataTable();
+                        da.Fill(dt);
+
+                        if (dgvNotes != null)
+                        {
+                            dgvNotes.DataSource = null;
+                            dgvNotes.AutoGenerateColumns = true;
+                            dgvNotes.DataSource = dt;
+
+                            if (dgvNotes.Columns["NoteID"] != null) dgvNotes.Columns["NoteID"].Visible = false;
+                            if (dgvNotes.Columns["FileName"] != null) dgvNotes.Columns["FileName"].Visible = false;
+                            if (dgvNotes.Columns["FileData"] != null) dgvNotes.Columns["FileData"].Visible = false;
+                            if (dgvNotes.Columns["FileExtension"] != null) dgvNotes.Columns["FileExtension"].Visible = false;
+                            if (dgvNotes.Columns["ReceiverUserID"] != null) dgvNotes.Columns["ReceiverUserID"].Visible = false;
+
+                            dgvNotes.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                        }
                     }
                 }
             }
@@ -1036,61 +1044,63 @@ namespace OnTrack
                                      VALUES (@title, @content, @status, @senderID, @receiverID, @fileName, @fileData, @fileExtension, GETDATE());
                                      SELECT SCOPE_IDENTITY();";
 
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@title", txtTitle.Text.Trim());
-                    cmd.Parameters.AddWithValue("@content", txtContent != null ? txtContent.Text.Trim() : "");
-
-                    string status = (cmbStatus != null && cmbStatus.SelectedItem != null) ? cmbStatus.SelectedItem.ToString() : "Yeni";
-                    cmd.Parameters.AddWithValue("@status", status);
-                    cmd.Parameters.AddWithValue("@senderID", UserSession.CurrentUserID > 0 ? UserSession.CurrentUserID : (object)DBNull.Value);
-
-                    if (cmbReceiverUser == null || cmbReceiverUser.SelectedValue == DBNull.Value || cmbReceiverUser.SelectedValue == null)
-                        cmd.Parameters.AddWithValue("@receiverID", DBNull.Value);
-                    else
-                        cmd.Parameters.AddWithValue("@receiverID", cmbReceiverUser.SelectedValue);
-
-                    if (selectedFileBytes != null && selectedFileBytes.Length > 0)
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
-                        cmd.Parameters.AddWithValue("@fileName", selectedFileName ?? (object)DBNull.Value);
-                        cmd.Parameters.Add("@fileData", SqlDbType.VarBinary, -1).Value = selectedFileBytes;
-                        cmd.Parameters.AddWithValue("@fileExtension", selectedFileExtension ?? (object)DBNull.Value);
-                    }
-                    else
-                    {
-                        cmd.Parameters.AddWithValue("@fileName", DBNull.Value);
-                        cmd.Parameters.Add("@fileData", SqlDbType.VarBinary, -1).Value = DBNull.Value;
-                        cmd.Parameters.AddWithValue("@fileExtension", DBNull.Value);
-                    }
+                        cmd.Parameters.AddWithValue("@title", txtTitle.Text.Trim());
+                        cmd.Parameters.AddWithValue("@content", txtContent != null ? txtContent.Text.Trim() : "");
 
-                    int insertedNoteID = Convert.ToInt32(cmd.ExecuteScalar());
+                        string status = (cmbStatus != null && cmbStatus.SelectedItem != null) ? cmbStatus.SelectedItem.ToString() : "Yeni";
+                        cmd.Parameters.AddWithValue("@status", status);
+                        cmd.Parameters.AddWithValue("@senderID", UserSession.CurrentUserID > 0 ? UserSession.CurrentUserID : (object)DBNull.Value);
 
-                    // 2. FOTOĞRAFLARI IMAGES TABLOSUNA BYTE ARRAY OLARAK KAYDET
-                    string imageQuery = @"INSERT INTO Images (FeedbackID, NoteID, ImagePath, UploadedAt, ImageData) 
-                                          VALUES (NULL, @NoteID, @ImagePath, GETDATE(), @ImageData)";
+                        if (cmbReceiverUser == null || cmbReceiverUser.SelectedValue == DBNull.Value || cmbReceiverUser.SelectedValue == null)
+                            cmd.Parameters.AddWithValue("@receiverID", DBNull.Value);
+                        else
+                            cmd.Parameters.AddWithValue("@receiverID", cmbReceiverUser.SelectedValue);
 
-                    foreach (string imgPath in selectedImagePaths)
-                    {
-                        if (IsImageFile(imgPath))
+                        if (selectedFileBytes != null && selectedFileBytes.Length > 0)
                         {
-                            byte[] imgBytes = ImageToByteArray(imgPath);
-                            if (imgBytes != null)
+                            cmd.Parameters.AddWithValue("@fileName", selectedFileName ?? (object)DBNull.Value);
+                            cmd.Parameters.Add("@fileData", SqlDbType.VarBinary, selectedFileBytes.Length).Value = selectedFileBytes;
+                            cmd.Parameters.AddWithValue("@fileExtension", selectedFileExtension ?? (object)DBNull.Value);
+                        }
+                        else
+                        {
+                            cmd.Parameters.AddWithValue("@fileName", DBNull.Value);
+                            cmd.Parameters.Add("@fileData", SqlDbType.VarBinary).Value = DBNull.Value;
+                            cmd.Parameters.AddWithValue("@fileExtension", DBNull.Value);
+                        }
+
+                        int insertedNoteID = Convert.ToInt32(cmd.ExecuteScalar());
+
+                        // 2. FOTOĞRAFLARI IMAGES TABLOSUNA BYTE ARRAY OLARAK KAYDET
+                        string imageQuery = @"INSERT INTO Images (FeedbackID, NoteID, ImagePath, UploadedAt, ImageData) 
+                                              VALUES (NULL, @NoteID, @ImagePath, GETDATE(), @ImageData)";
+
+                        foreach (string imgPath in selectedImagePaths)
+                        {
+                            if (IsImageFile(imgPath))
                             {
-                                using (SqlCommand imgCmd = new SqlCommand(imageQuery, conn))
+                                byte[] imgBytes = ImageToByteArray(imgPath);
+                                if (imgBytes != null)
                                 {
-                                    imgCmd.Parameters.AddWithValue("@NoteID", insertedNoteID);
-                                    imgCmd.Parameters.AddWithValue("@ImagePath", Path.GetFileName(imgPath));
-                                    imgCmd.Parameters.Add("@ImageData", SqlDbType.VarBinary, -1).Value = imgBytes;
-                                    imgCmd.ExecuteNonQuery();
+                                    using (SqlCommand imgCmd = new SqlCommand(imageQuery, conn))
+                                    {
+                                        imgCmd.Parameters.AddWithValue("@NoteID", insertedNoteID);
+                                        imgCmd.Parameters.AddWithValue("@ImagePath", Path.GetFileName(imgPath));
+                                        imgCmd.Parameters.Add("@ImageData", SqlDbType.VarBinary, imgBytes.Length).Value = imgBytes;
+                                        imgCmd.ExecuteNonQuery();
+                                    }
                                 }
                             }
                         }
+
+                        Logger.WriteLog(UserSession.CurrentUserID, "Not Ekleme", $"'{txtTitle.Text.Trim()}' başlıklı yeni bir not eklendi.");
+                        MessageBox.Show("Not başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                        btnClear_Click(null, null);
+                        LoadNotes();
                     }
-
-                    Logger.WriteLog(UserSession.CurrentUserID, "Not Ekleme", $"'{txtTitle.Text.Trim()}' başlıklı yeni bir not eklendi.");
-                    MessageBox.Show("Not başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                    btnClear_Click(null, null);
-                    LoadNotes();
                 }
             }
             catch (Exception ex)
@@ -1119,39 +1129,41 @@ namespace OnTrack
                          FileName = @fileName, FileData = @fileData, FileExtension = @fileExtension 
                      WHERE NoteID = @noteID";
 
-                    SqlCommand cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@title", txtTitle != null ? txtTitle.Text.Trim() : "");
-                    cmd.Parameters.AddWithValue("@content", txtContent != null ? txtContent.Text.Trim() : "");
-
-                    string status = (cmbStatus != null && cmbStatus.SelectedItem != null) ? cmbStatus.SelectedItem.ToString() : "Yeni";
-                    cmd.Parameters.AddWithValue("@status", status);
-
-                    if (cmbReceiverUser == null || cmbReceiverUser.SelectedValue == DBNull.Value || cmbReceiverUser.SelectedValue == null)
-                        cmd.Parameters.AddWithValue("@receiverID", DBNull.Value);
-                    else
-                        cmd.Parameters.AddWithValue("@receiverID", cmbReceiverUser.SelectedValue);
-
-                    if (selectedFileBytes != null && selectedFileBytes.Length > 0)
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
-                        cmd.Parameters.AddWithValue("@fileName", selectedFileName ?? (object)DBNull.Value);
-                        cmd.Parameters.Add("@fileData", SqlDbType.VarBinary, -1).Value = selectedFileBytes;
-                        cmd.Parameters.AddWithValue("@fileExtension", selectedFileExtension ?? (object)DBNull.Value);
-                    }
-                    else if (selectedNoteFileData != null && selectedNoteFileData.Length > 0)
-                    {
-                        cmd.Parameters.AddWithValue("@fileName", string.IsNullOrEmpty(selectedNoteFileName) ? (object)DBNull.Value : selectedNoteFileName);
-                        cmd.Parameters.Add("@fileData", SqlDbType.VarBinary, -1).Value = selectedNoteFileData;
-                        cmd.Parameters.AddWithValue("@fileExtension", string.IsNullOrEmpty(selectedNoteFileExtension) ? (object)DBNull.Value : selectedNoteFileExtension);
-                    }
-                    else
-                    {
-                        cmd.Parameters.AddWithValue("@fileName", DBNull.Value);
-                        cmd.Parameters.Add("@fileData", SqlDbType.VarBinary, -1).Value = DBNull.Value;
-                        cmd.Parameters.AddWithValue("@fileExtension", DBNull.Value);
-                    }
+                        cmd.Parameters.AddWithValue("@title", txtTitle != null ? txtTitle.Text.Trim() : "");
+                        cmd.Parameters.AddWithValue("@content", txtContent != null ? txtContent.Text.Trim() : "");
 
-                    cmd.Parameters.AddWithValue("@noteID", selectedNoteID);
-                    cmd.ExecuteNonQuery();
+                        string status = (cmbStatus != null && cmbStatus.SelectedItem != null) ? cmbStatus.SelectedItem.ToString() : "Yeni";
+                        cmd.Parameters.AddWithValue("@status", status);
+
+                        if (cmbReceiverUser == null || cmbReceiverUser.SelectedValue == DBNull.Value || cmbReceiverUser.SelectedValue == null)
+                            cmd.Parameters.AddWithValue("@receiverID", DBNull.Value);
+                        else
+                            cmd.Parameters.AddWithValue("@receiverID", cmbReceiverUser.SelectedValue);
+
+                        if (selectedFileBytes != null && selectedFileBytes.Length > 0)
+                        {
+                            cmd.Parameters.AddWithValue("@fileName", selectedFileName ?? (object)DBNull.Value);
+                            cmd.Parameters.Add("@fileData", SqlDbType.VarBinary, selectedFileBytes.Length).Value = selectedFileBytes;
+                            cmd.Parameters.AddWithValue("@fileExtension", selectedFileExtension ?? (object)DBNull.Value);
+                        }
+                        else if (selectedNoteFileData != null && selectedNoteFileData.Length > 0)
+                        {
+                            cmd.Parameters.AddWithValue("@fileName", string.IsNullOrEmpty(selectedNoteFileName) ? (object)DBNull.Value : selectedNoteFileName);
+                            cmd.Parameters.Add("@fileData", SqlDbType.VarBinary, selectedNoteFileData.Length).Value = selectedNoteFileData;
+                            cmd.Parameters.AddWithValue("@fileExtension", string.IsNullOrEmpty(selectedNoteFileExtension) ? (object)DBNull.Value : selectedNoteFileExtension);
+                        }
+                        else
+                        {
+                            cmd.Parameters.AddWithValue("@fileName", DBNull.Value);
+                            cmd.Parameters.Add("@fileData", SqlDbType.VarBinary).Value = DBNull.Value;
+                            cmd.Parameters.AddWithValue("@fileExtension", DBNull.Value);
+                        }
+
+                        cmd.Parameters.AddWithValue("@noteID", selectedNoteID);
+                        cmd.ExecuteNonQuery();
+                    }
 
                     // 2. IMAGES TABLOSUNDAKİ ESKİ RESİMLERİ TEMİZLE VE GÜNCEL RESİMLERİ EKLE
                     string deleteImgs = "DELETE FROM Images WHERE NoteID = @NoteID";
@@ -1176,32 +1188,37 @@ namespace OnTrack
                                 {
                                     imgCmd.Parameters.AddWithValue("@NoteID", selectedNoteID);
                                     imgCmd.Parameters.AddWithValue("@ImagePath", Path.GetFileName(imgPath));
-                                    imgCmd.Parameters.Add("@ImageData", SqlDbType.VarBinary, -1).Value = imgBytes;
+                                    imgCmd.Parameters.Add("@ImageData", SqlDbType.VarBinary, imgBytes.Length).Value = imgBytes;
                                     imgCmd.ExecuteNonQuery();
                                 }
                             }
                         }
                     }
 
-                    // Önceden Yüklü Olup Silinmeyen Görselleri Tekrar Kaydet
+                   
                     foreach (Image loadedImg in currentLoadedImages)
                     {
-                        using (MemoryStream ms = new MemoryStream())
-                        {
-                            loadedImg.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
-                            byte[] imgBytes = ms.ToArray();
+                        if (loadedImg == null) continue;
 
-                            using (SqlCommand imgCmd = new SqlCommand(insertImg, conn))
+                        // Görseli GDI+ kilitlenmelerinden bağımsız yeni bir Bitmap olarak kopyalıyoruz
+                        using (Bitmap bmpCopy = new Bitmap(loadedImg))
+                        {
+                            using (MemoryStream ms = new MemoryStream())
                             {
-                                imgCmd.Parameters.AddWithValue("@NoteID", selectedNoteID);
-                                imgCmd.Parameters.AddWithValue("@ImagePath", "ExistingImage.png");
-                                imgCmd.Parameters.Add("@ImageData", SqlDbType.VarBinary, -1).Value = imgBytes;
-                                imgCmd.ExecuteNonQuery();
+                                bmpCopy.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+                                byte[] imgBytes = ms.ToArray();
+
+                                using (SqlCommand imgCmd = new SqlCommand(insertImg, conn))
+                                {
+                                    imgCmd.Parameters.AddWithValue("@NoteID", selectedNoteID);
+                                    imgCmd.Parameters.AddWithValue("@ImagePath", "ExistingImage.png");
+                                    imgCmd.Parameters.Add("@ImageData", SqlDbType.VarBinary, imgBytes.Length).Value = imgBytes;
+                                    imgCmd.ExecuteNonQuery();
+                                }
                             }
                         }
-                    }
-
-                    string noteTitle = txtTitle != null ? txtTitle.Text.Trim() : "";
+                    }     
+                        string noteTitle = txtTitle != null ? txtTitle.Text.Trim() : "";
                     Logger.WriteLog(UserSession.CurrentUserID, "Not Güncelleme", $"'{noteTitle}' başlıklı not güncellendi. (ID: {selectedNoteID})");
 
                     MessageBox.Show("Not başarıyla güncellendi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -1244,9 +1261,11 @@ namespace OnTrack
 
                         // Ardından ana not kaydını sil
                         string query = "DELETE FROM Notes WHERE NoteID = @noteID";
-                        SqlCommand cmd = new SqlCommand(query, conn);
-                        cmd.Parameters.AddWithValue("@noteID", selectedNoteID);
-                        cmd.ExecuteNonQuery();
+                        using (SqlCommand cmd = new SqlCommand(query, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@noteID", selectedNoteID);
+                            cmd.ExecuteNonQuery();
+                        }
 
                         Logger.WriteLog(UserSession.CurrentUserID, "Not Silme", $"'{deletedNoteTitle}' başlıklı not silindi. (ID: {selectedNoteID})");
 
@@ -1513,241 +1532,40 @@ namespace OnTrack
 
         private void ExportAllNotesToPdf()
         {
-            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "PDF Dosyası|*.pdf", FileName = "Notlar_Tüm_Rapor.pdf" })
+            try
             {
-                if (sfd.ShowDialog() == DialogResult.OK)
+                // DataGridView boşsa işlemi iptal et
+                if (dgvNotes.Rows.Count == 0)
                 {
-                    string fontPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "arial.ttf");
-                    iTextSharp.text.pdf.BaseFont bf = iTextSharp.text.pdf.BaseFont.CreateFont(fontPath, iTextSharp.text.pdf.BaseFont.IDENTITY_H, iTextSharp.text.pdf.BaseFont.EMBEDDED);
-
-                    iTextSharp.text.Font titleFont = new iTextSharp.text.Font(bf, 16, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.BLACK);
-                    iTextSharp.text.Font headerFont = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.BOLD, iTextSharp.text.BaseColor.WHITE);
-                    iTextSharp.text.Font cellFont = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.BLACK);
-
-                    iTextSharp.text.Document pdfDoc = new iTextSharp.text.Document(iTextSharp.text.PageSize.A4.Rotate(), 15f, 15f, 20f, 20f);
-
-                    using (FileStream stream = new FileStream(sfd.FileName, FileMode.Create))
-                    {
-                        iTextSharp.text.pdf.PdfWriter.GetInstance(pdfDoc, stream);
-                        pdfDoc.Open();
-
-                        iTextSharp.text.Paragraph title = new iTextSharp.text.Paragraph("Tüm Notlar Raporu\n\n", titleFont);
-                        title.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
-                        pdfDoc.Add(title);
-
-                        int visibleColumnCount = 0;
-                        foreach (DataGridViewColumn col in dgvNotes.Columns)
-                        {
-                            if (col.Visible) visibleColumnCount++;
-                        }
-
-                        iTextSharp.text.pdf.PdfPTable pdfTable = new iTextSharp.text.pdf.PdfPTable(visibleColumnCount);
-                        pdfTable.WidthPercentage = 100;
-
-                        foreach (DataGridViewColumn col in dgvNotes.Columns)
-                        {
-                            if (col.Visible)
-                            {
-                                iTextSharp.text.pdf.PdfPCell cell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(col.HeaderText, headerFont));
-                                cell.BackgroundColor = new iTextSharp.text.BaseColor(41, 128, 185);
-                                cell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
-                                cell.Padding = 6;
-                                pdfTable.AddCell(cell);
-                            }
-                        }
-
-                        foreach (DataGridViewRow row in dgvNotes.Rows)
-                        {
-                            if (!row.IsNewRow)
-                            {
-                                foreach (DataGridViewColumn col in dgvNotes.Columns)
-                                {
-                                    if (col.Visible)
-                                    {
-                                        string cellValue = row.Cells[col.Index].Value != null ? row.Cells[col.Index].Value.ToString() : "";
-                                        iTextSharp.text.pdf.PdfPCell cell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(cellValue, cellFont));
-                                        cell.Padding = 5;
-                                        cell.VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE;
-                                        pdfTable.AddCell(cell);
-                                    }
-                                }
-                            }
-                        }
-
-                        pdfDoc.Add(pdfTable);
-                        pdfDoc.Close();
-                        stream.Close();
-                    }
-
-                    MessageBox.Show("Tüm notların raporu PDF olarak başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Dışa aktarılacak veri bulunamadı.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
                 }
+
+                // Merkezi PdfReporter yapısını kullanarak dışa aktarma
+                PdfReporter.ExportGridToPdf(
+                    dgvNotes,
+                    "Notlar Raporu",
+                    "Notlar_Raporu.pdf"
+                );
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("PDF oluşturulurken bir hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         private void ExportSingleNoteToPdf()
         {
-            if (dgvNotes.CurrentRow == null || dgvNotes.CurrentRow.IsNewRow)
-            {
-                MessageBox.Show("Lütfen önce tablodan bir not seçin!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+            string connectionString = DbHelper.GetConnection().ConnectionString;
 
-            DataGridViewRow row = dgvNotes.CurrentRow;
-
-            string GetCellValue(string columnName)
-            {
-                if (dgvNotes.Columns.Contains(columnName) && row.Cells[columnName].Value != null)
-                    return row.Cells[columnName].Value.ToString();
-
-                return "-";
-            }
-
-            int noteId = 0;
-            int.TryParse(GetCellValue("NoteID"), out noteId);
-
-            string baslik = GetCellValue("Başlık");
-            string icerik = GetCellValue("İçerik");
-            string durum = GetCellValue("Durum");
-            string gonderen = GetCellValue("Gönderen");
-            string alici = GetCellValue("Alıcı");
-            string tarih = GetCellValue("Tarih");
-
-            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "PDF Dosyası|*.pdf", FileName = $"Not_{noteId}.pdf" })
-            {
-                if (sfd.ShowDialog() == DialogResult.OK)
-                {
-                    string fontPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "arial.ttf");
-                    iTextSharp.text.pdf.BaseFont bf = iTextSharp.text.pdf.BaseFont.CreateFont(fontPath, iTextSharp.text.pdf.BaseFont.IDENTITY_H, iTextSharp.text.pdf.BaseFont.EMBEDDED);
-
-                    iTextSharp.text.BaseColor primaryColor = new iTextSharp.text.BaseColor(34, 49, 63);
-                    iTextSharp.text.BaseColor accentColor = new iTextSharp.text.BaseColor(52, 152, 219);
-                    iTextSharp.text.BaseColor bgColor = new iTextSharp.text.BaseColor(248, 249, 250);
-                    iTextSharp.text.BaseColor borderColor = new iTextSharp.text.BaseColor(226, 232, 240);
-
-                    iTextSharp.text.Font titleFont = new iTextSharp.text.Font(bf, 18, iTextSharp.text.Font.BOLD, primaryColor);
-                    iTextSharp.text.Font subTitleFont = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.GRAY);
-                    iTextSharp.text.Font sectionFont = new iTextSharp.text.Font(bf, 11, iTextSharp.text.Font.BOLD, primaryColor);
-                    iTextSharp.text.Font labelFont = new iTextSharp.text.Font(bf, 9, iTextSharp.text.Font.BOLD, new iTextSharp.text.BaseColor(100, 110, 120));
-                    iTextSharp.text.Font valueFont = new iTextSharp.text.Font(bf, 10, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.BLACK);
-
-                    iTextSharp.text.Document pdfDoc = new iTextSharp.text.Document(iTextSharp.text.PageSize.A4, 36f, 36f, 36f, 36f);
-
-                    using (FileStream stream = new FileStream(sfd.FileName, FileMode.Create))
-                    {
-                        iTextSharp.text.pdf.PdfWriter.GetInstance(pdfDoc, stream);
-                        pdfDoc.Open();
-
-                        iTextSharp.text.pdf.PdfPTable headerTable = new iTextSharp.text.pdf.PdfPTable(1);
-                        headerTable.WidthPercentage = 100;
-
-                        iTextSharp.text.pdf.PdfPCell headerCell = new iTextSharp.text.pdf.PdfPCell();
-                        headerCell.Border = iTextSharp.text.Rectangle.BOTTOM_BORDER;
-                        headerCell.BorderWidthBottom = 2f;
-                        headerCell.BorderColorBottom = accentColor;
-                        headerCell.PaddingBottom = 10f;
-
-                        headerCell.AddElement(new iTextSharp.text.Paragraph("NOT DETAY RAPORU", titleFont));
-                        headerCell.AddElement(new iTextSharp.text.Paragraph($"Rapor Oluşturulma Tarihi: {DateTime.Now:dd.MM.yyyy HH:mm}", subTitleFont));
-
-                        headerTable.AddCell(headerCell);
-                        pdfDoc.Add(headerTable);
-
-                        pdfDoc.Add(new iTextSharp.text.Paragraph("\n"));
-
-                        iTextSharp.text.pdf.PdfPTable infoTable = new iTextSharp.text.pdf.PdfPTable(4);
-                        infoTable.WidthPercentage = 100;
-                        infoTable.SetWidths(new float[] { 20f, 30f, 20f, 30f });
-
-                        void AddInfoField(string label, string val)
-                        {
-                            iTextSharp.text.pdf.PdfPCell cLabel = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(label, labelFont));
-                            cLabel.BackgroundColor = bgColor;
-                            cLabel.Border = iTextSharp.text.Rectangle.BOX;
-                            cLabel.BorderColor = borderColor;
-                            cLabel.Padding = 6;
-
-                            iTextSharp.text.pdf.PdfPCell cVal = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(val, valueFont));
-                            cVal.Border = iTextSharp.text.Rectangle.BOX;
-                            cVal.BorderColor = borderColor;
-                            cVal.Padding = 6;
-
-                            infoTable.AddCell(cLabel);
-                            infoTable.AddCell(cVal);
-                        }
-
-                        AddInfoField("Not No:", $"#{noteId}");
-                        AddInfoField("Tarih:", tarih);
-                        AddInfoField("Gönderen:", gonderen);
-                        AddInfoField("Alıcı:", alici);
-                        AddInfoField("Durum:", durum);
-                        AddInfoField("Başlık:", baslik);
-
-                        pdfDoc.Add(infoTable);
-                        pdfDoc.Add(new iTextSharp.text.Paragraph("\n"));
-
-                        pdfDoc.Add(new iTextSharp.text.Paragraph("NOT İÇERİĞİ & DETAYLAR", sectionFont));
-                        pdfDoc.Add(new iTextSharp.text.Paragraph(" "));
-
-                        iTextSharp.text.pdf.PdfPTable descTable = new iTextSharp.text.pdf.PdfPTable(1);
-                        descTable.WidthPercentage = 100;
-
-                        iTextSharp.text.pdf.PdfPCell descCell = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(string.IsNullOrWhiteSpace(icerik) ? "İçerik belirtilmemiş." : icerik, valueFont));
-                        descCell.Padding = 12;
-                        descCell.BackgroundColor = bgColor;
-                        descCell.Border = iTextSharp.text.Rectangle.BOX;
-                        descCell.BorderColor = borderColor;
-
-                        descTable.AddCell(descCell);
-                        pdfDoc.Add(descTable);
-                        pdfDoc.Add(new iTextSharp.text.Paragraph("\n"));
-
-                        // Görselleri Images Tablosundan Byte Array olarak al ve PDF'e bas
-                        if (currentLoadedImages.Count > 0)
-                        {
-                            pdfDoc.Add(new iTextSharp.text.Paragraph($"EKLENEN GÖRSELLER ({currentLoadedImages.Count} Adet)", sectionFont));
-                            pdfDoc.Add(new iTextSharp.text.Paragraph(" "));
-
-                            iTextSharp.text.pdf.PdfPTable imgGrid = new iTextSharp.text.pdf.PdfPTable(2);
-                            imgGrid.WidthPercentage = 100;
-
-                            foreach (Image imgObj in currentLoadedImages)
-                            {
-                                try
-                                {
-                                    iTextSharp.text.Image img = iTextSharp.text.Image.GetInstance(imgObj, System.Drawing.Imaging.ImageFormat.Png);
-                                    img.ScaleToFit(240f, 160f);
-                                    img.Alignment = iTextSharp.text.Element.ALIGN_CENTER;
-
-                                    iTextSharp.text.pdf.PdfPCell singleCell = new iTextSharp.text.pdf.PdfPCell();
-                                    singleCell.AddElement(img);
-                                    singleCell.Border = iTextSharp.text.Rectangle.BOX;
-                                    singleCell.BorderColor = borderColor;
-                                    singleCell.BackgroundColor = bgColor;
-                                    singleCell.HorizontalAlignment = iTextSharp.text.Element.ALIGN_CENTER;
-                                    singleCell.VerticalAlignment = iTextSharp.text.Element.ALIGN_MIDDLE;
-                                    singleCell.Padding = 8;
-
-                                    imgGrid.AddCell(singleCell);
-                                }
-                                catch { }
-                            }
-
-                            if (currentLoadedImages.Count % 2 != 0)
-                            {
-                                iTextSharp.text.pdf.PdfPCell emptyCell = new iTextSharp.text.pdf.PdfPCell();
-                                emptyCell.Border = iTextSharp.text.Rectangle.NO_BORDER;
-                                imgGrid.AddCell(emptyCell);
-                            }
-
-                            pdfDoc.Add(imgGrid);
-                        }
-                        pdfDoc.Close();
-                        stream.Close();
-                    }
-
-                    MessageBox.Show("Seçili notun raporu PDF olarak kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-            }
+            PdfReporter.ExportSingleRecordToPdf(
+                dgvNotes,
+                connectionString,
+                "NOT",
+                "NoteID",
+                "Images",
+                "NoteID"
+            );
         }
 
         #endregion

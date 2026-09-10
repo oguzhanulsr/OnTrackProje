@@ -1,7 +1,7 @@
-﻿using System;
+﻿using OnTrack.Helpers;
+using System;
 using System.Data.SqlClient;
 using System.Windows.Forms;
-using OnTrack.Helpers;
 
 namespace OnTrack.Forms
 {

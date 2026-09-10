@@ -516,7 +516,7 @@ namespace OnTrack.Forms
             }
             else if (result == DialogResult.No)
             {
-                // Notes formunda kullandığımız yapının birebir aynısı
+                // .env üzerinden bağlantı cümlesini dinamik olarak çeker
                 string connectionString = DbHelper.GetConnection().ConnectionString;
 
                 PdfReporter.ExportSingleRecordToPdf(

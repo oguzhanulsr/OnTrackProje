@@ -39,6 +39,7 @@
             this.btnUsers = new Guna.UI2.WinForms.Guna2Button();
             this.btnPermissions = new Guna.UI2.WinForms.Guna2Button();
             this.btnLogs = new Guna.UI2.WinForms.Guna2Button();
+            this.btnOvertime = new Guna.UI2.WinForms.Guna2Button();
             this.btnChangePassword = new Guna.UI2.WinForms.Guna2Button();
             this.pnlLogout = new Guna.UI2.WinForms.Guna2Panel();
             this.btnLogOut = new Guna.UI2.WinForms.Guna2Button();
@@ -86,6 +87,7 @@
             this.flpMenu.Controls.Add(this.btnUsers);
             this.flpMenu.Controls.Add(this.btnPermissions);
             this.flpMenu.Controls.Add(this.btnLogs);
+            this.flpMenu.Controls.Add(this.btnOvertime);
             this.flpMenu.Controls.Add(this.btnChangePassword);
             this.flpMenu.Cursor = System.Windows.Forms.Cursors.Default;
             this.flpMenu.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -272,6 +274,31 @@
             this.btnLogs.TextOffset = new System.Drawing.Point(10, 0);
             this.btnLogs.Click += new System.EventHandler(this.btnLogs_Click);
             // 
+            // btnOvertime
+            // 
+            this.btnOvertime.BorderRadius = 8;
+            this.btnOvertime.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
+            this.btnOvertime.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(114)))), ((int)(((byte)(228)))));
+            this.btnOvertime.CheckedState.ForeColor = System.Drawing.Color.White;
+            this.btnOvertime.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnOvertime.FillColor = System.Drawing.Color.Transparent;
+            this.btnOvertime.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
+            this.btnOvertime.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(165)))), ((int)(((byte)(186)))));
+            this.btnOvertime.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(36)))), ((int)(((byte)(56)))));
+            this.btnOvertime.HoverState.ForeColor = System.Drawing.Color.White;
+            this.btnOvertime.Image = ((System.Drawing.Image)(resources.GetObject("btnOvertime.Image")));
+            this.btnOvertime.ImageAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            this.btnOvertime.ImageOffset = new System.Drawing.Point(5, 0);
+            this.btnOvertime.Location = new System.Drawing.Point(15, 385);
+            this.btnOvertime.Margin = new System.Windows.Forms.Padding(0, 0, 0, 10);
+            this.btnOvertime.Name = "btnOvertime";
+            this.btnOvertime.Size = new System.Drawing.Size(210, 45);
+            this.btnOvertime.TabIndex = 11;
+            this.btnOvertime.Text = "Mesai Durumu";
+            this.btnOvertime.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            this.btnOvertime.TextOffset = new System.Drawing.Point(10, 0);
+            this.btnOvertime.Click += new System.EventHandler(this.btnOvertime_Click);
+            // 
             // btnChangePassword
             // 
             this.btnChangePassword.BorderRadius = 8;
@@ -287,7 +314,7 @@
             this.btnChangePassword.Image = ((System.Drawing.Image)(resources.GetObject("btnChangePassword.Image")));
             this.btnChangePassword.ImageAlign = System.Windows.Forms.HorizontalAlignment.Left;
             this.btnChangePassword.ImageOffset = new System.Drawing.Point(5, 0);
-            this.btnChangePassword.Location = new System.Drawing.Point(15, 385);
+            this.btnChangePassword.Location = new System.Drawing.Point(15, 440);
             this.btnChangePassword.Margin = new System.Windows.Forms.Padding(0, 0, 0, 10);
             this.btnChangePassword.Name = "btnChangePassword";
             this.btnChangePassword.Size = new System.Drawing.Size(210, 45);
@@ -350,7 +377,7 @@
             this.lblUserRole.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(114)))), ((int)(((byte)(228)))));
             this.lblUserRole.Location = new System.Drawing.Point(22, 118);
             this.lblUserRole.Name = "lblUserRole";
-            this.lblUserRole.Size = new System.Drawing.Size(55, 20);
+            this.lblUserRole.Size = new System.Drawing.Size(58, 20);
             this.lblUserRole.TabIndex = 4;
             this.lblUserRole.Text = "[ Yetki ]";
             // 
@@ -361,7 +388,7 @@
             this.lblUserName.ForeColor = System.Drawing.Color.White;
             this.lblUserName.Location = new System.Drawing.Point(22, 97);
             this.lblUserName.Name = "lblUserName";
-            this.lblUserName.Size = new System.Drawing.Size(107, 21);
+            this.lblUserName.Size = new System.Drawing.Size(99, 21);
             this.lblUserName.TabIndex = 3;
             this.lblUserName.Text = "Kullanıcı Adı";
             // 
@@ -372,7 +399,7 @@
             this.lblWelcome.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(165)))), ((int)(((byte)(186)))));
             this.lblWelcome.Location = new System.Drawing.Point(22, 77);
             this.lblWelcome.Name = "lblWelcome";
-            this.lblWelcome.Size = new System.Drawing.Size(69, 19);
+            this.lblWelcome.Size = new System.Drawing.Size(79, 19);
             this.lblWelcome.TabIndex = 2;
             this.lblWelcome.Text = "Hoş Geldin,";
             // 
@@ -487,7 +514,7 @@
             this.Controls.Add(this.guna2Panel1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
-            this.MinimumSize = new System.Drawing.Size(1080, 680);
+            this.MinimumSize = new System.Drawing.Size(1250, 750);
             this.Name = "MainForm";
             this.Padding = new System.Windows.Forms.Padding(4);
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
@@ -532,5 +559,6 @@
         private System.Windows.Forms.Label lblWelcome;
         private System.Windows.Forms.Label lblUserName;
         private System.Windows.Forms.Label lblUserRole;
+        private Guna.UI2.WinForms.Guna2Button btnOvertime;
     }
 }

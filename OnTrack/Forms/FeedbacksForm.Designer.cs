@@ -1,4 +1,4 @@
-﻿namespace OnTrackDB
+﻿namespace OnTrack.Forms
 {
     partial class FeedbacksForm
     {

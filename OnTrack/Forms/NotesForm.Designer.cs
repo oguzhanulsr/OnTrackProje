@@ -155,6 +155,7 @@
             // tlpLeftFormFields
             // 
             this.tlpLeftFormFields.AutoSize = true;
+            this.tlpLeftFormFields.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.tlpLeftFormFields.ColumnCount = 1;
             this.tlpLeftFormFields.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tlpLeftFormFields.Controls.Add(this.panel1, 0, 0);
@@ -182,11 +183,11 @@
             this.tlpLeftFormFields.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 22F));
             this.tlpLeftFormFields.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 38F));
             this.tlpLeftFormFields.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 22F));
-            this.tlpLeftFormFields.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 120F));
+            this.tlpLeftFormFields.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 150F));
             this.tlpLeftFormFields.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 105F));
             this.tlpLeftFormFields.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 38F));
-            this.tlpLeftFormFields.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 160F));
-            this.tlpLeftFormFields.Size = new System.Drawing.Size(316, 670);
+            this.tlpLeftFormFields.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 220F));
+            this.tlpLeftFormFields.Size = new System.Drawing.Size(316, 760);
             this.tlpLeftFormFields.TabIndex = 0;
             // 
             // panel1
@@ -363,7 +364,7 @@
             this.txtContent.PlaceholderText = "Not içeriğini buraya giriniz...";
             this.txtContent.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.txtContent.SelectedText = "";
-            this.txtContent.Size = new System.Drawing.Size(316, 116);
+            this.txtContent.Size = new System.Drawing.Size(316, 146);
             this.txtContent.TabIndex = 8;
             // 
             // tlpFileSelect
@@ -375,7 +376,7 @@
             this.tlpFileSelect.Controls.Add(this.btnDownloadFile, 1, 0);
             this.tlpFileSelect.Controls.Add(this.pnlFileChip, 0, 1);
             this.tlpFileSelect.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tlpFileSelect.Location = new System.Drawing.Point(0, 369);
+            this.tlpFileSelect.Location = new System.Drawing.Point(0, 399);
             this.tlpFileSelect.Margin = new System.Windows.Forms.Padding(0, 2, 0, 2);
             this.tlpFileSelect.Name = "tlpFileSelect";
             this.tlpFileSelect.RowCount = 2;
@@ -506,7 +507,7 @@
             this.tlpImageSelect.Controls.Add(this.btnSelectImage, 0, 0);
             this.tlpImageSelect.Controls.Add(this.lblImagePath, 1, 0);
             this.tlpImageSelect.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tlpImageSelect.Location = new System.Drawing.Point(0, 474);
+            this.tlpImageSelect.Location = new System.Drawing.Point(0, 504);
             this.tlpImageSelect.Margin = new System.Windows.Forms.Padding(0, 2, 0, 2);
             this.tlpImageSelect.Name = "tlpImageSelect";
             this.tlpImageSelect.RowCount = 1;
@@ -552,11 +553,11 @@
             this.flpMiniPreviews.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
             this.flpMiniPreviews.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.flpMiniPreviews.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.flpMiniPreviews.Location = new System.Drawing.Point(0, 512);
+            this.flpMiniPreviews.Location = new System.Drawing.Point(0, 542);
             this.flpMiniPreviews.Margin = new System.Windows.Forms.Padding(0, 2, 0, 2);
             this.flpMiniPreviews.Name = "flpMiniPreviews";
             this.flpMiniPreviews.Padding = new System.Windows.Forms.Padding(4);
-            this.flpMiniPreviews.Size = new System.Drawing.Size(316, 156);
+            this.flpMiniPreviews.Size = new System.Drawing.Size(316, 216);
             this.flpMiniPreviews.TabIndex = 11;
             // 
             // pnlActionButtonsContainer
@@ -751,13 +752,13 @@
             // tblSearchAndExport
             // 
             this.tblSearchAndExport.ColumnCount = 7;
-            this.tblSearchAndExport.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
-            this.tblSearchAndExport.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 15F));
-            this.tblSearchAndExport.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 15F));
-            this.tblSearchAndExport.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 90F));
-            this.tblSearchAndExport.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 90F));
-            this.tblSearchAndExport.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 130F));
-            this.tblSearchAndExport.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 127F));
+            this.tblSearchAndExport.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 30F));
+            this.tblSearchAndExport.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
+            this.tblSearchAndExport.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
+            this.tblSearchAndExport.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 7.5F));
+            this.tblSearchAndExport.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 7.5F));
+            this.tblSearchAndExport.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 7.5F));
+            this.tblSearchAndExport.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 7.5F));
             this.tblSearchAndExport.Controls.Add(this.txtSearch, 0, 0);
             this.tblSearchAndExport.Controls.Add(this.cmbFilterStatus, 1, 0);
             this.tblSearchAndExport.Controls.Add(this.cmbFilterUser, 2, 0);
@@ -790,7 +791,7 @@
             this.txtSearch.PlaceholderForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(148)))), ((int)(((byte)(163)))), ((int)(((byte)(184)))));
             this.txtSearch.PlaceholderText = "🔍 Ara...";
             this.txtSearch.SelectedText = "";
-            this.txtSearch.Size = new System.Drawing.Size(362, 40);
+            this.txtSearch.Size = new System.Drawing.Size(369, 40);
             this.txtSearch.TabIndex = 0;
             this.txtSearch.TextChanged += new System.EventHandler(this.txtSearch_TextChanged);
             // 
@@ -812,10 +813,10 @@
             "Yeni",
             "Beklemede",
             "Tamamlandı"});
-            this.cmbFilterStatus.Location = new System.Drawing.Point(365, 1);
+            this.cmbFilterStatus.Location = new System.Drawing.Point(372, 1);
             this.cmbFilterStatus.Margin = new System.Windows.Forms.Padding(0, 1, 3, 1);
             this.cmbFilterStatus.Name = "cmbFilterStatus";
-            this.cmbFilterStatus.Size = new System.Drawing.Size(216, 36);
+            this.cmbFilterStatus.Size = new System.Drawing.Size(245, 36);
             this.cmbFilterStatus.StartIndex = 0;
             this.cmbFilterStatus.TabIndex = 1;
             // 
@@ -832,10 +833,10 @@
             this.cmbFilterUser.Font = new System.Drawing.Font("Segoe UI", 8F);
             this.cmbFilterUser.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
             this.cmbFilterUser.ItemHeight = 30;
-            this.cmbFilterUser.Location = new System.Drawing.Point(584, 1);
+            this.cmbFilterUser.Location = new System.Drawing.Point(620, 1);
             this.cmbFilterUser.Margin = new System.Windows.Forms.Padding(0, 1, 3, 1);
             this.cmbFilterUser.Name = "cmbFilterUser";
-            this.cmbFilterUser.Size = new System.Drawing.Size(216, 36);
+            this.cmbFilterUser.Size = new System.Drawing.Size(245, 36);
             this.cmbFilterUser.TabIndex = 2;
             // 
             // btnFilter
@@ -846,10 +847,10 @@
             this.btnFilter.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(14)))), ((int)(((byte)(165)))), ((int)(((byte)(233)))));
             this.btnFilter.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
             this.btnFilter.ForeColor = System.Drawing.Color.White;
-            this.btnFilter.Location = new System.Drawing.Point(803, 1);
+            this.btnFilter.Location = new System.Drawing.Point(868, 1);
             this.btnFilter.Margin = new System.Windows.Forms.Padding(0, 1, 3, 1);
             this.btnFilter.Name = "btnFilter";
-            this.btnFilter.Size = new System.Drawing.Size(87, 40);
+            this.btnFilter.Size = new System.Drawing.Size(90, 40);
             this.btnFilter.TabIndex = 3;
             this.btnFilter.Text = "Filtrele";
             this.btnFilter.Click += new System.EventHandler(this.btnFilter_Click);
@@ -862,10 +863,10 @@
             this.btnClearFilter.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
             this.btnClearFilter.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
             this.btnClearFilter.ForeColor = System.Drawing.Color.White;
-            this.btnClearFilter.Location = new System.Drawing.Point(893, 1);
+            this.btnClearFilter.Location = new System.Drawing.Point(961, 1);
             this.btnClearFilter.Margin = new System.Windows.Forms.Padding(0, 1, 3, 1);
             this.btnClearFilter.Name = "btnClearFilter";
-            this.btnClearFilter.Size = new System.Drawing.Size(87, 40);
+            this.btnClearFilter.Size = new System.Drawing.Size(90, 40);
             this.btnClearFilter.TabIndex = 4;
             this.btnClearFilter.Text = "Temizle";
             this.btnClearFilter.Click += new System.EventHandler(this.btnClearFilter_Click);
@@ -878,10 +879,10 @@
             this.btnExportExcel.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(16)))), ((int)(((byte)(185)))), ((int)(((byte)(129)))));
             this.btnExportExcel.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
             this.btnExportExcel.ForeColor = System.Drawing.Color.White;
-            this.btnExportExcel.Location = new System.Drawing.Point(983, 1);
+            this.btnExportExcel.Location = new System.Drawing.Point(1054, 1);
             this.btnExportExcel.Margin = new System.Windows.Forms.Padding(0, 1, 3, 1);
             this.btnExportExcel.Name = "btnExportExcel";
-            this.btnExportExcel.Size = new System.Drawing.Size(127, 40);
+            this.btnExportExcel.Size = new System.Drawing.Size(90, 40);
             this.btnExportExcel.TabIndex = 5;
             this.btnExportExcel.Text = "Excel ";
             this.btnExportExcel.Click += new System.EventHandler(this.btnExportExcel_Click);
@@ -894,10 +895,10 @@
             this.btnExportPdf.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(68)))), ((int)(((byte)(68)))));
             this.btnExportPdf.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
             this.btnExportPdf.ForeColor = System.Drawing.Color.White;
-            this.btnExportPdf.Location = new System.Drawing.Point(1113, 1);
+            this.btnExportPdf.Location = new System.Drawing.Point(1147, 1);
             this.btnExportPdf.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
             this.btnExportPdf.Name = "btnExportPdf";
-            this.btnExportPdf.Size = new System.Drawing.Size(127, 40);
+            this.btnExportPdf.Size = new System.Drawing.Size(93, 40);
             this.btnExportPdf.TabIndex = 6;
             this.btnExportPdf.Text = "PDF ";
             this.btnExportPdf.Click += new System.EventHandler(this.btnExportPdf_Click);

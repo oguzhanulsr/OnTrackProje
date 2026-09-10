@@ -1,5 +1,7 @@
+using Guna.UI2.WinForms;
 using OnTrack;
 using OnTrack.Helpers;
+using Org.BouncyCastle.Asn1.Cmp;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -8,8 +10,9 @@ using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
-namespace OnTrackDB
+namespace OnTrack.Forms
 {
     public partial class FeedbacksForm : Form
     {
@@ -18,8 +21,6 @@ namespace OnTrackDB
         [DllImport("user32.dll")]
         private static extern bool ShowScrollBar(IntPtr hWnd, int wBar, bool bShow);
         private const int SB_VERT = 1;
-
-        private string connectionString = @"Server=DESKTOP-4E1PEIC\SQLEXPRESS;Database=OnTrackDB;Trusted_Connection=True;";
 
         // Görsel Değişkenleri
         private List<string> selectedImagePaths = new List<string>();
@@ -65,6 +66,10 @@ namespace OnTrackDB
                 pbPreview.Click += PictureBox_Click;
                 pbPreview.Cursor = Cursors.Hand;
             }
+
+            // PDF ve Excel Buton Event Bağlantıları
+            if (btnExportExcel != null) { btnExportExcel.Click -= btnExportExcel_Click; btnExportExcel.Click += btnExportExcel_Click; }
+            if (btnExportPdf != null) { btnExportPdf.Click -= btnExportPdf_Click; btnExportPdf.Click += btnExportPdf_Click; }
 
             InitThumbnailPanel();
             LoadUsersToAssignToComboBox();
@@ -406,7 +411,6 @@ namespace OnTrackDB
                 return;
             }
 
-            // Profesyonel, Pürüzsüz Kırmızı Silme Butonu
             Button btnRemove = new Button
             {
                 Size = new Size(20, 20),
@@ -420,7 +424,6 @@ namespace OnTrackDB
             btnRemove.FlatAppearance.MouseDownBackColor = Color.Transparent;
             btnRemove.FlatAppearance.MouseOverBackColor = Color.Transparent;
 
-            // Pürüzsüz Vektörel Çizim
             btnRemove.Paint += (s, pe) =>
             {
                 pe.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
@@ -442,11 +445,7 @@ namespace OnTrackDB
                 }
             };
 
-            // Timer ile Dinamik Hover Takibi
-            Timer hoverTimer = new Timer
-            {
-                Interval = 50
-            };
+            Timer hoverTimer = new Timer { Interval = 50 };
 
             hoverTimer.Tick += (s, e) =>
             {
@@ -467,10 +466,8 @@ namespace OnTrackDB
 
             hoverTimer.Start();
 
-            // Görsel Büyütme Tıklaması
             pbMini.Click += (s, e) => ShowMaximizedImage(pbMini);
 
-            // Görsel Silme Tıklaması
             btnRemove.Click += (s, e) =>
             {
                 hoverTimer.Stop();
@@ -601,7 +598,7 @@ namespace OnTrackDB
                 return;
             }
 
-            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlConnection conn = DbHelper.GetConnection())
             {
                 try
                 {
@@ -669,7 +666,7 @@ namespace OnTrackDB
             }
             else if (!string.IsNullOrEmpty(UserSession.CurrentUsername))
             {
-                using (SqlConnection conn = new SqlConnection(connectionString))
+                using (SqlConnection conn = DbHelper.GetConnection())
                 {
                     try
                     {
@@ -706,7 +703,7 @@ namespace OnTrackDB
         {
             if (cmbAssignTo == null) return;
 
-            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlConnection conn = DbHelper.GetConnection())
             {
                 try
                 {
@@ -727,7 +724,7 @@ namespace OnTrackDB
 
         private void ListFeedbacks()
         {
-            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlConnection conn = DbHelper.GetConnection())
             {
                 try
                 {
@@ -795,7 +792,7 @@ namespace OnTrackDB
                 return;
             }
 
-            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlConnection conn = DbHelper.GetConnection())
             {
                 try
                 {
@@ -857,7 +854,7 @@ namespace OnTrackDB
                 return;
             }
 
-            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlConnection conn = DbHelper.GetConnection())
             {
                 try
                 {
@@ -963,7 +960,7 @@ namespace OnTrackDB
 
             if (MessageBox.Show("Seçili geri bildirimi ve bağlı tüm görselleri silmek istediğinize emin misiniz?", "Silme Onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
-                using (SqlConnection conn = new SqlConnection(connectionString))
+                using (SqlConnection conn = DbHelper.GetConnection())
                 {
                     try
                     {
@@ -1029,6 +1026,32 @@ namespace OnTrackDB
 
         #region --- GRID & SEÇİM & FİLTRELEME İŞLEMLERİ ---
 
+        private void txtSearch_TextChanged(object sender, EventArgs e)
+        {
+            string filterText = txtSearch.Text.Trim().Replace("'", "''");
+            if (dgvFeedbacks.DataSource is DataTable dt)
+            {
+                if (string.IsNullOrEmpty(filterText))
+                {
+                    dt.DefaultView.RowFilter = "";
+                }
+                else
+                {
+                    dt.DefaultView.RowFilter = $"[Başlık] LIKE '%{filterText}%' OR [Tür] LIKE '%{filterText}%' OR [Durum] LIKE '%{filterText}%' OR [Açıklama] LIKE '%{filterText}%' OR [Ekleyen] LIKE '%{filterText}%' OR [Alıcı] LIKE '%{filterText}%'";
+                }
+            }
+        }
+
+        private void btnFilter_Click(object sender, EventArgs e)
+        {
+            // Filtreleme buton eventi
+        }
+
+        private void btnClearFilter_Click(object sender, EventArgs e)
+        {
+            // Temizle buton eventi
+        }
+
         private void dgvFeedbacks_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0)
@@ -1048,7 +1071,7 @@ namespace OnTrackDB
                     if (!string.IsNullOrEmpty(assignee) && cmbAssignTo.Items.Contains(assignee))
                         cmbAssignTo.SelectedItem = assignee;
                     else
-                        cmbAssignTo.SelectedIndex = -1;
+                        cmbSelectedIndex_Reset();
                 }
 
                 txtDescription.Text = row.Cells["Açıklama"].Value?.ToString();
@@ -1063,6 +1086,11 @@ namespace OnTrackDB
             }
         }
 
+        private void cmbSelectedIndex_Reset()
+        {
+            if (cmbAssignTo != null) cmbAssignTo.SelectedIndex = -1;
+        }
+
         private void LoadFileInfoAndPopulateDetailView(DataGridViewRow row)
         {
             string fileName = "Ekli dosya yok";
@@ -1070,7 +1098,7 @@ namespace OnTrackDB
                 ? Convert.ToDateTime(row.Cells["Tarih"].Value).ToString("dd.MM.yyyy HH:mm")
                 : "-";
 
-            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlConnection conn = DbHelper.GetConnection())
             {
                 try
                 {
@@ -1109,22 +1137,25 @@ namespace OnTrackDB
             if (txtDetailDescription != null)
             {
                 string title = row.Cells["Başlık"].Value?.ToString() ?? "-";
-                string type = row.Cells["Tür"].Value?.ToString() ?? "-";
                 string status = row.Cells["Durum"].Value?.ToString() ?? "-";
                 string creator = row.Cells["Ekleyen"].Value?.ToString() ?? "-";
                 string assignee = row.Cells["Alıcı"].Value?.ToString() ?? "-";
                 string desc = row.Cells["Açıklama"].Value?.ToString() ?? "";
 
+                
                 string formattedText =
-                    $"📌 BAŞLIK : {title}\r\n" +
-                    $"🚀 TÜR    : {type}   |   🔄 DURUM : {status}\r\n" +
-                    $"👤 EKLENEN: {creator}   |   👥 ATANAN: {assignee}\r\n" +
-                    $"📅 TARİH  : {dateStr}   |   📎 DOSYA : {fileName}\r\n\r\n" +
-                    $"📝 DETAYLI AÇIKLAMA:\r\n" +
+                    $"📌 Başlık: {title}\r\n" +
+                    $"🔄 Durum: {status}\r\n" +
+                    $"👤 Ekleyen: {creator}\r\n" +
+                    $"📥 Alıcı: {assignee}\r\n" +
+                    $"📅 Tarih: {dateStr}\r\n" +
+                    $"📎 Ekli Dosya: {fileName}\r\n\r\n" +
+                    $"📝 Açıklama:\r\n" +
                     $"{desc}";
 
                 txtDetailDescription.Text = formattedText;
 
+                
                 using (Graphics g = txtDetailDescription.CreateGraphics())
                 {
                     SizeF size = g.MeasureString(formattedText, txtDetailDescription.Font, txtDetailDescription.Width);
@@ -1142,7 +1173,7 @@ namespace OnTrackDB
 
         private void LoadImagesFromDatabase(int feedbackID)
         {
-            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlConnection conn = DbHelper.GetConnection())
             {
                 try
                 {
@@ -1167,27 +1198,50 @@ namespace OnTrackDB
                                     using (Image tempImg = Image.FromStream(ms))
                                     {
                                         Bitmap solPanelImg = new Bitmap(tempImg);
-                                        Bitmap sagPanelImg = new Bitmap(tempImg);
-
                                         AddImageToSolPreview(null, solPanelImg, imgBytes);
 
-                                        if (!firstImageLoaded && pbPreview != null)
+                                        if (flpThumbnails != null)
                                         {
-                                            if (pbPreview.Image != null) pbPreview.Image.Dispose();
-                                            pbPreview.Image = new Bitmap(tempImg);
-                                            firstImageLoaded = true;
+                                            PictureBox pbThumb = new PictureBox
+                                            {
+                                                Size = new Size(60, 60),
+                                                SizeMode = PictureBoxSizeMode.Zoom,
+                                                BorderStyle = BorderStyle.FixedSingle,
+                                                Cursor = Cursors.Hand,
+                                                Margin = new Padding(3),
+                                                Image = new Bitmap(tempImg)
+                                            };
+
+                                            pbThumb.Click += (s, ev) =>
+                                            {
+                                                if (pbPreview != null && pbThumb.Image != null)
+                                                {
+                                                    if (pbPreview.Image != null) pbPreview.Image.Dispose();
+                                                    pbPreview.Image = new Bitmap(pbThumb.Image);
+                                                }
+                                            };
+
+                                            flpThumbnails.Controls.Add(pbThumb);
                                         }
 
-                                        AddThumbnailToRightBottom(sagPanelImg);
+                                        if (!firstImageLoaded)
+                                        {
+                                            if (pbPreview != null)
+                                            {
+                                                if (pbPreview.Image != null) pbPreview.Image.Dispose();
+                                                pbPreview.Image = new Bitmap(tempImg);
+                                            }
+                                            firstImageLoaded = true;
+                                        }
                                     }
                                 }
                             }
                         }
                     }
 
-                    int totalCount = selectedImageBytesList.Count;
+                    int totalCount = selectedImagePaths.Count + selectedImageBytesList.Count;
                     if (lblImagePath != null)
-                        lblImagePath.Text = totalCount > 0 ? $"{totalCount} görsel yüklü" : "Görsel Yok";
+                        lblImagePath.Text = totalCount > 0 ? $"{totalCount} görsel yüklü" : "Dosya Seçilmedi";
                 }
                 catch (Exception ex)
                 {
@@ -1196,150 +1250,271 @@ namespace OnTrackDB
             }
         }
 
-        private void AddThumbnailToRightBottom(Image img)
-        {
-            if (flpThumbnails == null) return;
-
-            PictureBox pbThumb = new PictureBox
-            {
-                Size = new Size(60, 60),
-                Image = new Bitmap(img),
-                SizeMode = PictureBoxSizeMode.Zoom,
-                BorderStyle = BorderStyle.FixedSingle,
-                Margin = new Padding(4),
-                Cursor = Cursors.Hand,
-                BackColor = Color.White
-            };
-
-            pbThumb.Click += (s, e) =>
-            {
-                if (pbPreview != null)
-                {
-                    if (pbPreview.Image != null) pbPreview.Image.Dispose();
-                    pbPreview.Image = new Bitmap(img);
-                }
-            };
-
-            flpThumbnails.Controls.Add(pbThumb);
-        }
-
-        private void txtSearch_TextChanged(object sender, EventArgs e)
-        {
-            ApplyFilter();
-        }
-
-        private void btnFilter_Click(object sender, EventArgs e)
-        {
-            ApplyFilter();
-        }
-
-        private void btnClearFilter_Click(object sender, EventArgs e)
-        {
-            txtSearch.Text = "";
-            cmbFilterType.SelectedIndex = 0;
-            cmbFilterStatus.SelectedIndex = 0;
-            ListFeedbacks();
-        }
-
-        private void ApplyFilter()
-        {
-            if (dgvFeedbacks.DataSource is DataTable dt)
-            {
-                string searchText = txtSearch.Text.Trim().Replace("'", "''");
-                string selectedType = cmbFilterType.SelectedItem?.ToString();
-                string selectedStatus = cmbFilterStatus.SelectedItem?.ToString();
-
-                List<string> filters = new List<string>();
-
-                if (!string.IsNullOrEmpty(searchText))
-                {
-                    filters.Add($"(Başlık LIKE '%{searchText}%' OR Açıklama LIKE '%{searchText}%' OR Ekleyen LIKE '%{searchText}%' OR Alıcı LIKE '%{searchText}%')");
-                }
-
-                if (!string.IsNullOrEmpty(selectedType) && selectedType != "Tüm Türler")
-                {
-                    filters.Add($"Tür = '{selectedType}'");
-                }
-
-                if (!string.IsNullOrEmpty(selectedStatus) && selectedStatus != "Tüm Durumlar")
-                {
-                    filters.Add($"Durum = '{selectedStatus}'");
-                }
-
-                dt.DefaultView.RowFilter = string.Join(" AND ", filters);
-            }
-        }
-
         #endregion
 
-        #region --- DISARI AKTARMA (EXCEL / PDF) ---
+        #region --- EXCEL VE PDF DIŞA AKTARMA İŞLEMLERİ ---
 
         private void btnExportExcel_Click(object sender, EventArgs e)
         {
-            if (dgvFeedbacks.Rows.Count == 0)
+            try
             {
-                MessageBox.Show("Dışarı aktarılacak veri bulunamadı!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (dgvFeedbacks == null || dgvFeedbacks.Rows.Count == 0)
+                {
+                    MessageBox.Show("Dışa aktarılacak veri bulunamadı!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                DialogResult dialog = MessageBox.Show(
+                    "Excel Rapor Türünü Seçin:\n\n" +
+                    "• EVET: Tüm geri bildirimler listesini toplu Excel tablosu olarak aktarır.\n" +
+                    "• HAYIR: Sadece o an seçili olan geri bildirimi Excel'e aktarır.",
+                    "Excel Dışa Aktarma Seçeneği",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Question
+                );
+
+                if (dialog == DialogResult.Cancel) return;
+
+                if (dialog == DialogResult.Yes)
+                {
+                    ExportAllFeedbacksToExcel();
+                }
+                else if (dialog == DialogResult.No)
+                {
+                    ExportSingleFeedbackToExcel();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Excel işlemi sırasında bir hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void ExportAllFeedbacksToExcel()
+        {
+            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "Excel Çalışma Kitabı|*.xlsx", FileName = "Geri_Bildirimler_Tum_Rapor.xlsx" })
+            {
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    using (var workbook = new ClosedXML.Excel.XLWorkbook())
+                    {
+                        var worksheet = workbook.Worksheets.Add("Tüm Geri Bildirimler");
+
+                        int colIndex = 1;
+                        foreach (DataGridViewColumn col in dgvFeedbacks.Columns)
+                        {
+                            if (col.Visible)
+                            {
+                                var cell = worksheet.Cell(1, colIndex);
+                                cell.Value = col.HeaderText;
+                                cell.Style.Font.Bold = true;
+                                cell.Style.Fill.BackgroundColor = ClosedXML.Excel.XLColor.FromHtml("#2980B9");
+                                cell.Style.Font.FontColor = ClosedXML.Excel.XLColor.White;
+                                cell.Style.Alignment.Horizontal = ClosedXML.Excel.XLAlignmentHorizontalValues.Center;
+                                colIndex++;
+                            }
+                        }
+
+                        int rowIndex = 2;
+                        foreach (DataGridViewRow row in dgvFeedbacks.Rows)
+                        {
+                            if (!row.IsNewRow)
+                            {
+                                colIndex = 1;
+                                foreach (DataGridViewColumn col in dgvFeedbacks.Columns)
+                                {
+                                    if (col.Visible)
+                                    {
+                                        string cellValue = row.Cells[col.Index].Value?.ToString() ?? "";
+                                        worksheet.Cell(rowIndex, colIndex).Value = cellValue;
+                                        colIndex++;
+                                    }
+                                }
+                                rowIndex++;
+                            }
+                        }
+
+                        worksheet.Columns().AdjustToContents();
+
+                        if (rowIndex > 2 && colIndex > 1)
+                        {
+                            var range = worksheet.Range(1, 1, rowIndex - 1, colIndex - 1);
+                            range.Style.Border.OutsideBorder = ClosedXML.Excel.XLBorderStyleValues.Thin;
+                            range.Style.Border.InsideBorder = ClosedXML.Excel.XLBorderStyleValues.Thin;
+                        }
+
+                        workbook.SaveAs(sfd.FileName);
+                    }
+
+                    MessageBox.Show("Tüm geri bildirimler Excel olarak başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+        }
+
+        private void ExportSingleFeedbackToExcel()
+        {
+            if (dgvFeedbacks.CurrentRow == null || dgvFeedbacks.CurrentRow.IsNewRow)
+            {
+                MessageBox.Show("Lütfen önce tablodan bir geri bildirim seçin!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            using (SaveFileDialog sfd = new SaveFileDialog())
-            {
-                sfd.Filter = "CSV Dosyası (*.csv)|*.csv";
-                sfd.FileName = "GeriBildirimler_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".csv";
+            DataGridViewRow row = dgvFeedbacks.CurrentRow;
 
+            int feedbackId = 0;
+            if (dgvFeedbacks.Columns.Contains("FeedbackID") && row.Cells["FeedbackID"].Value != null)
+            {
+                int.TryParse(row.Cells["FeedbackID"].Value.ToString(), out feedbackId);
+            }
+
+            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "Excel Çalışma Kitabı|*.xlsx", FileName = $"Geri_Bildirim_{feedbackId}_Detay.xlsx" })
+            {
                 if (sfd.ShowDialog() == DialogResult.OK)
                 {
-                    try
+                    using (var workbook = new ClosedXML.Excel.XLWorkbook())
                     {
-                        using (StreamWriter sw = new StreamWriter(sfd.FileName, false, System.Text.Encoding.UTF8))
-                        {
-                            for (int i = 0; i < dgvFeedbacks.Columns.Count; i++)
-                            {
-                                if (dgvFeedbacks.Columns[i].Visible)
-                                {
-                                    sw.Write("\"" + dgvFeedbacks.Columns[i].HeaderText + "\"");
-                                    if (i < dgvFeedbacks.Columns.Count - 1) sw.Write(";");
-                                }
-                            }
-                            sw.WriteLine();
+                        var worksheet = workbook.Worksheets.Add("Geri Bildirim Detay");
 
-                            foreach (DataGridViewRow row in dgvFeedbacks.Rows)
+                        int colIndex = 1;
+                        foreach (DataGridViewColumn col in dgvFeedbacks.Columns)
+                        {
+                            if (col.Visible)
                             {
-                                if (!row.IsNewRow)
-                                {
-                                    for (int i = 0; i < dgvFeedbacks.Columns.Count; i++)
-                                    {
-                                        if (dgvFeedbacks.Columns[i].Visible)
-                                        {
-                                            string val = row.Cells[i].Value?.ToString() ?? "";
-                                            val = val.Replace("\"", "\"\"");
-                                            sw.Write("\"" + val + "\"");
-                                            if (i < dgvFeedbacks.Columns.Count - 1) sw.Write(";");
-                                        }
-                                    }
-                                    sw.WriteLine();
-                                }
+                                var cell = worksheet.Cell(1, colIndex);
+                                cell.Value = col.HeaderText;
+                                cell.Style.Font.Bold = true;
+                                cell.Style.Fill.BackgroundColor = ClosedXML.Excel.XLColor.FromHtml("#27AE60");
+                                cell.Style.Font.FontColor = ClosedXML.Excel.XLColor.White;
+                                cell.Style.Alignment.Horizontal = ClosedXML.Excel.XLAlignmentHorizontalValues.Center;
+                                colIndex++;
                             }
                         }
-                        MessageBox.Show("Veriler başarıyla CSV (Excel) formatında dışarı aktarıldı.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                        colIndex = 1;
+                        foreach (DataGridViewColumn col in dgvFeedbacks.Columns)
+                        {
+                            if (col.Visible)
+                            {
+                                string cellValue = row.Cells[col.Index].Value?.ToString() ?? "";
+                                worksheet.Cell(2, colIndex).Value = cellValue;
+                                colIndex++;
+                            }
+                        }
+
+                        worksheet.Columns().AdjustToContents();
+
+                        if (colIndex > 1)
+                        {
+                            var range = worksheet.Range(1, 1, 2, colIndex - 1);
+                            range.Style.Border.OutsideBorder = ClosedXML.Excel.XLBorderStyleValues.Thin;
+                            range.Style.Border.InsideBorder = ClosedXML.Excel.XLBorderStyleValues.Thin;
+                        }
+
+                        workbook.SaveAs(sfd.FileName);
                     }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show("Aktarım sırasında hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
+
+                    MessageBox.Show("Seçili geri bildirim Excel olarak başarıyla kaydedildi!", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
         }
 
         private void btnExportPdf_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("PDF Aktarım modülü henüz entegre edilmedi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            try
+            {
+                if (dgvFeedbacks == null || dgvFeedbacks.Rows.Count == 0)
+                {
+                    MessageBox.Show("Dışa aktarılacak veri bulunamadı!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                DialogResult dialog = MessageBox.Show(
+                    "PDF Rapor Türünü Seçin:\n\n" +
+                    "• EVET: Tüm geri bildirimler listesini toplu tablo olarak aktarır.\n" +
+                    "• HAYIR: Seçili olan geri bildirimin detaylı raporunu aktarır.",
+                    "PDF Dışa Aktarma Seçeneği",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Question
+                );
+
+                if (dialog == DialogResult.Cancel) return;
+
+                if (dialog == DialogResult.Yes)
+                {
+                    ExportAllFeedbacksToPdf();
+                }
+                else if (dialog == DialogResult.No)
+                {
+                    ExportSingleFeedbackToPdf();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("PDF işlemi sırasında bir hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
-        #endregion
-
-        private void flpMiniPreviews_Paint(object sender, PaintEventArgs e)
+        private void ExportAllFeedbacksToPdf()
         {
+            try
+            {
+                if (dgvFeedbacks.Rows.Count == 0)
+                {
+                    MessageBox.Show("Dışa aktarılacak veri bulunamadı.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                PdfReporter.ExportGridToPdf(
+                    dgvFeedbacks,
+                    "Geri Bildirim Raporu",
+                    "Geri_Bildirimler_Raporu.pdf"
+                );
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("PDF oluşturulurken bir hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void ExportSingleFeedbackToPdf()
+        {
+            string connectionString = DbHelper.GetConnection().ConnectionString;
+
+            PdfReporter.ExportSingleRecordToPdf(
+                dgvFeedbacks,
+                connectionString,
+                "GERİ BİLDİRİM",
+                "FeedbackID",
+                "Images",   
+                "FeedbackID"
+            );
+        }
+        #endregion
+    }
+
+    // SAYFA ALTI VE ÜSTÜ DÜZENLEYİCİ HELPER (PdfPageEvents)
+    public class PdfPageEvents : iTextSharp.text.pdf.PdfPageEventHelper
+    {
+        private iTextSharp.text.pdf.BaseFont bf;
+
+        public PdfPageEvents(iTextSharp.text.pdf.BaseFont baseFont)
+        {
+            bf = baseFont;
+        }
+
+        public override void OnEndPage(iTextSharp.text.pdf.PdfWriter writer, iTextSharp.text.Document document)
+        {
+            base.OnEndPage(writer, document);
+
+            iTextSharp.text.pdf.PdfContentByte cb = writer.DirectContent;
+            iTextSharp.text.Font footerFont = new iTextSharp.text.Font(bf, 8, iTextSharp.text.Font.NORMAL, iTextSharp.text.BaseColor.GRAY);
+
+            // Alt Bilgi Şeridi: OnTrack Raporlama Sistemi (Sol) | Sayfa X (Sağ)
+            iTextSharp.text.Phrase leftFooter = new iTextSharp.text.Phrase("OnTrack Raporlama Sistemi", footerFont);
+            iTextSharp.text.Phrase rightFooter = new iTextSharp.text.Phrase($"Sayfa {writer.PageNumber}", footerFont);
+
+            iTextSharp.text.pdf.ColumnText.ShowTextAligned(cb, iTextSharp.text.Element.ALIGN_LEFT, leftFooter, document.LeftMargin, 20f, 0);
+            iTextSharp.text.pdf.ColumnText.ShowTextAligned(cb, iTextSharp.text.Element.ALIGN_RIGHT, rightFooter, document.PageSize.Width - document.RightMargin, 20f, 0);
         }
     }
 }

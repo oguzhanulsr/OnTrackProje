@@ -1,8 +1,8 @@
-﻿using System;
+﻿using OnTrack.Helpers;
+using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Windows.Forms;
-using OnTrack.Helpers;
 
 namespace OnTrack.Forms
 {
@@ -58,6 +58,7 @@ namespace OnTrack.Forms
 
             try
             {
+                // DbHelper üzerinden .env destekli sorgu
                 string query = "SELECT UserId, SecurityQuestion, SecurityAnswer FROM Users WHERE Username = @User AND IsActive = 1";
                 DataTable dt = DbHelper.ExecuteQuery(query, new SqlParameter[] { new SqlParameter("@User", username) });
 

@@ -15,7 +15,6 @@ namespace OnTrack.Forms
 {
     public partial class MainForm : Form
     {
-        private string connectionString = @"Server=DESKTOP-4E1PEIC\SQLEXPRESS;Database=OnTrackDB;Trusted_Connection=True;";
         private System.Windows.Forms.Timer reminderTimer;
 
         // Çıkış yaparken çift onay penceresi açılmasını engelleyen bayrak
@@ -85,7 +84,7 @@ namespace OnTrack.Forms
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(connectionString))
+                using (SqlConnection conn = DbHelper.GetConnection())
                 {
                     if (conn.State == ConnectionState.Closed)
                         conn.Open();
@@ -136,7 +135,7 @@ namespace OnTrack.Forms
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(connectionString))
+                using (SqlConnection conn = DbHelper.GetConnection())
                 {
                     if (conn.State == ConnectionState.Closed)
                         conn.Open();
@@ -175,7 +174,7 @@ namespace OnTrack.Forms
             btnPermissions.Visible = false;
             btnLogs.Visible = false;
 
-            using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlConnection conn = DbHelper.GetConnection())
             {
                 try
                 {
@@ -305,6 +304,7 @@ namespace OnTrack.Forms
         private void btnPermissions_Click(object sender, EventArgs e) => LoadFormIntoPanel(new PermissionsForm());
         private void btnLogs_Click(object sender, EventArgs e) => LoadFormIntoPanel(new LogsForm());
         private void btnChangePassword_Click(object sender, EventArgs e) => LoadFormIntoPanel(new ChangePasswordForm());
+        private void btnOvertime_Click(object sender, EventArgs e) => LoadFormIntoPanel(new OvertimeForm());
 
         private void btnLogOut_Click(object sender, EventArgs e)
         {

@@ -45,6 +45,19 @@ namespace OnTrack.Forms
 
             LoadReminders();
             ClearForm();
+            UpdateSaveButtonState();
+        }
+
+        /// <summary>
+        /// SelectedReminderId durumuna göre butonların aktifliğini otomatik olarak günceller.
+        /// </summary>
+        private void UpdateSaveButtonState()
+        {
+            bool hasSelectedReminder = selectedReminderId > 0;
+
+            if (btnSave != null) btnSave.Enabled = !hasSelectedReminder;   // Seçili kayıt varsa Kaydet PASİF
+            if (btnUpdate != null) btnUpdate.Enabled = hasSelectedReminder; // Seçili kayıt varsa Güncelle AKTİF
+            if (btnDelete != null) btnDelete.Enabled = hasSelectedReminder; // Seçili kayıt varsa Sil AKTİF
         }
 
         /// <summary>
@@ -300,6 +313,9 @@ namespace OnTrack.Forms
                     }
 
                     chkIsCompleted.Checked = row.Cells["IsCompleted"].Value != DBNull.Value && Convert.ToBoolean(row.Cells["IsCompleted"].Value);
+
+                    // ID güncellendiği için buton durumlarını kontrol edip yenile
+                    UpdateSaveButtonState();
                 }
             }
         }
@@ -361,6 +377,9 @@ namespace OnTrack.Forms
             }
 
             chkIsCompleted.Checked = false;
+
+            // ID sıfırlandığı için buton durumlarını kontrol edip yenile
+            UpdateSaveButtonState();
         }
 
         private void pnlLeft_Paint(object sender, PaintEventArgs e) { }
@@ -494,7 +513,12 @@ namespace OnTrack.Forms
             }
             else if (result == DialogResult.No)
             {
-                string connectionString = DbHelper.GetConnection().ConnectionString;
+                // ConnectionString'i güvenli bir şekilde alıp tekil PDF metoduna gönderiyoruz
+                string connectionString = "";
+                using (var conn = DbHelper.GetConnection())
+                {
+                    connectionString = conn.ConnectionString;
+                }
 
                 PdfReporter.ExportSingleRecordToPdf(
                     dgvReminders,
