@@ -87,15 +87,22 @@ namespace OnTrack.Forms
             {
                 if (ctrl != null)
                 {
+                    
                     ctrl.AllowDrop = true;
                     ctrl.DragEnter -= FileDropZone_DragEnter;
                     ctrl.DragDrop -= FileDropZone_DragDrop;
-                    ctrl.Click -= FileDropZone_Click;
-
                     ctrl.DragEnter += FileDropZone_DragEnter;
                     ctrl.DragDrop += FileDropZone_DragDrop;
-                    ctrl.Click += FileDropZone_Click;
+
+                    
+                    ctrl.Click -= FileDropZone_Click;
                 }
+            }
+
+            // Tıklama olayını SADECE ana panele bağla
+            if (pnlFileDropZone != null)
+            {
+                pnlFileDropZone.Click += FileDropZone_Click;
             }
         }
 
